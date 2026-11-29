@@ -37,7 +37,7 @@ scripts/container python3 scripts/plot_results.py \
 
 `scripts/container` 默认给套件 16 GiB 内存并关闭容器 swap。主机已有完整工具链时也可直接执行 Python 脚本。Dockerfile 固定 Rust 和 cbindgen 版本，`scripts/bootstrap_dotnet` 将 .NET 8 SDK 安装到当前 checkout 的 `.build/dotnet`，只在运行 DD-BDD 或 DD-CBDD 时需要。构建目录与数据目录可在同一个 checkout 内复用。
 
-每个子仓均提供 `scripts/run`。例如，从总仓运行 `scripts/container tic-tac-toe/scripts/run --targets NDD BuDDy`。结果默认写到该子仓的 `results/local/`。从总仓运行 `--profile paper` 时，结果默认写到 `results/paper/`。追加 `--instance` 可按实例 ID 选择子集，追加 `--no-build` 可复用已构建的工作负载可执行文件。
+每个子仓均提供 `scripts/run`。例如，从总仓运行 `scripts/container tic-tac-toe/scripts/run --targets NDD BuDDy`。结果默认写到该子仓对应的 `results/smoke/` 或 `results/paper/`。从总仓运行 `--profile paper` 时，结果默认写到 `results/paper/`。追加 `--instance` 可按实例 ID 选择子集，追加 `--no-build` 可复用已构建的工作负载可执行文件。
 
 ## 实验设置
 

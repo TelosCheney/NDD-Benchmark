@@ -2,6 +2,7 @@
 """Build, run, verify and record the benchmark matrix."""
 import argparse
 import csv
+import fcntl
 from decimal import Decimal
 import hashlib
 import json
@@ -124,6 +125,10 @@ def run_case(case, target, repeat, executable, env, args, output):
     stdout, stderr, usage, metadata = [location / f"{prefix}-{repeat}.{extension}" for extension in
                                        ("out", "err", "rss", "json")]
     workers = args.workers if target in {"JSylvan", "Sylvan"} or target.startswith("OxiDD-") else 1
+    missing = [str(path) for path in case.inputs if not path.is_file()]
+    if missing:
+        return dict(benchmark=case.benchmark, instance=case.id, implementation=target,
+                    repeat=repeat, status="error", detail=f"Missing input: {', '.join(missing)}")
     digest = []
     for path in case.inputs:
         with path.open("rb") as stream:
@@ -220,7 +225,8 @@ def main():
     args.memory_mib = args.memory_mib if args.memory_mib is not None else (256 if smoke else 12288)
     if min(args.timeout, args.repeats, args.memory_mib, args.workers, args.jobs) <= 0:
         p.error("Resource settings must be positive")
-    output = (args.output or (ROOT / "results" / args.profile)).resolve()
+    results_root = Path(os.environ.get("NDD_BENCH_RESULTS_ROOT", ROOT / "results"))
+    output = (args.output or (results_root / args.profile)).resolve()
     output.mkdir(parents=True, exist_ok=True)
 
     plan = [case for workload in args.benchmark for case in cases(workload, args.profile, args.data_dir.resolve())
@@ -238,15 +244,18 @@ def main():
         print("No 16 GiB cgroup limit detected. Use scripts/container for paper runs.", file=sys.stderr)
 
     environments, failures, binaries = {}, {}, {}
-    for target in dict.fromkeys(args.targets):
-        try:
-            if target in JAVA_TARGETS:
-                environments[target] = build_java(target)
-            binaries[target] = build_native({c.benchmark for c in plan}, [target], args.jobs,
-                                            configure=not args.no_build)
-        except (OSError, ValueError, RuntimeError, subprocess.CalledProcessError) as exc:
-            print(f"[build] {target}: {exc}", file=sys.stderr)
-            failures[target] = str(exc)
+    BUILD.mkdir(exist_ok=True)
+    with (BUILD / "build.lock").open("w") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        for target in dict.fromkeys(args.targets):
+            try:
+                if target in JAVA_TARGETS:
+                    environments[target] = build_java(target)
+                binaries[target] = build_native({c.benchmark for c in plan}, [target], args.jobs,
+                                                configure=not args.no_build)
+            except (OSError, ValueError, RuntimeError, subprocess.CalledProcessError) as exc:
+                print(f"[build] {target}: {exc}", file=sys.stderr)
+                failures[target] = str(exc)
 
     revisions = {}
     for repo in (".", "nqueensBenchmarkDDs", "bdd-benchmark"):
