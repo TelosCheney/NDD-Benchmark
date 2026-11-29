@@ -49,8 +49,11 @@ def run(cmd, **kwargs):
 
 
 def put(path, contents):
-    if not path.exists() or path.read_text() != contents:
-        path.write_text(contents)
+    if not path.is_symlink() and path.exists() and path.read_text() == contents:
+        return
+    temporary = path.with_name(f".{path.name}.{os.getpid()}.tmp")
+    temporary.write_text(contents)
+    temporary.replace(path)
 
 
 def old_source(name):
