@@ -22,15 +22,16 @@ public:
 template <typename Adapter>
 typename Adapter::dd_t binary_tours(Adapter& adapter, int cells, int bits) {
     using DD = typename Adapter::dd_t;
-    std::vector<std::vector<DD>> position(cells, std::vector<DD>(cells));
+    std::vector<std::vector<DD>> position(cells);
     for (int step = 0; step < cells; ++step) {
+        position[step].reserve(cells);
         for (int square = 0; square < cells; ++square) {
             auto choice = adapter.top();
             for (int bit = bits - 1; bit >= 0; --bit) {
                 const int var = step * bits + bit;
                 choice &= (square & (1 << bit)) ? adapter.ithvar(var) : adapter.nithvar(var);
             }
-            position[step][square] = std::move(choice);
+            position[step].push_back(std::move(choice));
         }
     }
     auto paths = adapter.top();

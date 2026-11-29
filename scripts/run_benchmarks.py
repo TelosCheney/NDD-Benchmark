@@ -91,6 +91,10 @@ def normalized(data, name, stderr):
         for metric, group in (("nodes_created", values[:2]), ("nodes_alive", values[2:])):
             if min(group) >= 0:
                 out[metric] = sum(group)
+    for prefix, metric in (("DD_MANAGER_NODES", "nodes_alive"), ("DD_CREATED_NODES", "nodes_created")):
+        value = re.search(rf"^{prefix} (\d+)$", stderr, re.M)
+        if value:
+            out[metric] = int(value.group(1))
     resources = data.get("resource usage", {})
     for metric in ("block_input_operations", "block_output_operations"):
         out[metric] = resources.get(metric.replace("_", " "))

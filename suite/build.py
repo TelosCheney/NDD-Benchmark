@@ -42,8 +42,6 @@ WORKLOADS = {
     "hamiltonian-cycle": "hamiltonian", "knights-tour": "knights-tour", "cnf": "cnf",
     "picotrav": "picotrav", "qbf": "qbf", "apply": "apply", "relprod": "relprod", "mcnet": "mcnet",
 }
-DEEP = {"game-of-life", "hamiltonian-cycle", "knights-tour", "cnf", "picotrav", "qbf",
-        "apply", "relprod", "mcnet"}
 
 
 def run(cmd, **kwargs):
@@ -75,10 +73,36 @@ def overlay(workloads, java_enabled):
                 dest.unlink()
             dest.mkdir(exist_ok=True)
             for source in path.iterdir():
-                if source.is_file():
+                if source.is_file() and not (path.name == "libbdd" and
+                                             source.name in {"apply_bdd.cpp", "relprod_bdd.cpp"}) and not (
+                        path.name == "buddy" and source.name == "adapter.h"):
                     put(dest / source.name, source.read_text())
         elif not dest.exists():
             dest.symlink_to(path, target_is_directory=path.is_dir())
+
+    common = src / "src/common"
+    if common.is_symlink():
+        common.unlink()
+    common.mkdir(exist_ok=True)
+    for path in (UPSTREAM / "src/common").iterdir():
+        if path.name != "adapter.h" and not (common / path.name).exists():
+            (common / path.name).symlink_to(path)
+    adapter = (UPSTREAM / "src/common/adapter.h").read_text()
+    adapter = adapter.replace(
+        "  return exit_code;",
+        '  const auto resident = adapter.allocated_nodes();\n'
+        '  if (resident > 0) std::cerr << "DD_MANAGER_NODES " << resident << "\\n";\n'
+        '  return exit_code;')
+    put(common / "adapter.h", adapter)
+    buddy_adapter = src / "src/buddy/adapter.h"
+    buddy = (UPSTREAM / "src/buddy/adapter.h").read_text().replace(
+        "    return f();",
+        '    const int result = f();\n'
+        '    bddStat stats;\n'
+        '    bdd_stats(&stats);\n'
+        '    std::cerr << "DD_CREATED_NODES " << stats.produced << "\\n";\n'
+        '    return result;')
+    put(buddy_adapter, buddy)
 
     # Fix two separators in the pinned upstream's JSON output.
     apply = src / "src/apply.cpp"
@@ -96,6 +120,11 @@ def overlay(workloads, java_enabled):
                             "json::brace_close << json::comma << json::endl << json::flush;\n    }")
     put(cnf, source)
 
+    for workload in ("apply", "relprod"):
+        # Use the same parser, variable domain and reconstruction for LibBDD.
+        put(src / "src/libbdd" / f"{workload}_bdd.cpp",
+            f'#include "../{workload}.cpp"\n#include "adapter.h"\n'
+            f'int main(int argc, char** argv) {{ return run_{workload}<libbdd_bdd_adapter>(argc, argv); }}\n')
     top = (UPSTREAM / "CMakeLists.txt").read_text()
     # TPIE resolves its submodule .git paths relative to its CMake source directory.
     top = top.replace("external/adiar adiar EXCLUDE_FROM_ALL",
