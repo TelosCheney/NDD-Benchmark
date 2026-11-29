@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+mkdir -p .build/dotnet
+installer="$(mktemp)"
+trap 'rm -f "$installer"' EXIT
+curl -fsSL https://dot.net/v1/dotnet-install.sh -o "$installer"
+bash "$installer" --version 8.0.419 --install-dir "$PWD/.build/dotnet"

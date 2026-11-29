@@ -1,0 +1,6 @@
+.model identity
+.inputs a
+.outputs f
+.names a f
+1 1
+.end

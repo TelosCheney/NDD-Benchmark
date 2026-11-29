@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+mkdir -p .build/home
+exec docker run --rm -e HOME=/work/.build/home --user "$(id -u):$(id -g)" \
+  --mount "type=bind,src=$PWD,dst=/work" --memory="${NDD_CONTAINER_MEMORY:-16g}" \
+  --memory-swap="${NDD_CONTAINER_MEMORY:-16g}" ndd-benchmark-toolchain:local "$@"

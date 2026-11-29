@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <GenerateRuntimeConfigurationFiles>true</GenerateRuntimeConfigurationFiles>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../nqueensBenchmarkDDs/DecisionDiagrams/DecisionDiagrams/**/*.cs"
+             Exclude="../../nqueensBenchmarkDDs/DecisionDiagrams/DecisionDiagrams/{bin,obj}/**/*.cs" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,31 @@
+{
+  "qbf": {
+    "url": "https://raw.githubusercontent.com/irfansha/Q-sage/4bf49eb8858cd444749127ed54e2997fe17e210c/Benchmarks/SAT2023_GDDL.zip",
+    "filename": "SAT2023_GDDL.zip",
+    "sha256": "5a014f2b0d28ef69a6efc3a6bbe54313279fad98af0429dc94d421847e9a7dc4"
+  },
+  "oxidd": {
+    "url": "https://zenodo.org/records/13923989/files/oxidd-artifact-sttt-src.zip",
+    "filename": "oxidd-artifact-sttt-src.zip",
+    "md5": "aacc7a3f8b0fe416097fc26d32e35f37"
+  },
+  "epfl": {
+    "url": "https://codeload.github.com/lsils/benchmarks/zip/82d8cc6910419298e713a46644ed59fd3df53038",
+    "filename": "epfl-82d8cc6.zip"
+  },
+  "mcnet": {
+    "urls": [
+      "https://mcc.lip6.fr/2024/archives/GPUForwardProgress-pnml.tar.gz",
+      "https://mcc.lip6.fr/2024/archives/SmartHome-pnml.tar.gz",
+      "https://mcc.lip6.fr/2024/archives/ShieldPPPs-pnml.tar.gz"
+    ]
+  },
+  "apply": {
+    "url": "https://zenodo.org/records/7958052/files/bdd-1M-pruned.zip",
+    "filename": "bdd-1M-pruned.zip",
+    "pairs": "https://zenodo.org/records/7958052/files/benchmarks-1M.tsv"
+  },
+  "relprod": {
+    "record": "https://doi.org/10.5281/zenodo.13928216"
+  }
+}

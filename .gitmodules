@@ -1,0 +1,36 @@
+[submodule "nqueensBenchmarkDDs"]
+	path = nqueensBenchmarkDDs
+	url = https://github.com/TelosCheney/nqueensBenchmarkDDs.git
+[submodule "bdd-benchmark"]
+	path = bdd-benchmark
+	url = https://github.com/SSoelvsten/bdd-benchmark.git
+[submodule "tic-tac-toe"]
+	path = tic-tac-toe
+	url = ../tic-tac-toe.git
+[submodule "game-of-life"]
+	path = game-of-life
+	url = ../game-of-life.git
+[submodule "hamiltonian-cycle"]
+	path = hamiltonian-cycle
+	url = ../hamiltonian-cycle.git
+[submodule "knights-tour"]
+	path = knights-tour
+	url = ../knights-tour.git
+[submodule "cnf"]
+	path = cnf
+	url = ../cnf.git
+[submodule "picotrav"]
+	path = picotrav
+	url = ../picotrav.git
+[submodule "qbf"]
+	path = qbf
+	url = ../qbf.git
+[submodule "apply"]
+	path = apply
+	url = ../apply.git
+[submodule "relprod"]
+	path = relprod
+	url = ../relprod.git
+[submodule "mcnet"]
+	path = mcnet
+	url = ../mcnet.git
