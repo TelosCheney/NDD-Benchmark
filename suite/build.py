@@ -194,6 +194,8 @@ def binary_name(benchmark, target):
     lib, kind = NATIVE_TARGETS[target]
     if kind == "zdd" and benchmark in {"mcnet", "relprod", "qbf"}:
         return None
+    if kind == "zdd" and benchmark == "game-of-life" and lib != "adiar":
+        return None
     return f"{lib}_{label}_{kind}"
 
 
@@ -205,6 +207,9 @@ def build_native(workloads, targets, jobs, configure=True):
     output = BUILD / ("native-" + key.lower())
     if not configure:
         return output / "src"
+    names = sorted({binary_name(b, t) for b in workloads for t in targets} - {None})
+    if not names:
+        return output / "src"
     src = overlay(workloads, java)
     env = os.environ.copy()
     javac = shutil.which("javac")
@@ -213,9 +218,7 @@ def build_native(workloads, targets, jobs, configure=True):
     run(["cmake", "-S", src, "-B", output, "-G", "Ninja", "-DCMAKE_BUILD_TYPE=Release",
          "-DBDD_BENCHMARK_STATS=OFF", "-DBDD_BENCHMARK_INCL_INIT=OFF",
          *[f"-D{flag}={'ON' if flag in libs else 'OFF'}" for flag in flag_names]], env=env)
-    names = sorted({binary_name(b, t) for b in workloads for t in targets} - {None})
-    if names:
-        run(["cmake", "--build", output, "-j", jobs, "--target", *names], env=env)
+    run(["cmake", "--build", output, "-j", jobs, "--target", *names], env=env)
     return output / "src"
 
 

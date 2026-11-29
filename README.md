@@ -41,7 +41,7 @@ scripts/container python3 scripts/plot_results.py \
 
 ## 实验设置
 
-- `NDD` 使用 NQueens 子仓中的 `NDD-SoA`，标签模式为 `BOOLEAN_BDD`。`NDD-Origin` 使用其中的 `NDD` 原版。主矩阵也包含 BuDDy、CUDD、Sylvan、JDD、JavaBDD-C、JavaBDD、JSylvan、DD-BDD、DD-CBDD、OxiDD-BDD、OxiDD-BCDD、Adiar-BDD、LibBDD 和 CAL。ZDD 可通过 `--targets Adiar-ZDD CUDD-ZDD OxiDD-ZDD` 追加。
+- `NDD` 使用 NQueens 子仓中的 `NDD-SoA`，标签模式为 `BOOLEAN_BDD`。`NDD-Origin` 使用其中的 `NDD` 原版。主矩阵也包含 BuDDy、CUDD、Sylvan、JDD、JavaBDD-C、JavaBDD、JSylvan、DD-BDD、DD-CBDD、OxiDD-BDD、OxiDD-BCDD、Adiar-BDD、LibBDD 和 CAL。ZDD 可通过 `--targets Adiar-ZDD CUDD-ZDD OxiDD-ZDD` 追加。当前 Game of Life 的 ZDD 存在量化路径由 Adiar 提供。CUDD 和 OxiDD 的上游 ZDD 适配器在这个任务标记为 `unsupported`。
 - 所有后端走同一份 C++ 任务模板。Java 后端通过进程内 JNI 调用，DecisionDiagrams 经进程内 JNI 和 .NET host 调用。主表应披露这两条调用路径及其开销。关闭动态重排。两版 NDD 使用相同字段配置，需逐位量化的任务使用单比特字段。关系积通过合取、量化和等式关系投影完成变量映射。
 - Hamiltonian 主表用 binary，ZDD 附表用 time。历史 Knight’s Tour 的 one-hot 编码在 BDD 测试中达到限时，BDD/NDD 改用每个时间步的二进制位置。ZDD 仍使用历史 one-hot 编码，耗时应按编码分别报告。
 - smoke 默认为单线程、1 次、60 秒。paper 默认为单线程、5 次、500 秒和 12 GiB 的后端配置。用容器提供额外进程组内存上限。多线程测试单独指定 `--workers`；外存测试单独指定 `--memory-mib` 和输出目录。进程峰值 RSS 用 GNU time 采集，容器内存上限覆盖整个容器。
