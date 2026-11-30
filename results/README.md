@@ -30,9 +30,11 @@ Each workload has six core figures. Apply and RelProd also plot process wall tim
 
 [Raw measurements](nqueens/metrics.csv)
 
+The original JavaBDD and JSylvan entry points use the CSV's `nodes_alive` field for the final result diagram size. Their manager-resident counts are unavailable in this run. The historical NDD entry points sample residency after their final garbage collection.
+
 **Cumulative nodes created.** No counter from JavaBDD-C, DD-BDD, CUDD, Sylvan, OxiDD-BDD, Adiar-BDD.
 
-**Manager-resident nodes at end.** No counter from JDD, Sylvan, Adiar-BDD.
+**Manager-resident nodes at end.** No counter from JDD, JavaBDD, JSylvan, Sylvan, Adiar-BDD.
 
 ![N-Queens Runtime](nqueens/figures/nqueens_time_sec.png)
 

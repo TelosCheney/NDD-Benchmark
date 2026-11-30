@@ -84,8 +84,12 @@ def node_counts(samples, metric, backend):
                 complete.append((int(bdd), int(outer)))
             elif bdd or outer:
                 partial.append((int(bdd or 0), int(outer or 0)))
-        elif count := row.get(metric) or bdd:
-            complete.append((int(count), 0))
+        else:
+            legacy_result_size = (metric == "nodes_alive" and row["benchmark"] == "nqueens"
+                                  and backend in {"JavaBDD", "JSylvan"})
+            count = bdd if legacy_result_size else row.get(metric) or bdd
+            if count:
+                complete.append((int(count), 0))
     values = complete or partial
     if values:
         return (*map(median, zip(*values)), not complete)
@@ -320,6 +324,15 @@ def gallery(output, rows, optimized=False, release=False):
         if task == "game-of-life" and memoized_life:
             sections.extend(["The NDD series both use per-field existential quantification with per-call memoization. "
                              "NDD-Origin uses the benchmark patch documented in the quantification diagnostic.", ""])
+        if task == "nqueens":
+            sections.extend([
+                "The original JavaBDD and JSylvan entry points use the CSV's `nodes_alive` field for the final "
+                "result diagram size. Their manager-resident counts are unavailable in this run. "
+                "The historical NDD entry points sample residency after their final garbage collection.", "",
+            ] if release else [
+                "JavaBDD 和 JSylvan 的原入口将结果图节点数写入 CSV 的 `nodes_alive`。本批没有这两个后端的管理器驻留计数。"
+                "两版 NDD 的历史入口在最后一次垃圾回收后采样驻留节点数。", "",
+            ])
         if incomplete:
             sections.extend(["Missing points" if release else "以下后端在对应规模缺测。", ""])
             sections.extend(f"- {name} · {', '.join(issues)}" for name, issues in incomplete)
