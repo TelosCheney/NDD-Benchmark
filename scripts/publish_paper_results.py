@@ -12,7 +12,7 @@ from run_benchmarks import COLUMNS, ROOT, WORKLOADS
 from plot_results import NAMES, plot
 from plot_nqueens_results import plot_all_metrics, read_rows
 
-QUEENS_RESULTS = ROOT / "nqueens/results"
+QUEENS_RESULTS = ROOT / "benchmarks/nqueens/results"
 QUEENS_CSV = QUEENS_RESULTS / "nqueens_metrics.csv"
 CHARTS = (
     ("time_sec", "运行时间"),

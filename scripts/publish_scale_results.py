@@ -203,7 +203,8 @@ def gallery(output, rows, optimized=False, release=False):
             f" · [中文说明]({os.path.relpath(ROOT / 'README.zh-CN.md', output)})", "",
             f"{len(tasks)} workloads and {len(MAIN_TARGETS)} implementations. "
             "Sylvan and JSylvan use " + ", ".join(sorted(worker_counts)) + " workers.", "",
-            "Runtime is measured inside the workload. Apply and RelProd also show process wall time. "
+            "Runtime uses the workload timer, with process wall time used for the original JavaBDD and "
+            "JSylvan N-Queens entry points. Apply and RelProd also show process wall time. "
             "Peak RSS includes startup, reconstruction and result validation. "
             "A gap means the implementation reached a resource limit or that the paired point was skipped.", "",
             " · ".join(links), "",
@@ -249,7 +250,7 @@ def gallery(output, rows, optimized=False, release=False):
             draw(task, plotted, column, title, log, figures / filename)
             label = title + (" (log scale)" if log else "") if release else caption
             sections.extend([f"![{TITLES[task]} {label}]({task}/figures/{filename})", ""])
-        if output == ROOT / "results/scale" and task != "nqueens":
+        if output == ROOT / "results/scale":
             project = ROOT / "benchmarks" / task / "results/scale-report"
             project.parent.mkdir(exist_ok=True)
             if not project.exists() and not project.is_symlink():

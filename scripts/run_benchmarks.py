@@ -328,7 +328,7 @@ def main():
     if args.benchmark is None:
         args.benchmark = [name for name in WORKLOADS if args.profile != "paper" or name != "nqueens"]
     if args.profile == "paper" and "nqueens" in args.benchmark:
-        p.error("Run paper N-Queens from nqueens, or import its baseline with run_campaign.py")
+        p.error("Run paper N-Queens from benchmarks/nqueens, or import its baseline with run_campaign.py")
     args.timeout = args.timeout if args.timeout is not None else (60 if smoke else 500)
     args.repeats = args.repeats if args.repeats is not None else (5 if args.profile == "paper" else 1)
     if args.sylvan_workers is None:

@@ -16,7 +16,7 @@ import psutil
 
 ROOT = Path(__file__).resolve().parent.parent
 RESULTS_DIR = ROOT / "results"
-LIBRARIES = ROOT.parent / "libraries"
+LIBRARIES = ROOT.parents[1] / "libraries"
 LEGACY = ROOT / "legacy"
 JOBS = max(1, os.cpu_count() or 1)
 DEFAULT_SIZES = list(range(8, 13))
@@ -50,7 +50,7 @@ class Implementation:
 
 
 def run(cmd, cwd=ROOT, env=None):
-    print(f"[build] {cwd.relative_to(ROOT) if cwd != ROOT else '.'}$ {' '.join(shlex.quote(str(c)) for c in cmd)}")
+    print(f"[build] {os.path.relpath(cwd, ROOT)}$ {' '.join(shlex.quote(str(c)) for c in cmd)}")
     subprocess.run(cmd, cwd=cwd, env=env, check=True)
 
 

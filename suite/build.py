@@ -10,7 +10,7 @@ BUILD = ROOT / ".build"
 BENCHMARKS = ROOT / "benchmarks"
 DATA = ROOT / "data/local"
 LIBRARIES = ROOT / "libraries"
-QUEENS = ROOT / "nqueens"
+QUEENS = BENCHMARKS / "nqueens"
 JAVA = ROOT / "backends" / "java"
 NATIVE_BUILD = ROOT / "suite/native"
 

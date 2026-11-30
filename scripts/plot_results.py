@@ -12,7 +12,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "nqueens" / "scripts"))
+sys.path.insert(0, str(ROOT / "benchmarks" / "nqueens" / "scripts"))
 from plot_nqueens_results import get_implementation_colors, get_implementation_markers, lighten_color
 
 METRICS = {
