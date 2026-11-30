@@ -10,10 +10,10 @@ from pathlib import Path
 from statistics import median
 
 from matplotlib.lines import Line2D
-from matplotlib.ticker import FuncFormatter, LogLocator, NullLocator, ScalarFormatter
+from matplotlib.ticker import EngFormatter, FuncFormatter, LogLocator, NullLocator, ScalarFormatter
 
 from plot_results import (
-    NAMES, ORIGINAL_BACKENDS, get_implementation_colors, get_implementation_markers, plt,
+    NAMES, ORIGINAL_BACKENDS, get_implementation_colors, get_implementation_markers, lighten_color, plt,
 )
 from run_benchmarks import COLUMNS, MAIN_TARGETS, ROOT, WORKLOADS
 
@@ -34,8 +34,12 @@ TITLES = {"nqueens": "N-Queens", **NAMES}
 CHARTS = (
     ("time_sec", "Runtime", "运行时间", False),
     ("time_sec", "Runtime", "运行时间（对数）", True),
+    ("max_rss_kb", "Peak RSS", "峰值 RSS", False),
     ("max_rss_kb", "Peak RSS", "峰值 RSS（对数）", True),
+    ("nodes_created", "Nodes created", "累计创建节点", False),
+    ("nodes_alive", "Nodes alive", "结束时驻留节点", False),
 )
+NODE_METRICS = {"nodes_created": "Cumulative nodes created", "nodes_alive": "Manager-resident nodes at end"}
 COLORS = get_implementation_colors(ORIGINAL_BACKENDS)
 COLORS.update({"NDD": "#687800", "NDD-Origin": "#007b8e", "OxiDD-BDD": "#9e391c",
                "Sylvan": "#28665b", "Adiar-BDD": "#334663"})
@@ -68,6 +72,54 @@ def sample_value(samples, metric):
     return median(values) if values else float("nan")
 
 
+def node_counts(samples, metric, backend):
+    complete, partial = [], []
+    for row in samples:
+        if row["status"] != "ok":
+            continue
+        bdd = row.get(f"bdd_{metric}")
+        if backend in {"NDD", "NDD-Origin"}:
+            outer = row.get(f"ndd_{metric}")
+            if bdd and outer:
+                complete.append((int(bdd), int(outer)))
+            elif bdd or outer:
+                partial.append((int(bdd or 0), int(outer or 0)))
+        elif count := row.get(metric) or bdd:
+            complete.append((int(count), 0))
+    values = complete or partial
+    if values:
+        return (*map(median, zip(*values)), not complete)
+    return None
+
+
+def draw_node_bars(ax, points, metric):
+    width = 0.86 / len(MAIN_TARGETS)
+    totals = []
+    for group_index, (_, _, backends) in enumerate(points):
+        for index, backend in enumerate(MAIN_TARGETS):
+            counts = node_counts(backends[backend], metric, backend)
+            if counts is None:
+                continue
+            bdd, outer, partial = counts
+            x = group_index + (index - (len(MAIN_TARGETS) - 1) / 2) * width
+            color = COLORS[backend]
+            decoration = {"hatch": "///", "edgecolor": color, "linewidth": 0.7} if partial else {}
+            if bdd:
+                ax.bar(x, bdd, width * 0.88, color=color, **decoration)
+            if outer:
+                ax.bar(x, outer, width * 0.88, bottom=bdd, color=lighten_color(color, 0.45), **decoration)
+            if bdd == outer == 0:
+                ax.plot(x, 0, marker="_", color=color)
+            totals.append(bdd + outer)
+    use_log = bool(totals) and min(totals) > 0 and max(totals) / min(totals) >= 100
+    if use_log:
+        ax.set_yscale("log")
+    else:
+        ax.set_ylim(bottom=0)
+    ax.yaxis.set_major_formatter(EngFormatter())
+    ax.set_ylabel(NODE_METRICS[metric] + (" (log scale)" if use_log else ""))
+
+
 def qualify(rows):
     points = defaultdict(lambda: defaultdict(list))
     for row in rows:
@@ -98,55 +150,66 @@ def qualify(rows):
 def draw(task, series, column, title, log, path, *, memoized_origin=False):
     xlabel, _, geometric_x = AXES[task]
     is_rss = column == "max_rss_kb"
+    is_nodes = column in NODE_METRICS
     grid = task in {"game-of-life", "hamiltonian-cycle", "knights-tour"}
-    independent_y = task == "apply" and not log
+    independent_y = is_nodes or (task == "apply" and not log)
     panels = len(series)
     fig, axes = plt.subplots(1, panels, squeeze=False, sharey=not independent_y,
-                            figsize=(9.6 if panels == 1 else 11.6, 4.7))
+                            figsize=(11.6 if is_nodes or panels > 1 else 9.6, 4.7))
     fig.suptitle(f"{TITLES[task]} · {title}" + (" (log scale)" if log else ""), fontsize=16, y=0.96)
     handles = [Line2D([0], [0], **style(backend)) for backend in MAIN_TARGETS]
     if memoized_origin:
         handles[MAIN_TARGETS.index("NDD-Origin")].set_label("NDD-Origin (memoized)")
     fig.legend(handles=handles, ncol=6, loc="upper center", bbox_to_anchor=(0.5, 0.89),
                frameon=False, fontsize=9, handlelength=2, columnspacing=1.4)
+    if is_nodes:
+        fig.text(0.5, 0.746, "Solid: BDD nodes   ·   Lighter segment: outer NDD nodes   ·   Hatching: partial count",
+                 ha="center", fontsize=9)
     fig.subplots_adjust(left=0.105 if panels == 1 else 0.085, right=0.975, bottom=0.16,
-                        top=0.69 if panels > 1 else 0.75, wspace=0.24 if independent_y else 0.12)
+                        top=0.67 if is_nodes else (0.69 if panels > 1 else 0.75),
+                        wspace=0.24 if independent_y else 0.12)
     for ax, (operation, points) in zip(axes[0], series.items()):
         locations = [size for size, _, _ in points]
         labels = [point.replace("x", "×") if grid else str(size) for size, point, _ in points]
-        if geometric_x:
+        if is_nodes:
+            locations = range(len(points))
+        elif geometric_x:
             ax.set_xscale("log", base=2)
             ax.xaxis.set_minor_locator(NullLocator())
         ax.set_xticks(locations, labels)
-        for backend in MAIN_TARGETS:
-            values = [sample_value(group[backend], column) / (1024 if is_rss else 1)
-                      for _, _, group in points]
-            ax.plot(locations, values, **style(backend))
-        unit = "s"
-        if log:
-            ax.set_yscale("log")
+        if is_nodes:
+            draw_node_bars(ax, points, column)
         else:
-            visible = (points,) if independent_y else series.values()
-            maximum = max(float(row[column]) for points_in_panel in visible for _, _, group in points_in_panel
-                          for repetitions in group.values() for row in repetitions if successful(row))
-            factor = 1
-            if maximum < 0.001:
-                factor, unit = 1_000_000, "µs"
-            elif maximum < 1:
-                factor, unit = 1_000, "ms"
-            ax.yaxis.set_major_formatter(FuncFormatter(lambda value, _, scale=factor: f"{value * scale:g}"))
-            ax.set_ylim(bottom=0)
-        if is_rss:
-            ax.yaxis.set_major_locator(LogLocator(base=10, subs=(1, 3), numticks=10))
-            ax.yaxis.set_major_formatter(ScalarFormatter())
-            ax.yaxis.set_minor_locator(NullLocator())
+            for backend in MAIN_TARGETS:
+                values = [sample_value(group[backend], column) / (1024 if is_rss else 1)
+                          for _, _, group in points]
+                ax.plot(locations, values, **style(backend))
+            unit = "s"
+            if log:
+                ax.set_yscale("log")
+                if is_rss:
+                    ax.yaxis.set_major_locator(LogLocator(base=10, subs=(1, 3), numticks=10))
+                    ax.yaxis.set_major_formatter(ScalarFormatter())
+                    ax.yaxis.set_minor_locator(NullLocator())
+            else:
+                ax.set_ylim(bottom=0)
+                if not is_rss:
+                    visible = (points,) if independent_y else series.values()
+                    maximum = max(float(row[column]) for panel in visible for _, _, group in panel
+                                  for repetitions in group.values() for row in repetitions if successful(row))
+                    factor = 1
+                    if maximum < 0.001:
+                        factor, unit = 1_000_000, "µs"
+                    elif maximum < 1:
+                        factor, unit = 1_000, "ms"
+                    ax.yaxis.set_major_formatter(FuncFormatter(lambda value, _, scale=factor: f"{value * scale:g}"))
+            if ax is axes[0][0] or independent_y:
+                metric = "Wall time" if column == "wall_sec" else "Runtime"
+                ax.set_ylabel("Peak RSS (MiB)" if is_rss else f"{metric} ({unit})")
         ax.grid(axis="y", color="#d7dce2", linewidth=0.8)
         ax.set_axisbelow(True)
         ax.margins(x=0.055, y=0.08)
         ax.set_xlabel(xlabel)
-        if ax is axes[0][0] or independent_y:
-            metric = "Wall time" if column == "wall_sec" else "Runtime"
-            ax.set_ylabel("Peak RSS (MiB)" if is_rss else f"{metric} ({unit})")
         if operation:
             ax.set_title(operation, fontsize=11)
         for spine in ("top", "right"):
@@ -195,6 +258,8 @@ def gallery(output, rows, optimized=False, release=False):
         "运行时间使用任务内部计时。N-Queens 包含管理器初始化，Apply 和 RelProd 单列并绘制操作时间。"
         "McNet 包含符号转移系统构建、可达性和死锁分析。"
         "峰值 RSS 由 GNU time 记录，覆盖整个进程，包括预分配和导入。", "",
+        "每项任务有六张基础图。节点柱形图的深色为 BDD 节点，浅色为 NDD 外层节点。"
+        "斜线柱表示仅记录了部分计数，空位表示未取得对应计数。", "",
         "网格横轴按格子数定位，标签标出棋盘尺寸。CNF 和 Picotrav 使用对数横轴。", "",
         " · ".join(links), "",
         "| 任务 | 横轴 | 图中尺度 | NDD 首档至末档 |",
@@ -219,6 +284,10 @@ def gallery(output, rows, optimized=False, release=False):
             "JSylvan N-Queens entry points. Apply and RelProd also show process wall time. "
             "Peak RSS includes startup, reconstruction and result validation. "
             "A gap means the implementation reached a resource limit or that the paired point was skipped.", "",
+            "Each workload has six core figures. Apply and RelProd also plot process wall time. "
+            "Node charts compare cumulative creation counts and nodes still resident in the manager at the end. "
+            "Solid segments show BDD nodes, including labels in NDD. Lighter segments show outer NDD nodes. "
+            "Hatching marks a partial count. Blank node slots include successful runs whose backends did not report that counter.", "",
             *([" · ".join(diagnostics), ""] if diagnostics else []),
             " · ".join(links), "",
             "| Workload | Axis | Instances | NDD at first and last instance |",
@@ -255,6 +324,24 @@ def gallery(output, rows, optimized=False, release=False):
             sections.extend(["Missing points" if release else "以下后端在对应规模缺测。", ""])
             sections.extend(f"- {name} · {', '.join(issues)}" for name, issues in incomplete)
             sections.append("")
+        if release:
+            for metric, description in NODE_METRICS.items():
+                unavailable, partial = [], []
+                for backend in MAIN_TARGETS:
+                    samples = [group[backend] for points in plotted.values() for _, _, group in points
+                               if any(row["status"] == "ok" for row in group[backend])]
+                    counts = [node_counts(group, metric, backend) for group in samples]
+                    if samples and not any(value is not None for value in counts):
+                        unavailable.append(backend)
+                    if any(value is not None and value[2] for value in counts):
+                        partial.append(backend)
+                notes = []
+                if unavailable:
+                    notes.append("No counter from " + ", ".join(unavailable) + ".")
+                if partial:
+                    notes.append("Partial counts from " + ", ".join(partial) + ".")
+                if notes:
+                    sections.extend([f"**{description}.** {' '.join(notes)}", ""])
         diagnosis = "runs/origin-cnf-upper/README.md"
         if optimized and task == "cnf" and (output / diagnosis).is_file():
             sections.extend([f"[NDD-Origin 大档的 JVM 诊断]({diagnosis})", ""])

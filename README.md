@@ -6,6 +6,8 @@ This suite evaluates Node Decision Diagrams (NDDs) against BDD implementations o
 
 **[Raw measurements](results/metrics.csv) · [All figures](results/README.md) · [Run configuration](results/run.json)**
 
+The figure gallery includes linear and logarithmic plots for runtime and peak RSS, plus cumulative node creation and final manager-resident node counts for every workload.
+
 [Implementations](#implementations) · [Workloads](#workloads-and-inputs) · [Results](#results) · [Reproduce](#reproduce)
 
 ## Implementations
