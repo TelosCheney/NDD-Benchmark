@@ -1,0 +1,14 @@
+{
+  "debug_mode": false,
+  "statistics": false,
+
+  "bdd package": {
+    "name": "Java",
+    "type": "BDD/NDD",
+    "init time (ms)": 38.3285,
+    "memory (MiB)": 2048,
+    "variables": 80
+  },
+
+  "benchmark": {
+    "name": "mcnet",

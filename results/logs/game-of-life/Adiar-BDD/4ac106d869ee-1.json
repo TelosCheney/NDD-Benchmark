@@ -1,0 +1,19 @@
+{
+  "command": [
+    "/work/.build/native-benchmarks-adiar/src/adiar_game-of-life_bdd",
+    "-M",
+    "2048",
+    "-P",
+    "1",
+    "-T",
+    "/work/.build/scratch/run-s9isnuge",
+    "-n",
+    "4",
+    "-n",
+    "4",
+    "-s",
+    "none"
+  ],
+  "inputs": [],
+  "instance": "4x4"
+}

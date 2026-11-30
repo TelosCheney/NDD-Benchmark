@@ -1,0 +1,24 @@
+{
+  "command": [
+    "/work/.build/native-benchmarks-java/src/java_picotrav",
+    "-M",
+    "2048",
+    "-P",
+    "1",
+    "-T",
+    "/work/.build/scratch/run-vwbgs8_5",
+    "-m",
+    "order",
+    "-o",
+    "input",
+    "-f",
+    "/work/data/local/scale-v2/picotrav/2560-gates.blif",
+    "-f",
+    "/work/data/local/scale-v2/picotrav/2560-majority.blif"
+  ],
+  "inputs": [
+    "4c148a64e1011ba5d7a8078a22b2deee47af685ccc74f2710aa2329b08d6b8b0",
+    "9810fb402d2fc006faf95472826cdc5b66e3490072be382e7ece4d7081de4d7a"
+  ],
+  "instance": "2560"
+}

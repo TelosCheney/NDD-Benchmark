@@ -1,0 +1,35 @@
+{
+  "debug_mode": false,
+  "statistics": false,
+
+  "bdd package": {
+    "name": "Sylvan",
+    "type": "BCDD",
+    "init time (ms)": 17.0369,
+    "memory (MiB)": 2048,
+    "variables": 120
+  },
+
+  "benchmark": {
+    "name": "knights-tour",
+    "final size (nodes)": 12561,
+    "satcount": {
+      "result": 792,
+      "time (ms)": 0.185858
+    },
+    "total time (ms)": 2207.68
+  },
+
+  "resource usage": {
+    "stime (ms)": 714,
+    "utime (ms)": 11945,
+    "CPU (%)": 573,
+    "maximum resident set size (MiB)": 581,
+    "minor page faults": 338811,
+    "major page faults": 0,
+    "block input operations": 0,
+    "block output operations": 0,
+    "voluntary context switches": 4,
+    "involuntary context switches": 46
+  }
+}

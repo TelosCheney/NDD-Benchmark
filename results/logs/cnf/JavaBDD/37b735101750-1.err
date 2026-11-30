@@ -1,0 +1,23 @@
+Garbage collection #1: 100003 nodes / 5209 free / 0.006s / 0.006s total
+Garbage collection #2: 200003 nodes / 0 free / 0.003s / 0.009s total
+Garbage collection #3: 399989 nodes / 0 free / 0.006s / 0.015s total
+Garbage collection #4: 799961 nodes / 51424 free / 0.011s / 0.026s total
+Garbage collection #5: 1599919 nodes / 49146 free / 0.037s / 0.063s total
+Garbage collection #6: 2599907 nodes / 528826 free / 0.066s / 0.129s total
+Garbage collection #7: 3599899 nodes / 425978 free / 0.105s / 0.234s total
+Garbage collection #8: 4599887 nodes / 1219023 free / 0.119s / 0.353s total
+Garbage collection #9: 4599887 nodes / 479450 free / 0.151s / 0.504s total
+Garbage collection #10: 5599877 nodes / 514260 free / 0.194s / 0.698s total
+Garbage collection #11: 6599861 nodes / 1196026 free / 0.21s / 0.908s total
+Garbage collection #12: 7599859 nodes / 0 free / 0.29s / 1.198s total
+Garbage collection #13: 8599849 nodes / 2701570 free / 0.211s / 1.409s total
+Garbage collection #14: 8599849 nodes / 618132 free / 0.27s / 1.679s total
+Garbage collection #15: 9599813 nodes / 417786 free / 0.332s / 2.011s total
+Garbage collection #16: 10599793 nodes / 1258228 free / 0.353s / 2.364s total
+Garbage collection #17: 11599787 nodes / 860596 free / 0.402s / 2.766s total
+Garbage collection #18: 12599761 nodes / 1146874 free / 0.448s / 3.214s total
+Garbage collection #19: 13599749 nodes / 0 free / 0.519s / 3.733s total
+Garbage collection #20: 14599709 nodes / 2678778 free / 0.457s / 4.19s total
+Garbage collection #21: 15599707 nodes / 0 free / 0.586s / 4.776s total
+Garbage collection #22: 16599703 nodes / 0 free / 0.57s / 5.346s total
+NDD_COUNTERS -1 -1 -1 17419903

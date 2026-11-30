@@ -1,0 +1,35 @@
+{
+  "debug_mode": false,
+  "statistics": false,
+
+  "bdd package": {
+    "name": "Adiar",
+    "type": "BDD",
+    "init time (ms)": 0.987642,
+    "memory (MiB)": 2048,
+    "variables": 135
+  },
+
+  "benchmark": {
+    "name": "knights-tour",
+    "final size (nodes)": 18303,
+    "satcount": {
+      "result": 1120,
+      "time (ms)": 0.539882
+    },
+    "total time (ms)": 84895.2
+  },
+
+  "resource usage": {
+    "stime (ms)": 11066,
+    "utime (ms)": 71878,
+    "CPU (%)": 97,
+    "maximum resident set size (MiB)": 61,
+    "minor page faults": 277315,
+    "major page faults": 0,
+    "block input operations": 0,
+    "block output operations": 47774520,
+    "voluntary context switches": 264514,
+    "involuntary context switches": 1034
+  }
+}

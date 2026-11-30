@@ -1,0 +1,42 @@
+{
+  "debug_mode": false,
+  "statistics": false,
+
+  "bdd package": {
+    "name": "CUDD",
+    "type": "BCDD",
+    "init time (ms)": 11.5407,
+    "memory (MiB)": 4096,
+    "variables": 192
+  },
+
+  "benchmark": {
+    "name": "cnf",
+    "clauses": {
+      "amount": 708,
+      "time (ms)": 0.209028
+    },
+    "apply": {
+      "final size (nodes)": 5406717,
+      "time (ms)": 3377.26
+    },
+    "satcount": {
+      "result": 32768,
+      "time (ms)": 100.964
+    },
+    "total time (ms)": 3478.44
+  },
+
+  "resource usage": {
+    "stime (ms)": 156,
+    "utime (ms)": 3264,
+    "CPU (%)": 93,
+    "maximum resident set size (MiB)": 615,
+    "minor page faults": 165861,
+    "major page faults": 0,
+    "block input operations": 0,
+    "block output operations": 0,
+    "voluntary context switches": 0,
+    "involuntary context switches": 25
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "command": [
+    "/work/.build/native-benchmarks-sylvan/src/sylvan_picotrav_bcdd",
+    "-M",
+    "2048",
+    "-P",
+    "6",
+    "-T",
+    "/work/.build/scratch/run-_rk0swdh",
+    "-m",
+    "order",
+    "-o",
+    "input",
+    "-f",
+    "/work/data/local/scale-v2/picotrav/1536-gates.blif",
+    "-f",
+    "/work/data/local/scale-v2/picotrav/1536-majority.blif"
+  ],
+  "inputs": [
+    "51614d54a32d14acd4be84e92855a4f047488e54a155f9fdec516a472f2b9dc6",
+    "a204f99a00aa74c6392d0310dd62cab9d391ff92351ea5e38c659cf7d4e2de47"
+  ],
+  "instance": "1536"
+}

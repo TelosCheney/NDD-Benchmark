@@ -1,0 +1,19 @@
+{
+  "command": [
+    "/work/.build/native-benchmarks-adiar/src/adiar_hamiltonian_bdd",
+    "-M",
+    "2048",
+    "-P",
+    "1",
+    "-T",
+    "/work/.build/scratch/run-1lo7vybz",
+    "-n",
+    "6",
+    "-n",
+    "4",
+    "-e",
+    "time"
+  ],
+  "inputs": [],
+  "instance": "6x4"
+}

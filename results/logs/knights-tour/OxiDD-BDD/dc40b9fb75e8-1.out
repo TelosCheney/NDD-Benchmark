@@ -1,0 +1,35 @@
+{
+  "debug_mode": false,
+  "statistics": false,
+
+  "bdd package": {
+    "name": "OxiDD",
+    "type": "BDD",
+    "init time (ms)": 9.5067,
+    "memory (MiB)": 2048,
+    "variables": 120
+  },
+
+  "benchmark": {
+    "name": "knights-tour",
+    "final size (nodes)": 12563,
+    "satcount": {
+      "result": 792,
+      "time (ms)": 0.251231
+    },
+    "total time (ms)": 12683.5
+  },
+
+  "resource usage": {
+    "stime (ms)": 185,
+    "utime (ms)": 11949,
+    "CPU (%)": 95,
+    "maximum resident set size (MiB)": 635,
+    "minor page faults": 194628,
+    "major page faults": 0,
+    "block input operations": 0,
+    "block output operations": 0,
+    "voluntary context switches": 2,
+    "involuntary context switches": 111
+  }
+}

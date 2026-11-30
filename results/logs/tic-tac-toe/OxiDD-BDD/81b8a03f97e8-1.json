@@ -1,0 +1,23 @@
+{
+  "command": [
+    "/work/.build/native-benchmarks-oxidd/src/oxidd_tic-tac-toe_bdd",
+    "-M",
+    "2048",
+    "-P",
+    "1",
+    "-T",
+    "/work/.build/scratch/run-d0ube2mg",
+    "-n",
+    "21",
+    "-p",
+    "23",
+    "-p",
+    "25",
+    "-l",
+    "localized",
+    "-g",
+    "8"
+  ],
+  "inputs": [],
+  "instance": "62"
+}

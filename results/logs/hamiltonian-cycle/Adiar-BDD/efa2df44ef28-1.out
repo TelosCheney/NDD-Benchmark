@@ -1,0 +1,42 @@
+{
+  "debug_mode": false,
+  "statistics": false,
+
+  "bdd package": {
+    "name": "Adiar",
+    "type": "BDD",
+    "init time (ms)": 0.946338,
+    "memory (MiB)": 2048,
+    "variables": 1600
+  },
+
+  "benchmark": {
+    "name": "hamiltonian",
+    "encoding": "Time-based",
+    "rows": 10,
+    "cols": 4,
+
+    "apply": {
+      "final size (nodes)": 138484,
+      "time (ms)": 4493.19
+    },
+    "satcount": {
+      "result": 1517,
+      "time (ms)": 1.81082
+    },
+    "total time (ms)": 4495.01
+  },
+
+  "resource usage": {
+    "stime (ms)": 2604,
+    "utime (ms)": 1908,
+    "CPU (%)": 100,
+    "maximum resident set size (MiB)": 23,
+    "minor page faults": 41668,
+    "major page faults": 0,
+    "block input operations": 0,
+    "block output operations": 1964752,
+    "voluntary context switches": 91768,
+    "involuntary context switches": 209
+  }
+}

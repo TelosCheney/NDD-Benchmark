@@ -1,0 +1,17 @@
+{
+  "command": [
+    "/work/.build/native-benchmarks-cudd/src/cudd_knights-tour_bcdd",
+    "-M",
+    "2048",
+    "-P",
+    "1",
+    "-T",
+    "/work/.build/scratch/run-5bq_4caf",
+    "-n",
+    "7",
+    "-n",
+    "3"
+  ],
+  "inputs": [],
+  "instance": "7x3"
+}

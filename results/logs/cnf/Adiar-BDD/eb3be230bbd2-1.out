@@ -1,0 +1,42 @@
+{
+  "debug_mode": false,
+  "statistics": false,
+
+  "bdd package": {
+    "name": "Adiar",
+    "type": "BDD",
+    "init time (ms)": 1.12038,
+    "memory (MiB)": 4096,
+    "variables": 192
+  },
+
+  "benchmark": {
+    "name": "cnf",
+    "clauses": {
+      "amount": 708,
+      "time (ms)": 114.336
+    },
+    "apply": {
+      "final size (nodes)": 5406719,
+      "time (ms)": 3527.53
+    },
+    "satcount": {
+      "result": 32768,
+      "time (ms)": 259.022
+    },
+    "total time (ms)": 3900.89
+  },
+
+  "resource usage": {
+    "stime (ms)": 687,
+    "utime (ms)": 3038,
+    "CPU (%)": 95,
+    "maximum resident set size (MiB)": 42,
+    "minor page faults": 119646,
+    "major page faults": 0,
+    "block input operations": 0,
+    "block output operations": 2043016,
+    "voluntary context switches": 19601,
+    "involuntary context switches": 63
+  }
+}

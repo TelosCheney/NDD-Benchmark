@@ -1,0 +1,67 @@
+{
+  "debug_mode": false,
+  "statistics": false,
+
+  "bdd package": {
+    "name": "Java",
+    "type": "BDD/NDD",
+    "init time (ms)": 90.365,
+    "memory (MiB)": 2048,
+    "variables": 160
+  },
+
+  "benchmark": {
+    "name": "mcnet",
+    "variable order": "input",
+    "semantics": "async (joint)",
+    "net": {
+      "path": "/work/data/local/scale-v2/mcnet/40.pnml",
+      "places": 80,
+      "transitions": 40,
+      "input size (bytes)": 3240,
+      "symbolic size (nodes)": 832,
+      "time (ms)": 22.9815
+    },
+
+    "initial": {
+      "size (nodes)": 82,
+      "satcount (states)": 1
+    },
+    "relation(s)": {
+      "amount": 1,
+      "acc. size (nodes)": 588
+    },
+    "invariant": {
+      "size (nodes)": 1,
+      "satcount (states)": 1
+    },
+
+    "reachability": {
+      "size (nodes)": 122,
+      "satcount (states)": 1099511627776,
+      "symbolic steps": 41,
+      "time (ms)": 497.226
+    },
+    "deadlock": {
+      "size (nodes)": 82,
+      "satcount (states)": 1,
+      "symbolic steps": 1,
+      "time (ms)": 1.18636
+    },
+    "total symbolic steps": 42,
+    "total time (ms)": 498.413
+  },
+
+  "resource usage": {
+    "stime (ms)": 19,
+    "utime (ms)": 506,
+    "CPU (%)": 100,
+    "maximum resident set size (MiB)": 132,
+    "minor page faults": 19931,
+    "major page faults": 0,
+    "block input operations": 0,
+    "block output operations": 8,
+    "voluntary context switches": 85,
+    "involuntary context switches": 2
+  }
+}

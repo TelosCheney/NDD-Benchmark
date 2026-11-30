@@ -1,0 +1,64 @@
+{
+  "debug_mode": false,
+  "statistics": false,
+
+  "bdd package": {
+    "name": "Adiar",
+    "type": "BDD",
+    "init time (ms)": 3.11237,
+    "memory (MiB)": 2048,
+    "variables": 2047
+  },
+
+  "benchmark": {
+    "name": "Picotrav",
+    "variable order": "input",
+
+    "apply+not": [
+      {
+        "path": "/work/data/local/scale-v2/picotrav/1023-gates.blif",
+        "input gates": 2047,
+        "output gates": 1024,
+        "total gates": 12278,
+
+        "final_diagrams": {
+          "size[max] (nodes)": 6140,
+          "size[sum] (nodes)": 3150839,
+          "allocated (nodes)": 0
+        },
+        "time (ms)": 9758.12
+      },
+      {
+        "path": "/work/data/local/scale-v2/picotrav/1023-majority.blif",
+        "input gates": 2047,
+        "output gates": 1024,
+        "total gates": 12278,
+
+        "final_diagrams": {
+          "size[max] (nodes)": 6140,
+          "size[sum] (nodes)": 3150839,
+          "allocated (nodes)": 0
+        },
+        "time (ms)": 12125.1
+      }
+    ],
+    "equal": {
+      "result": true,
+      "time (ms)": 165.452
+    },
+    "total time (ms)": 22048.7
+  },
+
+  "resource usage": {
+    "stime (ms)": 13109,
+    "utime (ms)": 7367,
+    "CPU (%)": 92,
+    "maximum resident set size (MiB)": 11,
+    "minor page faults": 1167975,
+    "major page faults": 0,
+    "block input operations": 0,
+    "block output operations": 7613104,
+    "voluntary context switches": 569930,
+    "involuntary context switches": 823
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "debug_mode": false,
+  "statistics": false,
+
+  "bdd package": {
+    "name": "Sylvan",
+    "type": "BCDD",
+    "init time (ms)": 0.579709,
+    "memory (MiB)": 4096,
+    "variables": 640
+  },
+
+  "benchmark": {
+    "name": "cnf",
+    "clauses": {
+      "amount": 2500,
+      "time (ms)": 1.82614
+    },
+    "apply": {
+      "final size (nodes)": 20086781,
+      "time (ms)": 3169.28
+    },
+    "satcount": {
+      "result": 32768,
+      "time (ms)": 263.767
+    },
+    "total time (ms)": 3434.87
+  },
+
+  "resource usage": {
+    "stime (ms)": 2507,
+    "utime (ms)": 19847,
+    "CPU (%)": 599,
+    "maximum resident set size (MiB)": 2323,
+    "minor page faults": 1363646,
+    "major page faults": 0,
+    "block input operations": 0,
+    "block output operations": 0,
+    "voluntary context switches": 2,
+    "involuntary context switches": 39
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "debug_mode": false,
+  "statistics": false,
+
+  "bdd package": {
+    "name": "Sylvan",
+    "type": "BCDD",
+    "init time (ms)": 21.0027,
+    "memory (MiB)": 2048,
+    "variables": 52
+  },
+
+  "benchmark": {
+    "name": "game-of-life",
+    "rows": 4,
+    "cols": 4,
+    "symmetry": "None",
+    "variables[prev]": 36,
+    "variables[next]": 16,
+
+    "reachable": {
+      "time (ms)": 34.6473,
+      "time[apply] (ms)": 11.2443,
+      "time[exists] (ms)": 9.44514
+    },
+    "unreachable": {
+      "time (ms)": 0.003104
+    },
+    "satcount": {
+      "result": 0,
+      "time (ms)": 0.000461
+    },
+    "total time (ms)": 34.6508
+  },
+
+  "resource usage": {
+    "stime (ms)": 50,
+    "utime (ms)": 149,
+    "CPU (%)": 585,
+    "maximum resident set size (MiB)": 21,
+    "minor page faults": 11018,
+    "major page faults": 0,
+    "block input operations": 0,
+    "block output operations": 0,
+    "voluntary context switches": 1,
+    "involuntary context switches": 0
+  }
+}

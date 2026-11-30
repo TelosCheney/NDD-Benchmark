@@ -1,0 +1,44 @@
+{
+  "debug_mode": false,
+  "statistics": false,
+
+  "bdd package": {
+    "name": "BuDDy",
+    "type": "BDD",
+    "init time (ms)": 498.601,
+    "memory (MiB)": 2048,
+    "variables": 64
+  },
+
+  "benchmark": {
+    "name": "tic-tac-toe",
+    "N": 21,
+
+    "initial": {
+      "size (nodes)": 952,
+      "time (ms)": 0.313688
+    },
+    "apply": {
+      "final sizse (nodes)": 34487,
+      "time (ms)": 857.424
+    },
+    "satcount": {
+      "result": 5293,
+      "time (ms)": 1.10049
+    },
+    "total time (ms)": 858.838
+  },
+
+  "resource usage": {
+    "stime (ms)": 0,
+    "utime (ms)": 858,
+    "CPU (%)": 99,
+    "maximum resident set size (MiB)": 1971,
+    "minor page faults": 3,
+    "major page faults": 0,
+    "block input operations": 0,
+    "block output operations": 8,
+    "voluntary context switches": 0,
+    "involuntary context switches": 3
+  }
+}

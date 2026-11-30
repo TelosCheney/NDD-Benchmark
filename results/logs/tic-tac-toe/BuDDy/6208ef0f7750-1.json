@@ -1,0 +1,31 @@
+{
+  "command": [
+    "/work/.build/native-benchmarks-buddy/src/buddy_tic-tac-toe_bdd",
+    "-M",
+    "2048",
+    "-P",
+    "1",
+    "-T",
+    "/work/.build/scratch/run-40sl84ah",
+    "-n",
+    "21",
+    "-p",
+    "23",
+    "-p",
+    "25",
+    "-p",
+    "7",
+    "-p",
+    "22",
+    "-p",
+    "45",
+    "-p",
+    "33",
+    "-l",
+    "localized",
+    "-g",
+    "8"
+  ],
+  "inputs": [],
+  "instance": "58"
+}

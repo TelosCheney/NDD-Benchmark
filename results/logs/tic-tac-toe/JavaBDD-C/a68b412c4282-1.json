@@ -1,0 +1,19 @@
+{
+  "command": [
+    "/work/.build/native-benchmarks-java/src/java_tic-tac-toe",
+    "-M",
+    "2048",
+    "-P",
+    "1",
+    "-T",
+    "/work/.build/scratch/run-b1k_lhms",
+    "-n",
+    "21",
+    "-l",
+    "localized",
+    "-g",
+    "8"
+  ],
+  "inputs": [],
+  "instance": "64"
+}

@@ -1,0 +1,45 @@
+{
+  "debug_mode": false,
+  "statistics": false,
+
+  "bdd package": {
+    "name": "OxiDD",
+    "type": "BDD",
+    "init time (ms)": 10.0107,
+    "memory (MiB)": 2048,
+    "variables": 1024
+  },
+
+  "benchmark": {
+    "name": "qbf",
+    "path": "/work/data/local/scale-v2/qbf/512.qcir",
+    "depth": 6,
+    "size": 2052,
+    "variable order": "depth-first (ltr)",
+
+    "max idx": 2053,
+    "setup time (ms)": 0.349453,
+    "max_cache": 514,
+
+    "satisfiable": true,
+    "witness": {
+    },
+
+    "matrix time (ms)": 1.74193,
+    "prenex time (ms)": 10.1555,
+    "total time (ms)": 11.8974
+  },
+
+  "resource usage": {
+    "stime (ms)": 4,
+    "utime (ms)": 8,
+    "CPU (%)": 100,
+    "maximum resident set size (MiB)": 51,
+    "minor page faults": 1254,
+    "major page faults": 0,
+    "block input operations": 0,
+    "block output operations": 0,
+    "voluntary context switches": 3,
+    "involuntary context switches": 0
+  }
+}

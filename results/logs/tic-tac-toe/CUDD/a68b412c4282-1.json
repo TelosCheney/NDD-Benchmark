@@ -1,0 +1,19 @@
+{
+  "command": [
+    "/work/.build/native-benchmarks-cudd/src/cudd_tic-tac-toe_bcdd",
+    "-M",
+    "2048",
+    "-P",
+    "1",
+    "-T",
+    "/work/.build/scratch/run-a4ciwkit",
+    "-n",
+    "21",
+    "-l",
+    "localized",
+    "-g",
+    "8"
+  ],
+  "inputs": [],
+  "instance": "64"
+}

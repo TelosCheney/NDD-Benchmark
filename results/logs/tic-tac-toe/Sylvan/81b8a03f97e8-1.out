@@ -1,0 +1,44 @@
+{
+  "debug_mode": false,
+  "statistics": false,
+
+  "bdd package": {
+    "name": "Sylvan",
+    "type": "BCDD",
+    "init time (ms)": 35.5065,
+    "memory (MiB)": 2048,
+    "variables": 64
+  },
+
+  "benchmark": {
+    "name": "tic-tac-toe",
+    "N": 21,
+
+    "initial": {
+      "size (nodes)": 967,
+      "time (ms)": 0.353637
+    },
+    "apply": {
+      "final sizse (nodes)": 216590,
+      "time (ms)": 1606.88
+    },
+    "satcount": {
+      "result": 56321,
+      "time (ms)": 2.5968
+    },
+    "total time (ms)": 1609.83
+  },
+
+  "resource usage": {
+    "stime (ms)": 627,
+    "utime (ms)": 9183,
+    "CPU (%)": 606,
+    "maximum resident set size (MiB)": 628,
+    "minor page faults": 351053,
+    "major page faults": 0,
+    "block input operations": 0,
+    "block output operations": 0,
+    "voluntary context switches": 3,
+    "involuntary context switches": 27
+  }
+}

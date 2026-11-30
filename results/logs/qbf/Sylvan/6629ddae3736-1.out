@@ -1,0 +1,45 @@
+{
+  "debug_mode": false,
+  "statistics": false,
+
+  "bdd package": {
+    "name": "Sylvan",
+    "type": "BCDD",
+    "init time (ms)": 9.1594,
+    "memory (MiB)": 2048,
+    "variables": 2046
+  },
+
+  "benchmark": {
+    "name": "qbf",
+    "path": "/work/data/local/scale-v2/qbf/1023.qcir",
+    "depth": 6,
+    "size": 4096,
+    "variable order": "depth-first (ltr)",
+
+    "max idx": 4097,
+    "setup time (ms)": 0.668934,
+    "max_cache": 1025,
+
+    "satisfiable": true,
+    "witness": {
+    },
+
+    "matrix time (ms)": 5.70446,
+    "prenex time (ms)": 0.931304,
+    "total time (ms)": 6.63577
+  },
+
+  "resource usage": {
+    "stime (ms)": 0,
+    "utime (ms)": 39,
+    "CPU (%)": 557,
+    "maximum resident set size (MiB)": 9,
+    "minor page faults": 1075,
+    "major page faults": 0,
+    "block input operations": 0,
+    "block output operations": 0,
+    "voluntary context switches": 1,
+    "involuntary context switches": 0
+  }
+}

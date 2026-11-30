@@ -1,0 +1,45 @@
+{
+  "debug_mode": false,
+  "statistics": false,
+
+  "bdd package": {
+    "name": "Adiar",
+    "type": "BDD",
+    "init time (ms)": 1.2124,
+    "memory (MiB)": 2048,
+    "variables": 4096
+  },
+
+  "benchmark": {
+    "name": "qbf",
+    "path": "/work/data/local/scale-v2/qbf/2048.qcir",
+    "depth": 6,
+    "size": 8196,
+    "variable order": "depth-first (ltr)",
+
+    "max idx": 8197,
+    "setup time (ms)": 1.28725,
+    "max_cache": 2050,
+
+    "satisfiable": true,
+    "witness": {
+    },
+
+    "matrix time (ms)": 4296.95,
+    "prenex time (ms)": 1381.21,
+    "total time (ms)": 5678.16
+  },
+
+  "resource usage": {
+    "stime (ms)": 4039,
+    "utime (ms)": 891,
+    "CPU (%)": 86,
+    "maximum resident set size (MiB)": 15,
+    "minor page faults": 54127,
+    "major page faults": 0,
+    "block input operations": 0,
+    "block output operations": 893520,
+    "voluntary context switches": 189991,
+    "involuntary context switches": 149
+  }
+}

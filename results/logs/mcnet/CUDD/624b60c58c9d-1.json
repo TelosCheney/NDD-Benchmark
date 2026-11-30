@@ -1,0 +1,23 @@
+{
+  "command": [
+    "/work/.build/native-benchmarks-cudd/src/cudd_mcnet_bcdd",
+    "-M",
+    "2048",
+    "-P",
+    "1",
+    "-T",
+    "/work/.build/scratch/run-5ro90k3h",
+    "-a",
+    "reachable",
+    "-a",
+    "deadlock",
+    "-s",
+    "asynchronous",
+    "-f",
+    "/work/data/local/scale-v2/mcnet/30.pnml"
+  ],
+  "inputs": [
+    "d6ab0307ee72621a5708ceaa696f6a3ea42f61e9ac38e82e23dd27bce7633a71"
+  ],
+  "instance": "30"
+}

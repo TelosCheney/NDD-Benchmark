@@ -1,0 +1,44 @@
+{
+  "debug_mode": false,
+  "statistics": false,
+
+  "bdd package": {
+    "name": "Adiar",
+    "type": "BDD",
+    "init time (ms)": 1.07169,
+    "memory (MiB)": 2048,
+    "variables": 64
+  },
+
+  "benchmark": {
+    "name": "tic-tac-toe",
+    "N": 21,
+
+    "initial": {
+      "size (nodes)": 969,
+      "time (ms)": 0.315585
+    },
+    "apply": {
+      "final sizse (nodes)": 433684,
+      "time (ms)": 27841.8
+    },
+    "satcount": {
+      "result": 136288,
+      "time (ms)": 14.6676
+    },
+    "total time (ms)": 27856.8
+  },
+
+  "resource usage": {
+    "stime (ms)": 2643,
+    "utime (ms)": 28460,
+    "CPU (%)": 111,
+    "maximum resident set size (MiB)": 116,
+    "minor page faults": 211697,
+    "major page faults": 0,
+    "block input operations": 0,
+    "block output operations": 12055560,
+    "voluntary context switches": 30239,
+    "involuntary context switches": 297
+  }
+}

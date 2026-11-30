@@ -1,0 +1,42 @@
+{
+  "debug_mode": false,
+  "statistics": false,
+
+  "bdd package": {
+    "name": "BuDDy",
+    "type": "BDD",
+    "init time (ms)": 1341.74,
+    "memory (MiB)": 4096,
+    "variables": 96
+  },
+
+  "benchmark": {
+    "name": "cnf",
+    "clauses": {
+      "amount": 324,
+      "time (ms)": 0.237287
+    },
+    "apply": {
+      "final size (nodes)": 2260991,
+      "time (ms)": 605.595
+    },
+    "satcount": {
+      "result": 32768,
+      "time (ms)": 77.5053
+    },
+    "total time (ms)": 683.337
+  },
+
+  "resource usage": {
+    "stime (ms)": 0,
+    "utime (ms)": 678,
+    "CPU (%)": 92,
+    "maximum resident set size (MiB)": 3939,
+    "minor page faults": 5,
+    "major page faults": 0,
+    "block input operations": 0,
+    "block output operations": 8,
+    "voluntary context switches": 0,
+    "involuntary context switches": 6
+  }
+}

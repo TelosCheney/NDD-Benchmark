@@ -1,0 +1,4 @@
+Garbage collection #1: 19541 nodes / 8692 free / 0.003s / 0.003s total
+Garbage collection #2: 19541 nodes / 6739 free / 0.003s / 0.006s total
+Garbage collection #3: 19541 nodes / 6942 free / 0.002s / 0.008s total
+Garbage collection #4: 19541 nodes / 11153 free / 0.002s / 0.01s total

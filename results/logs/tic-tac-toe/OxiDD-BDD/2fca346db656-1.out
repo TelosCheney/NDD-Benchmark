@@ -1,0 +1,44 @@
+{
+  "debug_mode": false,
+  "statistics": false,
+
+  "bdd package": {
+    "name": "OxiDD",
+    "type": "BDD",
+    "init time (ms)": 9.31381,
+    "memory (MiB)": 2048,
+    "variables": 64
+  },
+
+  "benchmark": {
+    "name": "tic-tac-toe",
+    "N": 21,
+
+    "initial": {
+      "size (nodes)": 906,
+      "time (ms)": 0.187811
+    },
+    "apply": {
+      "final sizse (nodes)": 5492,
+      "time (ms)": 207.239
+    },
+    "satcount": {
+      "result": 529,
+      "time (ms)": 0.124051
+    },
+    "total time (ms)": 207.551
+  },
+
+  "resource usage": {
+    "stime (ms)": 5,
+    "utime (ms)": 202,
+    "CPU (%)": 100,
+    "maximum resident set size (MiB)": 78,
+    "minor page faults": 10367,
+    "major page faults": 0,
+    "block input operations": 0,
+    "block output operations": 0,
+    "voluntary context switches": 2,
+    "involuntary context switches": 0
+  }
+}

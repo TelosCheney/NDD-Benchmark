@@ -1,0 +1,67 @@
+{
+  "debug_mode": false,
+  "statistics": false,
+
+  "bdd package": {
+    "name": "BuDDy",
+    "type": "BDD",
+    "init time (ms)": 499.911,
+    "memory (MiB)": 2048,
+    "variables": 208
+  },
+
+  "benchmark": {
+    "name": "mcnet",
+    "variable order": "input",
+    "semantics": "async (joint)",
+    "net": {
+      "path": "/work/data/local/scale-v2/mcnet/52.pnml",
+      "places": 104,
+      "transitions": 52,
+      "input size (bytes)": 4212,
+      "symbolic size (nodes)": 933,
+      "time (ms)": 7.41141
+    },
+
+    "initial": {
+      "size (nodes)": 106,
+      "satcount (states)": 1
+    },
+    "relation(s)": {
+      "amount": 1,
+      "acc. size (nodes)": 617
+    },
+    "invariant": {
+      "size (nodes)": 1,
+      "satcount (states)": 1
+    },
+
+    "reachability": {
+      "size (nodes)": 158,
+      "satcount (states)": 4503599627370496,
+      "symbolic steps": 53,
+      "time (ms)": 4.68115
+    },
+    "deadlock": {
+      "size (nodes)": 106,
+      "satcount (states)": 1,
+      "symbolic steps": 1,
+      "time (ms)": 0.273565
+    },
+    "total symbolic steps": 54,
+    "total time (ms)": 4.95471
+  },
+
+  "resource usage": {
+    "stime (ms)": 0,
+    "utime (ms)": 12,
+    "CPU (%)": 100,
+    "maximum resident set size (MiB)": 1971,
+    "minor page faults": 8,
+    "major page faults": 0,
+    "block input operations": 0,
+    "block output operations": 8,
+    "voluntary context switches": 0,
+    "involuntary context switches": 0
+  }
+}

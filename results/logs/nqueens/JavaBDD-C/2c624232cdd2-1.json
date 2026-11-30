@@ -1,0 +1,15 @@
+{
+  "command": [
+    "/work/.build/native-benchmarks-java/src/java_queens",
+    "-M",
+    "4096",
+    "-P",
+    "1",
+    "-T",
+    "/work/.build/scratch/run-lsuin94m",
+    "-n",
+    "8"
+  ],
+  "inputs": [],
+  "instance": "8"
+}

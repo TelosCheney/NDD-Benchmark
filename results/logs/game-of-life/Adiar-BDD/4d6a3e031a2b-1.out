@@ -1,0 +1,48 @@
+{
+  "debug_mode": false,
+  "statistics": false,
+
+  "bdd package": {
+    "name": "Adiar",
+    "type": "BDD",
+    "init time (ms)": 1.89223,
+    "memory (MiB)": 2048,
+    "variables": 42
+  },
+
+  "benchmark": {
+    "name": "game-of-life",
+    "rows": 4,
+    "cols": 3,
+    "symmetry": "None",
+    "variables[prev]": 30,
+    "variables[next]": 12,
+
+    "reachable": {
+      "time (ms)": 141.433,
+      "time[apply] (ms)": 89.6919,
+      "time[exists] (ms)": 42.2231
+    },
+    "unreachable": {
+      "time (ms)": 0.171931
+    },
+    "satcount": {
+      "result": 0,
+      "time (ms)": 0.004543
+    },
+    "total time (ms)": 141.61
+  },
+
+  "resource usage": {
+    "stime (ms)": 75,
+    "utime (ms)": 46,
+    "CPU (%)": 85,
+    "maximum resident set size (MiB)": 10,
+    "minor page faults": 2230,
+    "major page faults": 0,
+    "block input operations": 0,
+    "block output operations": 26712,
+    "voluntary context switches": 3391,
+    "involuntary context switches": 6
+  }
+}

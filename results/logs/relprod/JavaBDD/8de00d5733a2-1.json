@@ -1,0 +1,22 @@
+{
+  "command": [
+    "/work/.build/native-benchmarks-java/src/java_relprod",
+    "-M",
+    "2048",
+    "-P",
+    "1",
+    "-T",
+    "/work/.build/scratch/run-5i2vjn_3",
+    "-o",
+    "next",
+    "-r",
+    "/work/data/local/scale-v2/relprod/50-increment.bdd",
+    "-s",
+    "/work/data/local/scale-v2/relprod/50-states.bdd"
+  ],
+  "inputs": [
+    "492962164232b9def2fe538dfdd545d567f58782438f87da366d9f643a700cef",
+    "ee16a5b6ef67201d2a681071f616c75b7aa44d5576d831ee00eaaf00d8c20d19"
+  ],
+  "instance": "50-next"
+}

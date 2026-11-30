@@ -1,0 +1,9 @@
+{
+  "source_sha256": "8fce84adf8bc52d228f802eef7d58da78bd2880dc4ce58e080ed4ba562a0f5ef",
+  "binary_sha256": "333f3a585416704c4125744ceec243cb7eda641b4aa2c63def2609d841b05058",
+  "stock_java_class_sha256": "639b65dc7febd0f0553fe435ec03a78354b1c6f1b0c8b346bd82509848670663",
+  "workers": 1,
+  "field_width": 1,
+  "heap_mib": 2048,
+  "gc_probe_java_tool_options": "-Xlog:gc*,safepoint:stderr:uptime,level,tags"
+}

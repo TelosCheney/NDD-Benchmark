@@ -1,0 +1,25 @@
+{
+  "debug_mode": false,
+  "statistics": false,
+
+  "bdd package": {
+    "name": "Java",
+    "type": "BDD/NDD",
+    "init time (ms)": 26.2486,
+    "memory (MiB)": 2048,
+    "variables": 72
+  },
+
+  "benchmark": {
+    "name": "game-of-life",
+    "rows": 6,
+    "cols": 4,
+    "symmetry": "None",
+    "variables[prev]": 48,
+    "variables[next]": 24,
+
+    "reachable": {
+Resizing node table from 100003 to 200003
+Resizing node table from 200003 to 399989
+Resizing node table from 399989 to 799961
+Resizing node table from 799961 to 1599919

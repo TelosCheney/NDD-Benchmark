@@ -1,0 +1,23 @@
+{
+  "command": [
+    "/work/.build/native-benchmarks-sylvan/src/sylvan_mcnet_bcdd",
+    "-M",
+    "2048",
+    "-P",
+    "6",
+    "-T",
+    "/work/.build/scratch/run-e6lvqa_j",
+    "-a",
+    "reachable",
+    "-a",
+    "deadlock",
+    "-s",
+    "asynchronous",
+    "-f",
+    "/work/data/local/scale-v2/mcnet/52.pnml"
+  ],
+  "inputs": [
+    "865c1705c5d8053cec3c16d12ca0688ccf351dc4c5180c41a6fc3c297f1c39e0"
+  ],
+  "instance": "52"
+}

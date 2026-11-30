@@ -1,0 +1,15 @@
+{
+  "command": [
+    "/work/.build/native-benchmarks-cudd/src/cudd_queens_bcdd",
+    "-M",
+    "4096",
+    "-P",
+    "1",
+    "-T",
+    "/work/.build/scratch/run-53odidww",
+    "-n",
+    "10"
+  ],
+  "inputs": [],
+  "instance": "10"
+}

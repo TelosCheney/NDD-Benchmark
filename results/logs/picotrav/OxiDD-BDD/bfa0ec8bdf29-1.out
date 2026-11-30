@@ -1,0 +1,64 @@
+{
+  "debug_mode": false,
+  "statistics": false,
+
+  "bdd package": {
+    "name": "OxiDD",
+    "type": "BDD",
+    "init time (ms)": 10.3077,
+    "memory (MiB)": 2048,
+    "variables": 4097
+  },
+
+  "benchmark": {
+    "name": "Picotrav",
+    "variable order": "input",
+
+    "apply+not": [
+      {
+        "path": "/work/data/local/scale-v2/picotrav/2048-gates.blif",
+        "input gates": 4097,
+        "output gates": 2049,
+        "total gates": 24578,
+
+        "final_diagrams": {
+          "size[max] (nodes)": 12290,
+          "size[sum] (nodes)": 12605439,
+          "allocated (nodes)": 75464726
+        },
+        "time (ms)": 13541
+      },
+      {
+        "path": "/work/data/local/scale-v2/picotrav/2048-majority.blif",
+        "input gates": 4097,
+        "output gates": 2049,
+        "total gates": 24578,
+
+        "final_diagrams": {
+          "size[max] (nodes)": 12290,
+          "size[sum] (nodes)": 12605439,
+          "allocated (nodes)": 36522803
+        },
+        "time (ms)": 31287.9
+      }
+    ],
+    "equal": {
+      "result": true,
+      "time (ms)": 0.285151
+    },
+    "total time (ms)": 44829.2
+  },
+
+  "resource usage": {
+    "stime (ms)": 1104,
+    "utime (ms)": 47975,
+    "CPU (%)": 107,
+    "maximum resident set size (MiB)": 2504,
+    "minor page faults": 1077943,
+    "major page faults": 0,
+    "block input operations": 0,
+    "block output operations": 0,
+    "voluntary context switches": 29,
+    "involuntary context switches": 357
+  }
+}

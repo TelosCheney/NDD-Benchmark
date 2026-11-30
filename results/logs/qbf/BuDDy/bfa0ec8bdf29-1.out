@@ -1,0 +1,45 @@
+{
+  "debug_mode": false,
+  "statistics": false,
+
+  "bdd package": {
+    "name": "BuDDy",
+    "type": "BDD",
+    "init time (ms)": 551.599,
+    "memory (MiB)": 2048,
+    "variables": 4096
+  },
+
+  "benchmark": {
+    "name": "qbf",
+    "path": "/work/data/local/scale-v2/qbf/2048.qcir",
+    "depth": 6,
+    "size": 8196,
+    "variable order": "depth-first (ltr)",
+
+    "max idx": 8197,
+    "setup time (ms)": 1.18061,
+    "max_cache": 2050,
+
+    "satisfiable": true,
+    "witness": {
+    },
+
+    "matrix time (ms)": 10.7203,
+    "prenex time (ms)": 2.25863,
+    "total time (ms)": 12.9789
+  },
+
+  "resource usage": {
+    "stime (ms)": 0,
+    "utime (ms)": 13,
+    "CPU (%)": 92,
+    "maximum resident set size (MiB)": 1979,
+    "minor page faults": 77,
+    "major page faults": 0,
+    "block input operations": 0,
+    "block output operations": 8,
+    "voluntary context switches": 0,
+    "involuntary context switches": 1
+  }
+}

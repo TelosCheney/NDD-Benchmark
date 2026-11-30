@@ -1,0 +1,83 @@
+{
+  "debug_mode": false,
+  "statistics": false,
+
+  "bdd package": {
+    "name": "Adiar",
+    "type": "BDD",
+    "init time (ms)": 1.0198,
+    "memory (MiB)": 2048,
+    "variables": 112
+  },
+
+  "benchmark": {
+    "name": "relprod",
+    "relation": {
+      "path": "/work/data/local/scale-v2/relprod/56-increment.bdd",
+      "size": 279,
+      "levels": 112,
+      "width": 3,
+      "terminal_edges": {
+        "false": 166,
+        "true": 2
+      },
+      "parent_counts": {
+        "0": 1,
+        "1": 166,
+        "2": 111,
+        "3": 0,
+        "4": 0,
+        "5+": 1
+      },
+      "satcount": 72057594037927936,
+      "time (ms)": 0.201216
+    },
+    "states": {
+      "path": "/work/data/local/scale-v2/relprod/56-states.bdd",
+      "size": 842,
+      "levels": 56,
+      "width": 29,
+      "terminal_edges": {
+        "false": 56,
+        "true": 2
+      },
+      "parent_counts": {
+        "0": 1,
+        "1": 56,
+        "2": 784,
+        "3": 0,
+        "4": 0,
+        "5+": 1
+      },
+      "satcount": 7648690600760440,
+      "time (ms)": 0.303225
+    },
+    "support": {
+      "size (nodes)": 114,
+      "satcount": 1,
+      "time (ms)": 0.118312
+    },
+
+    "relprod": {
+      "operand": "next",
+      "size (nodes)": 842,
+      "satcount": 7648690600760440,
+      "time (ms)": 36.3874
+    },
+
+    "total time (ms)": 37.0102
+  },
+
+  "resource usage": {
+    "stime (ms)": 24,
+    "utime (ms)": 8,
+    "CPU (%)": 86,
+    "maximum resident set size (MiB)": 6,
+    "minor page faults": 585,
+    "major page faults": 0,
+    "block input operations": 0,
+    "block output operations": 7576,
+    "voluntary context switches": 1266,
+    "involuntary context switches": 0
+  }
+}

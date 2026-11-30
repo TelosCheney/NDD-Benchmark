@@ -1,0 +1,67 @@
+{
+  "debug_mode": false,
+  "statistics": false,
+
+  "bdd package": {
+    "name": "OxiDD",
+    "type": "BDD",
+    "init time (ms)": 10.2089,
+    "memory (MiB)": 2048,
+    "variables": 80
+  },
+
+  "benchmark": {
+    "name": "mcnet",
+    "variable order": "input",
+    "semantics": "async (joint)",
+    "net": {
+      "path": "/work/data/local/scale-v2/mcnet/20.pnml",
+      "places": 40,
+      "transitions": 20,
+      "input size (bytes)": 1620,
+      "symbolic size (nodes)": 357,
+      "time (ms)": 1.09159
+    },
+
+    "initial": {
+      "size (nodes)": 42,
+      "satcount (states)": 1
+    },
+    "relation(s)": {
+      "amount": 1,
+      "acc. size (nodes)": 233
+    },
+    "invariant": {
+      "size (nodes)": 1,
+      "satcount (states)": 1
+    },
+
+    "reachability": {
+      "size (nodes)": 62,
+      "satcount (states)": 1048576,
+      "symbolic steps": 21,
+      "time (ms)": 0.60077
+    },
+    "deadlock": {
+      "size (nodes)": 42,
+      "satcount (states)": 1,
+      "symbolic steps": 1,
+      "time (ms)": 0.119712
+    },
+    "total symbolic steps": 22,
+    "total time (ms)": 0.720482
+  },
+
+  "resource usage": {
+    "stime (ms)": 0,
+    "utime (ms)": 2,
+    "CPU (%)": 100,
+    "maximum resident set size (MiB)": 45,
+    "minor page faults": 118,
+    "major page faults": 0,
+    "block input operations": 0,
+    "block output operations": 0,
+    "voluntary context switches": 2,
+    "involuntary context switches": 0
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "debug_mode": false,
+  "statistics": false,
+
+  "bdd package": {
+    "name": "Sylvan",
+    "type": "BCDD",
+    "init time (ms)": 0.818299,
+    "memory (MiB)": 4096,
+    "variables": 144
+  },
+
+  "benchmark": {
+    "name": "queens",
+    "N": 12,
+
+    "apply": {
+      "final size (nodes)": 435170,
+      "time (ms)": 3530.96
+    },
+    "satcount": {
+      "result": 14200,
+      "time (ms)": 4.73522
+    },
+    "total time (ms)": 3535.69
+  },
+
+  "resource usage": {
+    "stime (ms)": 1242,
+    "utime (ms)": 19995,
+    "CPU (%)": 599,
+    "maximum resident set size (MiB)": 1118,
+    "minor page faults": 666470,
+    "major page faults": 0,
+    "block input operations": 0,
+    "block output operations": 0,
+    "voluntary context switches": 4,
+    "involuntary context switches": 49
+  }
+}

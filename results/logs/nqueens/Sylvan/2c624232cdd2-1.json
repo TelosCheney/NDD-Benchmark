@@ -1,0 +1,15 @@
+{
+  "command": [
+    "/work/.build/native-benchmarks-sylvan/src/sylvan_queens_bcdd",
+    "-M",
+    "4096",
+    "-P",
+    "6",
+    "-T",
+    "/work/.build/scratch/run-m8_b899k",
+    "-n",
+    "8"
+  ],
+  "inputs": [],
+  "instance": "8"
+}

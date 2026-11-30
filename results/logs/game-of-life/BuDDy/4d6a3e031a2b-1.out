@@ -1,0 +1,48 @@
+{
+  "debug_mode": false,
+  "statistics": false,
+
+  "bdd package": {
+    "name": "BuDDy",
+    "type": "BDD",
+    "init time (ms)": 849.186,
+    "memory (MiB)": 2048,
+    "variables": 42
+  },
+
+  "benchmark": {
+    "name": "game-of-life",
+    "rows": 4,
+    "cols": 3,
+    "symmetry": "None",
+    "variables[prev]": 30,
+    "variables[next]": 12,
+
+    "reachable": {
+      "time (ms)": 16.4657,
+      "time[apply] (ms)": 6.62219,
+      "time[exists] (ms)": 5.25166
+    },
+    "unreachable": {
+      "time (ms)": 0.001471
+    },
+    "satcount": {
+      "result": 0,
+      "time (ms)": 0.019716
+    },
+    "total time (ms)": 16.4869
+  },
+
+  "resource usage": {
+    "stime (ms)": 0,
+    "utime (ms)": 14,
+    "CPU (%)": 87,
+    "maximum resident set size (MiB)": 1971,
+    "minor page faults": 3,
+    "major page faults": 0,
+    "block input operations": 0,
+    "block output operations": 8,
+    "voluntary context switches": 0,
+    "involuntary context switches": 0
+  }
+}

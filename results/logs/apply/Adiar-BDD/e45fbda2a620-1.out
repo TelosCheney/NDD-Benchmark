@@ -1,0 +1,90 @@
+{
+  "debug_mode": false,
+  "statistics": false,
+
+  "bdd package": {
+    "name": "Adiar",
+    "type": "BDD",
+    "init time (ms)": 1.08226,
+    "memory (MiB)": 2048,
+    "variables": 64
+  },
+
+  "benchmark": {
+    "name": "apply",
+    "inputs": [
+      {
+        "path": "/work/data/local/scale-v2/apply/64-alternating.bdd",
+        "size": 4676,
+        "levels": 64,
+        "width": 121,
+        "terminal_edges": {
+          "false": 504,
+          "true": 2
+        },
+        "parent_counts": {
+          "0": 1,
+          "1": 504,
+          "2": 4170,
+          "3": 0,
+          "4": 0,
+          "5+": 1
+        }
+      },
+      {
+        "path": "/work/data/local/scale-v2/apply/64-pairs.bdd",
+        "size": 4666,
+        "levels": 64,
+        "width": 121,
+        "terminal_edges": {
+          "false": 504,
+          "true": 2
+        },
+        "parent_counts": {
+          "0": 1,
+          "1": 504,
+          "2": 4160,
+          "3": 0,
+          "4": 0,
+          "5+": 1
+        }
+      }
+    ],
+
+    "rebuild": [
+      {
+        "path": "/work/data/local/scale-v2/apply/64-alternating.bdd",
+        "size (nodes)": 4676,
+        "satcount": 4161829109817600,
+        "time (ms)": 0.943469
+      },
+      {
+        "path": "/work/data/local/scale-v2/apply/64-pairs.bdd",
+        "size (nodes)": 4666,
+        "satcount": 4161829109817600,
+        "time (ms)": 0.952145
+      }
+    ],
+    "apply": {
+      "operand": "and",
+      "operations": 1,
+      "size (nodes)": 26398,
+      "satcount": 875781418738304,
+      "time (ms)": 13.9317
+    },
+    "total time (ms)": 15.8273
+  },
+
+  "resource usage": {
+    "stime (ms)": 8,
+    "utime (ms)": 7,
+    "CPU (%)": 83,
+    "maximum resident set size (MiB)": 6,
+    "minor page faults": 969,
+    "major page faults": 0,
+    "block input operations": 0,
+    "block output operations": 4064,
+    "voluntary context switches": 104,
+    "involuntary context switches": 0
+  }
+}

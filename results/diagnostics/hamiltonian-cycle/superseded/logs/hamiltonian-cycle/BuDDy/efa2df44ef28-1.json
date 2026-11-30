@@ -1,0 +1,19 @@
+{
+  "command": [
+    "/work/.build/native-benchmarks-buddy/src/buddy_hamiltonian_bdd",
+    "-M",
+    "2048",
+    "-P",
+    "1",
+    "-T",
+    "/work/.build/scratch/run-a8f15um7",
+    "-n",
+    "10",
+    "-n",
+    "4",
+    "-e",
+    "time"
+  ],
+  "inputs": [],
+  "instance": "10x4"
+}

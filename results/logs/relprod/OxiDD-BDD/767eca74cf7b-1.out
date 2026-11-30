@@ -1,0 +1,83 @@
+{
+  "debug_mode": false,
+  "statistics": false,
+
+  "bdd package": {
+    "name": "OxiDD",
+    "type": "BDD",
+    "init time (ms)": 14.8107,
+    "memory (MiB)": 2048,
+    "variables": 88
+  },
+
+  "benchmark": {
+    "name": "relprod",
+    "relation": {
+      "path": "/work/data/local/scale-v2/relprod/44-increment.bdd",
+      "size": 219,
+      "levels": 88,
+      "width": 3,
+      "terminal_edges": {
+        "false": 130,
+        "true": 2
+      },
+      "parent_counts": {
+        "0": 1,
+        "1": 130,
+        "2": 87,
+        "3": 0,
+        "4": 0,
+        "5+": 1
+      },
+      "satcount": 17592186044416,
+      "time (ms)": 0.188641
+    },
+    "states": {
+      "path": "/work/data/local/scale-v2/relprod/44-states.bdd",
+      "size": 530,
+      "levels": 44,
+      "width": 23,
+      "terminal_edges": {
+        "false": 44,
+        "true": 2
+      },
+      "parent_counts": {
+        "0": 1,
+        "1": 44,
+        "2": 484,
+        "3": 0,
+        "4": 0,
+        "5+": 1
+      },
+      "satcount": 2104098963720,
+      "time (ms)": 0.141415
+    },
+    "support": {
+      "size (nodes)": 90,
+      "satcount": 1,
+      "time (ms)": 0.27584
+    },
+
+    "relprod": {
+      "operand": "next",
+      "size (nodes)": 530,
+      "satcount": 2104098963720,
+      "time (ms)": 0.420708
+    },
+
+    "total time (ms)": 1.0266
+  },
+
+  "resource usage": {
+    "stime (ms)": 1,
+    "utime (ms)": 0,
+    "CPU (%)": 100,
+    "maximum resident set size (MiB)": 45,
+    "minor page faults": 80,
+    "major page faults": 0,
+    "block input operations": 0,
+    "block output operations": 0,
+    "voluntary context switches": 2,
+    "involuntary context switches": 0
+  }
+}

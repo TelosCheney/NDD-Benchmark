@@ -1,0 +1,50 @@
+{
+  "debug_mode": false,
+  "statistics": false,
+
+  "bdd package": {
+    "name": "Java",
+    "type": "BDD/NDD",
+    "init time (ms)": 23.5036,
+    "memory (MiB)": 2048,
+    "variables": 64
+  },
+
+  "benchmark": {
+    "name": "tic-tac-toe",
+    "N": 21,
+
+    "initial": {
+      "size (nodes)": 969,
+      "time (ms)": 3.44635
+    },
+    "apply": {
+Resizing node table from 100003 to 200003
+Resizing node table from 200003 to 399989
+Resizing node table from 399989 to 799961
+Resizing node table from 799961 to 1599919
+Resizing node table from 1599919 to 3199837
+Resizing node table from 3199837 to 6399643
+      "final sizse (nodes)": 216592,
+      "time (ms)": 10034.5
+    },
+    "satcount": {
+      "result": 56321,
+      "time (ms)": 6.94781
+    },
+    "total time (ms)": 10044.9
+  },
+
+  "resource usage": {
+    "stime (ms)": 22,
+    "utime (ms)": 9561,
+    "CPU (%)": 95,
+    "maximum resident set size (MiB)": 171,
+    "minor page faults": 32281,
+    "major page faults": 0,
+    "block input operations": 0,
+    "block output operations": 8,
+    "voluntary context switches": 289,
+    "involuntary context switches": 80
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "command": [
+    "/work/.build/native-benchmarks-buddy/src/buddy_queens_bdd",
+    "-M",
+    "4096",
+    "-P",
+    "1",
+    "-T",
+    "/work/.build/scratch/run-wl9_xwdt",
+    "-n",
+    "8"
+  ],
+  "inputs": [],
+  "instance": "8"
+}

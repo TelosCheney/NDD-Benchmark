@@ -1,0 +1,18 @@
+{
+  "command": [
+    "/work/.build/native-benchmarks-sylvan/src/sylvan_cnf_bcdd",
+    "-M",
+    "4096",
+    "-P",
+    "6",
+    "-T",
+    "/work/.build/scratch/run-tqx6_o35",
+    "-c",
+    "-f",
+    "/work/data/local/scale-v3/cnf/96.cnf"
+  ],
+  "inputs": [
+    "acbe5b910c4b08a9eb6f9b8b28689495a2efd9aeade8258327bb2d88f2dafdf3"
+  ],
+  "instance": "96"
+}

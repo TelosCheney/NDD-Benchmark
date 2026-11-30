@@ -1,0 +1,19 @@
+{
+  "command": [
+    "/work/.build/native-benchmarks-sylvan/src/sylvan_hamiltonian_bcdd",
+    "-M",
+    "2048",
+    "-P",
+    "6",
+    "-T",
+    "/work/.build/scratch/run-_176k14d",
+    "-n",
+    "6",
+    "-n",
+    "4",
+    "-e",
+    "time"
+  ],
+  "inputs": [],
+  "instance": "6x4"
+}

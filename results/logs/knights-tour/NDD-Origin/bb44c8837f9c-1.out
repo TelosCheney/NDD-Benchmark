@@ -1,0 +1,35 @@
+{
+  "debug_mode": false,
+  "statistics": false,
+
+  "bdd package": {
+    "name": "Java",
+    "type": "BDD/NDD",
+    "init time (ms)": 37.0864,
+    "memory (MiB)": 12288,
+    "variables": 105
+  },
+
+  "benchmark": {
+    "name": "knights-tour",
+    "final size (nodes)": 224,
+    "satcount": {
+      "result": 104,
+      "time (ms)": 0.80582
+    },
+    "total time (ms)": 1651.15
+  },
+
+  "resource usage": {
+    "stime (ms)": 52,
+    "utime (ms)": 2237,
+    "CPU (%)": 138,
+    "maximum resident set size (MiB)": 272,
+    "minor page faults": 61152,
+    "major page faults": 0,
+    "block input operations": 0,
+    "block output operations": 8,
+    "voluntary context switches": 202,
+    "involuntary context switches": 10
+  }
+}

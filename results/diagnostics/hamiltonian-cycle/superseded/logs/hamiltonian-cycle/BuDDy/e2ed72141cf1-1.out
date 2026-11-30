@@ -1,0 +1,42 @@
+{
+  "debug_mode": false,
+  "statistics": false,
+
+  "bdd package": {
+    "name": "BuDDy",
+    "type": "BDD",
+    "init time (ms)": 516.175,
+    "memory (MiB)": 2048,
+    "variables": 1296
+  },
+
+  "benchmark": {
+    "name": "hamiltonian",
+    "encoding": "Time-based",
+    "rows": 9,
+    "cols": 4,
+
+    "apply": {
+      "final size (nodes)": 63859,
+      "time (ms)": 877.241
+    },
+    "satcount": {
+      "result": 9223372036854775808,
+      "time (ms)": 2.09676
+    },
+    "total time (ms)": 879.337
+  },
+
+  "resource usage": {
+    "stime (ms)": 0,
+    "utime (ms)": 826,
+    "CPU (%)": 93,
+    "maximum resident set size (MiB)": 1971,
+    "minor page faults": 28,
+    "major page faults": 0,
+    "block input operations": 0,
+    "block output operations": 8,
+    "voluntary context switches": 0,
+    "involuntary context switches": 12
+  }
+}

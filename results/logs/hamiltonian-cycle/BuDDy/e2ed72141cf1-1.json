@@ -1,0 +1,19 @@
+{
+  "command": [
+    "/work/.build/native-benchmarks-buddy/src/buddy_hamiltonian_bdd",
+    "-M",
+    "2048",
+    "-P",
+    "1",
+    "-T",
+    "/work/.build/scratch/run-aort2k_k",
+    "-n",
+    "9",
+    "-n",
+    "4",
+    "-e",
+    "time"
+  ],
+  "inputs": [],
+  "instance": "9x4"
+}

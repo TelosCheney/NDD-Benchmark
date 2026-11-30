@@ -1,0 +1,8 @@
+Garbage collection #1: 7456481 nodes / 3099146 free / 0.188s / 0.188s total
+Garbage collection #2: 7456481 nodes / 1712068 free / 0.236s / 0.424s total
+Garbage collection #3: 7456481 nodes / 1912772 free / 0.206s / 0.63s total
+Garbage collection #4: 7456481 nodes / 1881099 free / 0.211s / 0.841s total
+Garbage collection #5: 7456481 nodes / 1998196 free / 0.211s / 1.052s total
+Garbage collection #6: 7456481 nodes / 2502867 free / 0.208s / 1.26s total
+Garbage collection #7: 7456481 nodes / 3866079 free / 0.167s / 1.427s total
+Garbage collection #8: 7456481 nodes / 6804856 free / 0.049s / 1.476s total

@@ -1,0 +1,22 @@
+{
+  "command": [
+    "/work/.build/native-benchmarks-java/src/java_apply",
+    "-M",
+    "2048",
+    "-P",
+    "6",
+    "-T",
+    "/work/.build/scratch/run-vc3c_odw",
+    "-o",
+    "and",
+    "-f",
+    "/work/data/local/scale-v2/apply/64-alternating.bdd",
+    "-f",
+    "/work/data/local/scale-v2/apply/64-pairs.bdd"
+  ],
+  "inputs": [
+    "f25b1d2565f27230214c6cac3eccd8cb5fe3da078579f958559527cbcd1280a1",
+    "c65bfc33898256229260fee167b8cbaf8f509db51d05f841f1b9c5a079099450"
+  ],
+  "instance": "64-and"
+}

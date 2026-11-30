@@ -1,0 +1,45 @@
+{
+  "debug_mode": false,
+  "statistics": false,
+
+  "bdd package": {
+    "name": "CUDD",
+    "type": "BCDD",
+    "init time (ms)": 11.374,
+    "memory (MiB)": 2048,
+    "variables": 4096
+  },
+
+  "benchmark": {
+    "name": "qbf",
+    "path": "/work/data/local/scale-v2/qbf/2048.qcir",
+    "depth": 6,
+    "size": 8196,
+    "variable order": "depth-first (ltr)",
+
+    "max idx": 8197,
+    "setup time (ms)": 1.15232,
+    "max_cache": 2050,
+
+    "satisfiable": true,
+    "witness": {
+    },
+
+    "matrix time (ms)": 5.11749,
+    "prenex time (ms)": 1.20503,
+    "total time (ms)": 6.32252
+  },
+
+  "resource usage": {
+    "stime (ms)": 0,
+    "utime (ms)": 6,
+    "CPU (%)": 85,
+    "maximum resident set size (MiB)": 54,
+    "minor page faults": 640,
+    "major page faults": 0,
+    "block input operations": 0,
+    "block output operations": 0,
+    "voluntary context switches": 0,
+    "involuntary context switches": 0
+  }
+}

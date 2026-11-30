@@ -1,0 +1,17 @@
+{
+  "command": [
+    "/work/.build/native-benchmarks-sylvan/src/sylvan_knights-tour_bcdd",
+    "-M",
+    "2048",
+    "-P",
+    "6",
+    "-T",
+    "/work/.build/scratch/run-26oogy9o",
+    "-n",
+    "8",
+    "-n",
+    "3"
+  ],
+  "inputs": [],
+  "instance": "8x3"
+}

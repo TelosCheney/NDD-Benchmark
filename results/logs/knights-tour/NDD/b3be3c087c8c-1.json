@@ -1,0 +1,17 @@
+{
+  "command": [
+    "/work/.build/native-benchmarks-java/src/java_knights-tour",
+    "-M",
+    "12288",
+    "-P",
+    "1",
+    "-T",
+    "/work/.build/scratch/run-dnt0_rbw",
+    "-n",
+    "9",
+    "-n",
+    "3"
+  ],
+  "inputs": [],
+  "instance": "9x3"
+}

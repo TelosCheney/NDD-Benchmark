@@ -99,16 +99,9 @@ def draw(task, series, column, title, log, path, *, memoized_origin=False):
     xlabel, _, geometric_x = AXES[task]
     is_rss = column == "max_rss_kb"
     grid = task in {"game-of-life", "hamiltonian-cycle", "knights-tour"}
-    factor, unit = 1, "s"
-    if not log:
-        maximum = max(float(row[column]) for points in series.values() for _, _, group in points
-                      for repetitions in group.values() for row in repetitions if successful(row))
-        if maximum < 0.001:
-            factor, unit = 1000000, "µs"
-        elif maximum < 1:
-            factor, unit = 1000, "ms"
+    independent_y = task == "apply" and not log
     panels = len(series)
-    fig, axes = plt.subplots(1, panels, squeeze=False, sharey=True,
+    fig, axes = plt.subplots(1, panels, squeeze=False, sharey=not independent_y,
                             figsize=(9.6 if panels == 1 else 11.6, 4.7))
     fig.suptitle(f"{TITLES[task]} · {title}" + (" (log scale)" if log else ""), fontsize=16, y=0.96)
     handles = [Line2D([0], [0], **style(backend)) for backend in MAIN_TARGETS]
@@ -117,7 +110,7 @@ def draw(task, series, column, title, log, path, *, memoized_origin=False):
     fig.legend(handles=handles, ncol=6, loc="upper center", bbox_to_anchor=(0.5, 0.89),
                frameon=False, fontsize=9, handlelength=2, columnspacing=1.4)
     fig.subplots_adjust(left=0.105 if panels == 1 else 0.085, right=0.975, bottom=0.16,
-                        top=0.69 if panels > 1 else 0.75, wspace=0.12)
+                        top=0.69 if panels > 1 else 0.75, wspace=0.24 if independent_y else 0.12)
     for ax, (operation, points) in zip(axes[0], series.items()):
         locations = [size for size, _, _ in points]
         labels = [point.replace("x", "×") if grid else str(size) for size, point, _ in points]
@@ -129,10 +122,20 @@ def draw(task, series, column, title, log, path, *, memoized_origin=False):
             values = [sample_value(group[backend], column) / (1024 if is_rss else 1)
                       for _, _, group in points]
             ax.plot(locations, values, **style(backend))
+        unit = "s"
         if log:
             ax.set_yscale("log")
         else:
-            ax.yaxis.set_major_formatter(FuncFormatter(lambda value, _: f"{value * factor:g}"))
+            visible = (points,) if independent_y else series.values()
+            maximum = max(float(row[column]) for points_in_panel in visible for _, _, group in points_in_panel
+                          for repetitions in group.values() for row in repetitions if successful(row))
+            factor = 1
+            if maximum < 0.001:
+                factor, unit = 1_000_000, "µs"
+            elif maximum < 1:
+                factor, unit = 1_000, "ms"
+            ax.yaxis.set_major_formatter(FuncFormatter(lambda value, _, scale=factor: f"{value * scale:g}"))
+            ax.set_ylim(bottom=0)
         if is_rss:
             ax.yaxis.set_major_locator(LogLocator(base=10, subs=(1, 3), numticks=10))
             ax.yaxis.set_major_formatter(ScalarFormatter())
@@ -141,19 +144,15 @@ def draw(task, series, column, title, log, path, *, memoized_origin=False):
         ax.set_axisbelow(True)
         ax.margins(x=0.055, y=0.08)
         ax.set_xlabel(xlabel)
+        if ax is axes[0][0] or independent_y:
+            metric = "Wall time" if column == "wall_sec" else "Runtime"
+            ax.set_ylabel("Peak RSS (MiB)" if is_rss else f"{metric} ({unit})")
         if operation:
             ax.set_title(operation, fontsize=11)
         for spine in ("top", "right"):
             ax.spines[spine].set_visible(False)
         ax.spines["bottom"].set_color("#b3bcc5")
         ax.spines["left"].set_color("#b3bcc5")
-    if is_rss:
-        axes[0][0].set_ylabel("Peak RSS (MiB)")
-    else:
-        metric = "Wall time" if column == "wall_sec" else "Runtime"
-        axes[0][0].set_ylabel(f"{metric} ({unit})")
-        if not log:
-            axes[0][0].set_ylim(bottom=0)
     fig.savefig(path, dpi=150, facecolor="white")
     plt.close(fig)
 
@@ -205,7 +204,8 @@ def gallery(output, rows, optimized=False, release=False):
         diagnostics = [
             f"[{label}](diagnostics/{task}/README.md)"
             for task, label in (("game-of-life", "Game of Life quantification"),
-                                ("javabdd-c", "JavaBDD-C variable capacity"), ("dd-bdd", "DD-BDD count cache"))
+                                ("javabdd-c", "JavaBDD-C variable capacity"), ("dd-bdd", "DD-BDD count cache"),
+                                ("hamiltonian-cycle", "Hamiltonian Cycle model counts"))
             if (output / "diagnostics" / task / "README.md").is_file()
         ]
         headers = [
@@ -233,7 +233,7 @@ def gallery(output, rows, optimized=False, release=False):
         plotted, incomplete = qualify(data)
         spans, durations = [], []
         for operation, points in plotted.items():
-            labels = "、".join(name.split("-", 1)[0].replace("x", "×") for _, name, _ in points)
+            labels = (", " if release else "、").join(name.split("-", 1)[0].replace("x", "×") for _, name, _ in points)
             spans.append(f"{operation} {labels}" if operation else labels)
             low, high = (sample_value(points[i][2]["NDD"], "time_sec") for i in (0, -1))
             duration = f"{low:.3g}–{high:.3g} s"

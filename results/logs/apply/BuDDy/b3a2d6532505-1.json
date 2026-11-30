@@ -1,0 +1,22 @@
+{
+  "command": [
+    "/work/.build/native-benchmarks-buddy/src/buddy_apply_bdd",
+    "-M",
+    "2048",
+    "-P",
+    "1",
+    "-T",
+    "/work/.build/scratch/run-lr67qi50",
+    "-o",
+    "and",
+    "-f",
+    "/work/data/local/scale-v2/apply/60-alternating.bdd",
+    "-f",
+    "/work/data/local/scale-v2/apply/60-pairs.bdd"
+  ],
+  "inputs": [
+    "049b10de460a5ccfc08fdb6a9d434d56a3753caa9d9718932f0389c6ba6c4b0a",
+    "9a469c96615999a035471f4c56bd4d991b4414107ef581ed5010ea691f3b48e2"
+  ],
+  "instance": "60-and"
+}

@@ -1,0 +1,17 @@
+{
+  "command": [
+    "/work/.build/native-benchmarks-adiar/src/adiar_knights-tour_bdd",
+    "-M",
+    "2048",
+    "-P",
+    "1",
+    "-T",
+    "/work/.build/scratch/run-il5s_om7",
+    "-n",
+    "8",
+    "-n",
+    "3"
+  ],
+  "inputs": [],
+  "instance": "8x3"
+}

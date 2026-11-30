@@ -1,0 +1,27 @@
+{
+  "command": [
+    "/work/.build/native-benchmarks-sylvan/src/sylvan_tic-tac-toe_bcdd",
+    "-M",
+    "2048",
+    "-P",
+    "6",
+    "-T",
+    "/work/.build/scratch/run-qn26w0ny",
+    "-n",
+    "21",
+    "-p",
+    "23",
+    "-p",
+    "25",
+    "-p",
+    "7",
+    "-p",
+    "22",
+    "-l",
+    "localized",
+    "-g",
+    "8"
+  ],
+  "inputs": [],
+  "instance": "60"
+}

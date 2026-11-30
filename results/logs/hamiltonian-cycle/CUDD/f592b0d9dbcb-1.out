@@ -1,0 +1,42 @@
+{
+  "debug_mode": false,
+  "statistics": false,
+
+  "bdd package": {
+    "name": "CUDD",
+    "type": "BCDD",
+    "init time (ms)": 6.00463,
+    "memory (MiB)": 2048,
+    "variables": 1936
+  },
+
+  "benchmark": {
+    "name": "hamiltonian",
+    "encoding": "Time-based",
+    "rows": 11,
+    "cols": 4,
+
+    "apply": {
+      "final size (nodes)": 292616,
+      "time (ms)": 4089.91
+    },
+    "satcount": {
+      "result": 3846,
+      "time (ms)": 2.61634
+    },
+    "total time (ms)": 4092.52
+  },
+
+  "resource usage": {
+    "stime (ms)": 94,
+    "utime (ms)": 3992,
+    "CPU (%)": 99,
+    "maximum resident set size (MiB)": 411,
+    "minor page faults": 111500,
+    "major page faults": 0,
+    "block input operations": 0,
+    "block output operations": 0,
+    "voluntary context switches": 0,
+    "involuntary context switches": 27
+  }
+}

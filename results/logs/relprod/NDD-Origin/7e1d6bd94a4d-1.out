@@ -1,0 +1,14 @@
+{
+  "debug_mode": false,
+  "statistics": false,
+
+  "bdd package": {
+    "name": "Java",
+    "type": "BDD/NDD",
+    "init time (ms)": 40.1112,
+    "memory (MiB)": 2048,
+    "variables": 88
+  },
+
+  "benchmark": {
+    "name": "relprod",

@@ -1,0 +1,42 @@
+{
+  "debug_mode": false,
+  "statistics": false,
+
+  "bdd package": {
+    "name": "Sylvan",
+    "type": "BCDD",
+    "init time (ms)": 5.82684,
+    "memory (MiB)": 2048,
+    "variables": 1296
+  },
+
+  "benchmark": {
+    "name": "hamiltonian",
+    "encoding": "Time-based",
+    "rows": 9,
+    "cols": 4,
+
+    "apply": {
+      "final size (nodes)": 63858,
+      "time (ms)": 157.909
+    },
+    "satcount": {
+      "result": 596,
+      "time (ms)": 0.678197
+    },
+    "total time (ms)": 158.587
+  },
+
+  "resource usage": {
+    "stime (ms)": 113,
+    "utime (ms)": 783,
+    "CPU (%)": 563,
+    "maximum resident set size (MiB)": 83,
+    "minor page faults": 45547,
+    "major page faults": 0,
+    "block input operations": 0,
+    "block output operations": 0,
+    "voluntary context switches": 1,
+    "involuntary context switches": 0
+  }
+}

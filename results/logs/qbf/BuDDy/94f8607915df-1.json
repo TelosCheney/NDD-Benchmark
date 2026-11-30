@@ -1,0 +1,19 @@
+{
+  "command": [
+    "/work/.build/native-benchmarks-buddy/src/buddy_qbf_bdd",
+    "-M",
+    "2048",
+    "-P",
+    "1",
+    "-T",
+    "/work/.build/scratch/run-5c6rr0nq",
+    "-o",
+    "df",
+    "-f",
+    "/work/data/local/scale-v2/qbf/512.qcir"
+  ],
+  "inputs": [
+    "22940dcb176bbb638f3cb6e2ab0e8aa428450ff348b46c13377de332bd49057e"
+  ],
+  "instance": "512"
+}

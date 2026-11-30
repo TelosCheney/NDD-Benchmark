@@ -1,0 +1,18 @@
+{
+  "command": [
+    "/work/.build/native-benchmarks-cudd/src/cudd_cnf_bcdd",
+    "-M",
+    "4096",
+    "-P",
+    "1",
+    "-T",
+    "/work/.build/scratch/run-zmznxhnd",
+    "-c",
+    "-f",
+    "/work/data/local/scale-v3/cnf/384.cnf"
+  ],
+  "inputs": [
+    "b6d549950b02943dc9b37a412edacd4c138b43909c08c62a485bb690dc4e0fd7"
+  ],
+  "instance": "384"
+}

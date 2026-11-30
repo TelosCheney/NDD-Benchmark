@@ -1,0 +1,20 @@
+{
+  "command": [
+    "/work/.build/native-benchmarks-java/src/java_game-of-life",
+    "-M",
+    "2048",
+    "-P",
+    "1",
+    "-T",
+    "/work/.build/scratch/run-5okgucqf",
+    "-n",
+    "6",
+    "-n",
+    "4",
+    "-s",
+    "none"
+  ],
+  "inputs": [],
+  "instance": "6x4",
+  "workload_variant": "memoized projection"
+}

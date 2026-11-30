@@ -1,0 +1,17 @@
+{
+  "command": [
+    "/work/.build/native-benchmarks-java/src/java_knights-tour",
+    "-M",
+    "12288",
+    "-P",
+    "1",
+    "-T",
+    "/work/.build/scratch/run-3mgj8_k2",
+    "-n",
+    "7",
+    "-n",
+    "3"
+  ],
+  "inputs": [],
+  "instance": "7x3"
+}

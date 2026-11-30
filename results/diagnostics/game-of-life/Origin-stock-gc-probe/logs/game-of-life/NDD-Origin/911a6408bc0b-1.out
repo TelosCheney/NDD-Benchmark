@@ -1,0 +1,21 @@
+{
+  "debug_mode": false,
+  "statistics": false,
+
+  "bdd package": {
+    "name": "Java",
+    "type": "BDD/NDD",
+    "init time (ms)": 38.3029,
+    "memory (MiB)": 2048,
+    "variables": 62
+  },
+
+  "benchmark": {
+    "name": "game-of-life",
+    "rows": 5,
+    "cols": 4,
+    "symmetry": "None",
+    "variables[prev]": 42,
+    "variables[next]": 20,
+
+    "reachable": {

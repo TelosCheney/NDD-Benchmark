@@ -1,0 +1,18 @@
+{
+  "command": [
+    "/work/.build/native-benchmarks-java/src/java_cnf",
+    "-M",
+    "4096",
+    "-P",
+    "1",
+    "-T",
+    "/work/.build/scratch/run-ewleqzz4",
+    "-c",
+    "-f",
+    "/work/data/local/scale-v3/cnf/96.cnf"
+  ],
+  "inputs": [
+    "acbe5b910c4b08a9eb6f9b8b28689495a2efd9aeade8258327bb2d88f2dafdf3"
+  ],
+  "instance": "96"
+}

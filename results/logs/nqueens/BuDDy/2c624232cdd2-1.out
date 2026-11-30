@@ -1,0 +1,40 @@
+{
+  "debug_mode": false,
+  "statistics": false,
+
+  "bdd package": {
+    "name": "BuDDy",
+    "type": "BDD",
+    "init time (ms)": 1522.2,
+    "memory (MiB)": 4096,
+    "variables": 64
+  },
+
+  "benchmark": {
+    "name": "queens",
+    "N": 8,
+
+    "apply": {
+      "final size (nodes)": 2453,
+      "time (ms)": 24.9696
+    },
+    "satcount": {
+      "result": 92,
+      "time (ms)": 0.093013
+    },
+    "total time (ms)": 25.0626
+  },
+
+  "resource usage": {
+    "stime (ms)": 0,
+    "utime (ms)": 22,
+    "CPU (%)": 88,
+    "maximum resident set size (MiB)": 3939,
+    "minor page faults": 6,
+    "major page faults": 0,
+    "block input operations": 0,
+    "block output operations": 8,
+    "voluntary context switches": 0,
+    "involuntary context switches": 0
+  }
+}

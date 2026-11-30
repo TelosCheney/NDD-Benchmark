@@ -1,0 +1,17 @@
+{
+  "command": [
+    "/work/.build/native-benchmarks-buddy/src/buddy_knights-tour_bdd",
+    "-M",
+    "2048",
+    "-P",
+    "1",
+    "-T",
+    "/work/.build/scratch/run-1mkgx2ed",
+    "-n",
+    "7",
+    "-n",
+    "3"
+  ],
+  "inputs": [],
+  "instance": "7x3"
+}

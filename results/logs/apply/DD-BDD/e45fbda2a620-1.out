@@ -1,0 +1,90 @@
+{
+  "debug_mode": false,
+  "statistics": false,
+
+  "bdd package": {
+    "name": "Java",
+    "type": "BDD/NDD",
+    "init time (ms)": 79.0718,
+    "memory (MiB)": 2048,
+    "variables": 64
+  },
+
+  "benchmark": {
+    "name": "apply",
+    "inputs": [
+      {
+        "path": "/work/data/local/scale-v2/apply/64-alternating.bdd",
+        "size": 4676,
+        "levels": 64,
+        "width": 121,
+        "terminal_edges": {
+          "false": 504,
+          "true": 2
+        },
+        "parent_counts": {
+          "0": 1,
+          "1": 504,
+          "2": 4170,
+          "3": 0,
+          "4": 0,
+          "5+": 1
+        }
+      },
+      {
+        "path": "/work/data/local/scale-v2/apply/64-pairs.bdd",
+        "size": 4666,
+        "levels": 64,
+        "width": 121,
+        "terminal_edges": {
+          "false": 504,
+          "true": 2
+        },
+        "parent_counts": {
+          "0": 1,
+          "1": 504,
+          "2": 4160,
+          "3": 0,
+          "4": 0,
+          "5+": 1
+        }
+      }
+    ],
+
+    "rebuild": [
+      {
+        "path": "/work/data/local/scale-v2/apply/64-alternating.bdd",
+        "size (nodes)": 4718,
+        "satcount": 4161829109817600,
+        "time (ms)": 16.4167
+      },
+      {
+        "path": "/work/data/local/scale-v2/apply/64-pairs.bdd",
+        "size (nodes)": 4708,
+        "satcount": 4161829109817600,
+        "time (ms)": 12.0263
+      }
+    ],
+    "apply": {
+      "operand": "and",
+      "operations": 1,
+      "size (nodes)": 26440,
+      "satcount": 875781418738304,
+      "time (ms)": 164.365
+    },
+    "total time (ms)": 192.808
+  },
+
+  "resource usage": {
+    "stime (ms)": 20,
+    "utime (ms)": 186,
+    "CPU (%)": 102,
+    "maximum resident set size (MiB)": 82,
+    "minor page faults": 2786,
+    "major page faults": 0,
+    "block input operations": 0,
+    "block output operations": 8,
+    "voluntary context switches": 50,
+    "involuntary context switches": 2
+  }
+}

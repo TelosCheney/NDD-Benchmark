@@ -1,0 +1,23 @@
+{
+  "command": [
+    "/work/.build/native-benchmarks-java/src/java_mcnet",
+    "-M",
+    "2048",
+    "-P",
+    "1",
+    "-T",
+    "/work/.build/scratch/run-38xcd_oq",
+    "-a",
+    "reachable",
+    "-a",
+    "deadlock",
+    "-s",
+    "asynchronous",
+    "-f",
+    "/work/data/local/scale-v2/mcnet/20.pnml"
+  ],
+  "inputs": [
+    "3f272d1fe6692f9f86779b3681347ef0b42d8f18c2e3d58315e9589648a73a4e"
+  ],
+  "instance": "20"
+}

@@ -1,0 +1,14 @@
+{
+  "debug_mode": false,
+  "statistics": false,
+
+  "bdd package": {
+    "name": "Java",
+    "type": "BDD/NDD",
+    "init time (ms)": 76.8138,
+    "memory (MiB)": 2048,
+    "variables": 5121
+  },
+
+  "benchmark": {
+    "name": "Picotrav",

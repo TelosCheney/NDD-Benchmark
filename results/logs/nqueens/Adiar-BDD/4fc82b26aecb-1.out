@@ -1,0 +1,40 @@
+{
+  "debug_mode": false,
+  "statistics": false,
+
+  "bdd package": {
+    "name": "Adiar",
+    "type": "BDD",
+    "init time (ms)": 1.0682,
+    "memory (MiB)": 4096,
+    "variables": 121
+  },
+
+  "benchmark": {
+    "name": "queens",
+    "N": 11,
+
+    "apply": {
+      "final size (nodes)": 94824,
+      "time (ms)": 13319.9
+    },
+    "satcount": {
+      "result": 2680,
+      "time (ms)": 2.6232
+    },
+    "total time (ms)": 13322.5
+  },
+
+  "resource usage": {
+    "stime (ms)": 4391,
+    "utime (ms)": 7653,
+    "CPU (%)": 90,
+    "maximum resident set size (MiB)": 58,
+    "minor page faults": 157181,
+    "major page faults": 0,
+    "block input operations": 0,
+    "block output operations": 5647008,
+    "voluntary context switches": 187123,
+    "involuntary context switches": 251
+  }
+}

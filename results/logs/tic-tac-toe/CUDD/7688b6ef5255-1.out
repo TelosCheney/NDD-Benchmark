@@ -1,0 +1,44 @@
+{
+  "debug_mode": false,
+  "statistics": false,
+
+  "bdd package": {
+    "name": "CUDD",
+    "type": "BCDD",
+    "init time (ms)": 5.71563,
+    "memory (MiB)": 2048,
+    "variables": 64
+  },
+
+  "benchmark": {
+    "name": "tic-tac-toe",
+    "N": 21,
+
+    "initial": {
+      "size (nodes)": 927,
+      "time (ms)": 0.04674
+    },
+    "apply": {
+      "final sizse (nodes)": 9364,
+      "time (ms)": 512.399
+    },
+    "satcount": {
+      "result": 957,
+      "time (ms)": 0.158104
+    },
+    "total time (ms)": 512.604
+  },
+
+  "resource usage": {
+    "stime (ms)": 41,
+    "utime (ms)": 471,
+    "CPU (%)": 100,
+    "maximum resident set size (MiB)": 164,
+    "minor page faults": 42046,
+    "major page faults": 0,
+    "block input operations": 0,
+    "block output operations": 0,
+    "voluntary context switches": 0,
+    "involuntary context switches": 2
+  }
+}

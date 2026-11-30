@@ -1,0 +1,48 @@
+{
+  "debug_mode": false,
+  "statistics": false,
+
+  "bdd package": {
+    "name": "OxiDD",
+    "type": "BDD",
+    "init time (ms)": 9.92472,
+    "memory (MiB)": 2048,
+    "variables": 52
+  },
+
+  "benchmark": {
+    "name": "game-of-life",
+    "rows": 4,
+    "cols": 4,
+    "symmetry": "None",
+    "variables[prev]": 36,
+    "variables[next]": 16,
+
+    "reachable": {
+      "time (ms)": 124.021,
+      "time[apply] (ms)": 21.0065,
+      "time[exists] (ms)": 71.8726
+    },
+    "unreachable": {
+      "time (ms)": 0.003016
+    },
+    "satcount": {
+      "result": 0,
+      "time (ms)": 0.005044
+    },
+    "total time (ms)": 124.029
+  },
+
+  "resource usage": {
+    "stime (ms)": 4,
+    "utime (ms)": 113,
+    "CPU (%)": 94,
+    "maximum resident set size (MiB)": 60,
+    "minor page faults": 4517,
+    "major page faults": 0,
+    "block input operations": 0,
+    "block output operations": 0,
+    "voluntary context switches": 2,
+    "involuntary context switches": 0
+  }
+}

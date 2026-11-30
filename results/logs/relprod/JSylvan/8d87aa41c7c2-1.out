@@ -1,0 +1,83 @@
+{
+  "debug_mode": false,
+  "statistics": false,
+
+  "bdd package": {
+    "name": "Java",
+    "type": "BDD/NDD",
+    "init time (ms)": 101.75,
+    "memory (MiB)": 2048,
+    "variables": 112
+  },
+
+  "benchmark": {
+    "name": "relprod",
+    "relation": {
+      "path": "/work/data/local/scale-v2/relprod/56-increment.bdd",
+      "size": 279,
+      "levels": 112,
+      "width": 3,
+      "terminal_edges": {
+        "false": 166,
+        "true": 2
+      },
+      "parent_counts": {
+        "0": 1,
+        "1": 166,
+        "2": 111,
+        "3": 0,
+        "4": 0,
+        "5+": 1
+      },
+      "satcount": 72057594037927936,
+      "time (ms)": 1.01406
+    },
+    "states": {
+      "path": "/work/data/local/scale-v2/relprod/56-states.bdd",
+      "size": 842,
+      "levels": 56,
+      "width": 29,
+      "terminal_edges": {
+        "false": 56,
+        "true": 2
+      },
+      "parent_counts": {
+        "0": 1,
+        "1": 56,
+        "2": 784,
+        "3": 0,
+        "4": 0,
+        "5+": 1
+      },
+      "satcount": 7648690600760440,
+      "time (ms)": 1.89249
+    },
+    "support": {
+      "size (nodes)": 113,
+      "satcount": 1,
+      "time (ms)": 0.096571
+    },
+
+    "relprod": {
+      "operand": "prev",
+      "size (nodes)": 840,
+      "satcount": 7648690600760440,
+      "time (ms)": 22.5854
+    },
+
+    "total time (ms)": 25.5885
+  },
+
+  "resource usage": {
+    "stime (ms)": 0,
+    "utime (ms)": 143,
+    "CPU (%)": 550,
+    "maximum resident set size (MiB)": 74,
+    "minor page faults": 2036,
+    "major page faults": 0,
+    "block input operations": 0,
+    "block output operations": 8,
+    "voluntary context switches": 23,
+    "involuntary context switches": 1
+  }
+}

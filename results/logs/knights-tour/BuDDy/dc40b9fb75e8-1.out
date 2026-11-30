@@ -1,0 +1,35 @@
+{
+  "debug_mode": false,
+  "statistics": false,
+
+  "bdd package": {
+    "name": "BuDDy",
+    "type": "BDD",
+    "init time (ms)": 555.764,
+    "memory (MiB)": 2048,
+    "variables": 120
+  },
+
+  "benchmark": {
+    "name": "knights-tour",
+    "final size (nodes)": 12563,
+    "satcount": {
+      "result": 792,
+      "time (ms)": 0.366707
+    },
+    "total time (ms)": 13604.6
+  },
+
+  "resource usage": {
+    "stime (ms)": 0,
+    "utime (ms)": 13193,
+    "CPU (%)": 96,
+    "maximum resident set size (MiB)": 1971,
+    "minor page faults": 6,
+    "major page faults": 0,
+    "block input operations": 0,
+    "block output operations": 8,
+    "voluntary context switches": 0,
+    "involuntary context switches": 122
+  }
+}

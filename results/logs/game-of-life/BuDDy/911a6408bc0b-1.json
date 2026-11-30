@@ -1,0 +1,19 @@
+{
+  "command": [
+    "/work/.build/native-benchmarks-buddy/src/buddy_game-of-life_bdd",
+    "-M",
+    "2048",
+    "-P",
+    "1",
+    "-T",
+    "/work/.build/scratch/run-kfblq4vi",
+    "-n",
+    "5",
+    "-n",
+    "4",
+    "-s",
+    "none"
+  ],
+  "inputs": [],
+  "instance": "5x4"
+}

@@ -1,0 +1,27 @@
+{
+  "command": [
+    "/work/.build/native-benchmarks-adiar/src/adiar_tic-tac-toe_bdd",
+    "-M",
+    "2048",
+    "-P",
+    "1",
+    "-T",
+    "/work/.build/scratch/run-0zx3v0fh",
+    "-n",
+    "21",
+    "-p",
+    "23",
+    "-p",
+    "25",
+    "-p",
+    "7",
+    "-p",
+    "22",
+    "-l",
+    "localized",
+    "-g",
+    "8"
+  ],
+  "inputs": [],
+  "instance": "60"
+}

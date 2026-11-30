@@ -1,0 +1,15 @@
+{
+  "command": [
+    "/work/.build/native-benchmarks-adiar/src/adiar_queens_bdd",
+    "-M",
+    "4096",
+    "-P",
+    "1",
+    "-T",
+    "/work/.build/scratch/run-h034_w1y",
+    "-n",
+    "9"
+  ],
+  "inputs": [],
+  "instance": "9"
+}

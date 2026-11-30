@@ -1,0 +1,19 @@
+{
+  "command": [
+    "/work/.build/native-benchmarks-oxidd/src/oxidd_hamiltonian_bdd",
+    "-M",
+    "2048",
+    "-P",
+    "1",
+    "-T",
+    "/work/.build/scratch/run-k5wko7hc",
+    "-n",
+    "8",
+    "-n",
+    "4",
+    "-e",
+    "time"
+  ],
+  "inputs": [],
+  "instance": "8x4"
+}

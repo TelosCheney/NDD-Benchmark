@@ -1,0 +1,18 @@
+{
+  "command": [
+    "/work/.build/native-benchmarks-adiar/src/adiar_cnf_bdd",
+    "-M",
+    "4096",
+    "-P",
+    "1",
+    "-T",
+    "/work/.build/scratch/run-mvix5mxg",
+    "-c",
+    "-f",
+    "/work/data/local/scale-v3/cnf/48.cnf"
+  ],
+  "inputs": [
+    "a77d16d10e04b894a597168f94c645bc2d5afdea704ef8b3e5aacb54ce10eb47"
+  ],
+  "instance": "48"
+}

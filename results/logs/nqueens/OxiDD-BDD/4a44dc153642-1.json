@@ -1,0 +1,15 @@
+{
+  "command": [
+    "/work/.build/native-benchmarks-oxidd/src/oxidd_queens_bdd",
+    "-M",
+    "4096",
+    "-P",
+    "1",
+    "-T",
+    "/work/.build/scratch/run-rua9aadf",
+    "-n",
+    "10"
+  ],
+  "inputs": [],
+  "instance": "10"
+}

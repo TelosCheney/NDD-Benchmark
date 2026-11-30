@@ -1,0 +1,27 @@
+{
+  "command": [
+    "/work/.build/native-benchmarks-cudd/src/cudd_tic-tac-toe_bcdd",
+    "-M",
+    "2048",
+    "-P",
+    "1",
+    "-T",
+    "/work/.build/scratch/run-mt7k1qgu",
+    "-n",
+    "21",
+    "-p",
+    "23",
+    "-p",
+    "25",
+    "-p",
+    "7",
+    "-p",
+    "22",
+    "-l",
+    "localized",
+    "-g",
+    "8"
+  ],
+  "inputs": [],
+  "instance": "60"
+}

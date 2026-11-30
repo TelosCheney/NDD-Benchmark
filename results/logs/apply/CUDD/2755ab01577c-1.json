@@ -1,0 +1,22 @@
+{
+  "command": [
+    "/work/.build/native-benchmarks-cudd/src/cudd_apply_bcdd",
+    "-M",
+    "2048",
+    "-P",
+    "1",
+    "-T",
+    "/work/.build/scratch/run-5f8jld5o",
+    "-o",
+    "or",
+    "-f",
+    "/work/data/local/scale-v2/apply/56-alternating.bdd",
+    "-f",
+    "/work/data/local/scale-v2/apply/56-pairs.bdd"
+  ],
+  "inputs": [
+    "1ef765c8f4e05c04df5fc10e61c7882420573f0247007e8781c7e45a55e9dfa6",
+    "82d053d5e177ff5e40d54392f0409a1c0e573a0dcacd1dcd18c9567b115cca26"
+  ],
+  "instance": "56-or"
+}

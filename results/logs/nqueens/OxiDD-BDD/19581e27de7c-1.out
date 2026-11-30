@@ -1,0 +1,40 @@
+{
+  "debug_mode": false,
+  "statistics": false,
+
+  "bdd package": {
+    "name": "OxiDD",
+    "type": "BDD",
+    "init time (ms)": 7.7057,
+    "memory (MiB)": 4096,
+    "variables": 81
+  },
+
+  "benchmark": {
+    "name": "queens",
+    "N": 9,
+
+    "apply": {
+      "final size (nodes)": 9559,
+      "time (ms)": 62.0892
+    },
+    "satcount": {
+      "result": 352,
+      "time (ms)": 0.361764
+    },
+    "total time (ms)": 62.4509
+  },
+
+  "resource usage": {
+    "stime (ms)": 3,
+    "utime (ms)": 53,
+    "CPU (%)": 90,
+    "maximum resident set size (MiB)": 92,
+    "minor page faults": 1869,
+    "major page faults": 0,
+    "block input operations": 0,
+    "block output operations": 0,
+    "voluntary context switches": 3,
+    "involuntary context switches": 0
+  }
+}

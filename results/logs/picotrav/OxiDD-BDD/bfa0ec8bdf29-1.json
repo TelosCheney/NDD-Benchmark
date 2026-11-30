@@ -1,0 +1,24 @@
+{
+  "command": [
+    "/work/.build/native-benchmarks-oxidd/src/oxidd_picotrav_bdd",
+    "-M",
+    "2048",
+    "-P",
+    "1",
+    "-T",
+    "/work/.build/scratch/run-xr53w73i",
+    "-m",
+    "order",
+    "-o",
+    "input",
+    "-f",
+    "/work/data/local/scale-v2/picotrav/2048-gates.blif",
+    "-f",
+    "/work/data/local/scale-v2/picotrav/2048-majority.blif"
+  ],
+  "inputs": [
+    "a9479010ff09c43a5df2952459995cb0bdbf7e7b4ea08f5601c098de455fd477",
+    "dd5c56a52306c20f10cccd5fc37f96f9364ea34138ba6f5ffbc6f5b6331e7cb3"
+  ],
+  "instance": "2048"
+}

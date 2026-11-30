@@ -1,0 +1,116 @@
+{
+  "debug_mode": false,
+  "statistics": false,
+
+  "bdd package": {
+    "name": "Java",
+    "type": "BDD/NDD",
+    "init time (ms)": 37.4853,
+    "memory (MiB)": 2048,
+    "variables": 135
+  },
+
+  "benchmark": {
+    "name": "knights-tour",
+Resizing node table from 100003 to 150001
+Resizing node table from 150001 to 199999
+Resizing node table from 199999 to 249989
+Resizing node table from 249989 to 299983
+Resizing node table from 299983 to 349981
+Resizing node table from 349981 to 399979
+Resizing node table from 399979 to 449971
+Resizing node table from 449971 to 499969
+Resizing node table from 499969 to 549949
+Resizing node table from 549949 to 599941
+Resizing node table from 599941 to 649937
+Resizing node table from 649937 to 699931
+Resizing node table from 699931 to 749927
+Resizing node table from 749927 to 799921
+Resizing node table from 799921 to 849917
+Resizing node table from 849917 to 899917
+Resizing node table from 899917 to 949903
+Resizing node table from 949903 to 999883
+Resizing node table from 999883 to 1049863
+Resizing node table from 1049863 to 1099859
+Resizing node table from 1099859 to 1149859
+Resizing node table from 1149859 to 1199857
+Resizing node table from 1199857 to 1249849
+Resizing node table from 1249849 to 1299841
+Resizing node table from 1299841 to 1349827
+Resizing node table from 1349827 to 1399819
+Resizing node table from 1399819 to 1449817
+Resizing node table from 1449817 to 1499779
+Resizing node table from 1499779 to 1549741
+Resizing node table from 1549741 to 1599709
+Resizing node table from 1599709 to 1649707
+Resizing node table from 1649707 to 1699703
+Resizing node table from 1699703 to 1749703
+Resizing node table from 1749703 to 1799701
+Resizing node table from 1799701 to 1849699
+Resizing node table from 1849699 to 1899683
+Resizing node table from 1899683 to 1949657
+Resizing node table from 1949657 to 1999651
+Resizing node table from 1999651 to 2049647
+Resizing node table from 2049647 to 2099641
+Resizing node table from 2099641 to 2149621
+Resizing node table from 2149621 to 2199601
+Resizing node table from 2199601 to 2249591
+Resizing node table from 2249591 to 2299571
+Resizing node table from 2299571 to 2349569
+Resizing node table from 2349569 to 2399549
+Resizing node table from 2399549 to 2449549
+Resizing node table from 2449549 to 2499521
+Resizing node table from 2499521 to 2549479
+Resizing node table from 2549479 to 2599451
+Resizing node table from 2599451 to 2649431
+Resizing node table from 2649431 to 2699429
+Resizing node table from 2699429 to 2749391
+Resizing node table from 2749391 to 2799371
+Resizing node table from 2799371 to 2849351
+Resizing node table from 2849351 to 2899349
+Resizing node table from 2899349 to 2949343
+Resizing node table from 2949343 to 2999333
+Resizing node table from 2999333 to 3049331
+Resizing node table from 3049331 to 3099331
+Resizing node table from 3099331 to 3149309
+Resizing node table from 3149309 to 3199307
+Resizing node table from 3199307 to 3249293
+Resizing node table from 3249293 to 3299291
+Resizing node table from 3299291 to 3349279
+Resizing node table from 3349279 to 3399259
+Resizing node table from 3399259 to 3449239
+Resizing node table from 3449239 to 3499217
+Resizing node table from 3499217 to 3549197
+Resizing node table from 3549197 to 3599191
+Resizing node table from 3599191 to 3649181
+Resizing node table from 3649181 to 3699181
+Resizing node table from 3699181 to 3749153
+Resizing node table from 3749153 to 3799153
+Resizing node table from 3799153 to 3849151
+Resizing node table from 3849151 to 3899143
+Resizing node table from 3899143 to 3949111
+Resizing node table from 3949111 to 3999109
+Resizing node table from 3999109 to 4049107
+Resizing node table from 4049107 to 4099093
+Resizing node table from 4099093 to 4149053
+    "final size (nodes)": 18303,
+    "satcount": {
+      "result": 1120,
+      "time (ms)": 3.59779
+    },
+    "total time (ms)": 111398
+  },
+
+  "resource usage": {
+    "stime (ms)": 167,
+    "utime (ms)": 108275,
+    "CPU (%)": 97,
+    "maximum resident set size (MiB)": 347,
+    "minor page faults": 161047,
+    "major page faults": 0,
+    "block input operations": 0,
+    "block output operations": 136,
+    "voluntary context switches": 3143,
+    "involuntary context switches": 822
+  }
+}

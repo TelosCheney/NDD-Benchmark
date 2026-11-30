@@ -1,0 +1,15 @@
+{
+  "command": [
+    "/work/.build/native-benchmarks-sylvan/src/sylvan_queens_bcdd",
+    "-M",
+    "4096",
+    "-P",
+    "6",
+    "-T",
+    "/work/.build/scratch/run-rpig9fki",
+    "-n",
+    "11"
+  ],
+  "inputs": [],
+  "instance": "11"
+}
