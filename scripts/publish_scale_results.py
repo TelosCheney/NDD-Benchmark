@@ -3,6 +3,7 @@
 import argparse
 from collections import Counter, defaultdict
 import csv
+import json
 import math
 import os
 from pathlib import Path
@@ -94,7 +95,7 @@ def qualify(rows):
     return plotted, incomplete
 
 
-def draw(task, series, column, title, log, path):
+def draw(task, series, column, title, log, path, *, memoized_origin=False):
     xlabel, _, geometric_x = AXES[task]
     is_rss = column == "max_rss_kb"
     grid = task in {"game-of-life", "hamiltonian-cycle", "knights-tour"}
@@ -111,6 +112,8 @@ def draw(task, series, column, title, log, path):
                             figsize=(9.6 if panels == 1 else 11.6, 4.7))
     fig.suptitle(f"{TITLES[task]} · {title}" + (" (log scale)" if log else ""), fontsize=16, y=0.96)
     handles = [Line2D([0], [0], **style(backend)) for backend in MAIN_TARGETS]
+    if memoized_origin:
+        handles[MAIN_TARGETS.index("NDD-Origin")].set_label("NDD-Origin (memoized)")
     fig.legend(handles=handles, ncol=6, loc="upper center", bbox_to_anchor=(0.5, 0.89),
                frameon=False, fontsize=9, handlelength=2, columnspacing=1.4)
     fig.subplots_adjust(left=0.105 if panels == 1 else 0.085, right=0.975, bottom=0.16,
@@ -163,6 +166,9 @@ def gallery(output, rows, optimized=False, release=False):
         anchor = title.lower().replace("'", "").replace(" ", "-")
         links.append(f"[{title}](#{anchor})")
     run = output / "run.json"
+    metadata = json.loads(run.read_text()) if run.exists() else {}
+    life_projection = metadata.get("workload_variants", {}).get("game-of-life", {}).get("projection")
+    memoized_life = life_projection == "memoized" or metadata.get("args", {}).get("life_projection") == "memoized"
     worker_counts = {row["workers"] for task in tasks for row in rows[task] if row["workers"]
                      and row["implementation"] in {"Sylvan", "JSylvan"}}
     sizes = ["各任务按新版 NDD 的实测耗时选规模，N-Queens 固定为 N=8–13。"]
@@ -196,6 +202,12 @@ def gallery(output, rows, optimized=False, release=False):
         "| --- | --- | --- | --- |",
     ]
     if release:
+        diagnostics = [
+            f"[{label}](diagnostics/{task}/README.md)"
+            for task, label in (("game-of-life", "Game of Life quantification"),
+                                ("javabdd-c", "JavaBDD-C variable capacity"), ("dd-bdd", "DD-BDD count cache"))
+            if (output / "diagnostics" / task / "README.md").is_file()
+        ]
         headers = [
             "# Benchmark figures", "",
             "[Raw measurements](metrics.csv) · [Run configuration](run.json)"
@@ -207,6 +219,7 @@ def gallery(output, rows, optimized=False, release=False):
             "JSylvan N-Queens entry points. Apply and RelProd also show process wall time. "
             "Peak RSS includes startup, reconstruction and result validation. "
             "A gap means the implementation reached a resource limit or that the paired point was skipped.", "",
+            *([" · ".join(diagnostics), ""] if diagnostics else []),
             " · ".join(links), "",
             "| Workload | Axis | Instances | NDD at first and last instance |",
             "| --- | --- | --- | --- |",
@@ -235,6 +248,9 @@ def gallery(output, rows, optimized=False, release=False):
                 writer.writerow({**row, **relative})
         csv_label = "Raw measurements" if release else "逐次测量 CSV"
         sections.extend(["", f"## {TITLES[task]}", "", f"[{csv_label}]({task}/metrics.csv)", ""])
+        if task == "game-of-life" and memoized_life:
+            sections.extend(["The NDD series both use per-field existential quantification with per-call memoization. "
+                             "NDD-Origin uses the benchmark patch documented in the quantification diagnostic.", ""])
         if incomplete:
             sections.extend(["Missing points" if release else "以下后端在对应规模缺测。", ""])
             sections.extend(f"- {name} · {', '.join(issues)}" for name, issues in incomplete)
@@ -247,7 +263,8 @@ def gallery(output, rows, optimized=False, release=False):
             charts += (("wall_sec", "Process wall time", "进程总耗时（对数）", True),)
         for column, title, caption, log in charts:
             filename = f"{task}_{column}{'_log' if log else ''}.png"
-            draw(task, plotted, column, title, log, figures / filename)
+            draw(task, plotted, column, title, log, figures / filename,
+                 memoized_origin=task == "game-of-life" and memoized_life)
             label = title + (" (log scale)" if log else "") if release else caption
             sections.extend([f"![{TITLES[task]} {label}]({task}/figures/{filename})", ""])
         if output == ROOT / "results/scale":

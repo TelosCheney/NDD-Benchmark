@@ -1,7 +1,7 @@
 FROM ubuntu:24.04
 RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
     bash bison build-essential ca-certificates cmake curl flex git libboost-dev \
-    libgmp-dev maven ninja-build openjdk-17-jdk-headless pkg-config python3 \
+    libgmp-dev maven ninja-build openjdk-17-jdk-headless patch pkg-config python3 \
     python3-matplotlib time && rm -rf /var/lib/apt/lists/*
 ENV RUSTUP_HOME=/opt/rustup CARGO_HOME=/opt/cargo
 ENV PATH=/opt/cargo/bin:$PATH

@@ -183,7 +183,10 @@ def run_case(case, target, repeat, executable, env, args, output, timeout):
                "-cp", env["NDD_BENCH_CLASSPATH"], "net.sf.javabdd.JavaBDDNQueens", "java", case.id]
     environment = {**os.environ, **env, "LC_ALL": "C", "NDD_BENCH_WORKERS": str(workers),
                    "NDD_BENCH_FIELD_WIDTH": str(case.field_width), "NDD_BENCH_WORKLOAD": case.benchmark}
-    metadata.write_text(json.dumps({"command": cmd, "inputs": digest, "instance": case.id}, indent=2) + "\n")
+    invocation = {"command": cmd, "inputs": digest, "instance": case.id}
+    if case.benchmark == "game-of-life" and getattr(args, "life_projection", "native") == "memoized":
+        invocation["workload_variant"] = "memoized projection"
+    metadata.write_text(json.dumps(invocation, indent=2) + "\n")
     killed_before = oom_kills()
     start = time.monotonic()
     timed_out = False
@@ -309,6 +312,8 @@ def main():
                    help="Override the number of adjacent variables in each NDD field for CNF")
     p.add_argument("--knights-field-steps", type=int, choices=(1, 2), default=1,
                    help="Number of consecutive knight positions encoded in each NDD field")
+    p.add_argument("--life-projection", choices=("native", "memoized"), default="native",
+                   help="Use per-call quantification memoization in both NDD engines for Game of Life")
     p.add_argument("--picotrav-carry-first", action="store_true", help="Place the carry input first in scale BLIF files")
     p.add_argument("--workers", type=int, default=1, help="Worker count for parallel backends")
     p.add_argument("--sylvan-workers", type=int, help="Override Sylvan and JSylvan workers (scale default: 6)")
@@ -346,6 +351,8 @@ def main():
         p.error("The CNF field width option requires that workload")
     if args.knights_field_steps != 1 and "knights-tour" not in args.benchmark:
         p.error("The knights field steps option requires that workload")
+    if args.life_projection == "memoized" and "game-of-life" not in args.benchmark:
+        p.error("The memoized projection option requires Game of Life")
     if args.picotrav_carry_first and (args.profile != "scale" or "picotrav" not in args.benchmark):
         p.error("Carry-first inputs require the scale Picotrav workload")
     default_output = args.profile
@@ -355,6 +362,8 @@ def main():
         default_output += f"-cnf-field{args.cnf_field_width}"
     if args.knights_field_steps != 1:
         default_output += f"-knights-field-steps{args.knights_field_steps}"
+    if args.life_projection == "memoized":
+        default_output += "-life-memoized"
     if args.picotrav_carry_first:
         default_output += "-picotrav-carry-first"
     output = (args.output or (results_root / default_output)).resolve()
@@ -396,6 +405,7 @@ def main():
         print("No 16 GiB cgroup limit detected. Use scripts/container for paper runs.", file=sys.stderr)
 
     environments, failures, binaries = {}, {}, {}
+    origin_memoized = None
     BUILD.mkdir(exist_ok=True)
     with (BUILD / "build.lock").open("w") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
@@ -403,6 +413,8 @@ def main():
             try:
                 if target in JAVA_TARGETS:
                     environments[target] = build_java(target)
+                if target == "NDD-Origin" and args.life_projection == "memoized":
+                    origin_memoized = build_java(target, memoized_origin=True)
                 binaries[target] = build_native({c.benchmark for c in plan}, [target], args.jobs,
                                                 configure=not args.no_build)
             except (OSError, ValueError, RuntimeError, subprocess.CalledProcessError) as exc:
@@ -460,8 +472,10 @@ def main():
                     else:
                         executable = binaries[target] / binary_name(case.benchmark, target)
                         timeout = min(args.timeout, remaining, args.case_budget_sec or args.timeout)
-                        row = run_case(case, target, repetition, executable, environments.get(target, {}),
-                                       args, output, timeout)
+                        environment = environments.get(target, {})
+                        if case.benchmark == "game-of-life" and target == "NDD-Origin" and origin_memoized is not None:
+                            environment = origin_memoized
+                        row = run_case(case, target, repetition, executable, environment, args, output, timeout)
                     if args.skip_after_timeout and row["status"] in {"timeout", "budget_timeout", "oom"}:
                         earlier.append((case, row["status"]))
                     if row["status"] == "ok" and row.get("result_precision") == "exact":

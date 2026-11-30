@@ -89,10 +89,13 @@ def link_source(path, source):
     path.symlink_to(source, target_is_directory=source.is_dir())
 
 
-def build_java(target):
+def build_java(target, *, memoized_origin=False):
     name = JAVA_TARGETS[target]
     runtime_environment = {"NDD_BENCH_BACKEND": name}
-    output = BUILD / "java" / ("NDD-main" if target == "NDD" else target)
+    build_name = "NDD-main" if target == "NDD" else target
+    if memoized_origin:
+        build_name = "NDD-Origin-memoized"
+    output = BUILD / "java" / build_name
     output.mkdir(parents=True, exist_ok=True)
     dependencies = []
     sources = []
@@ -121,6 +124,15 @@ def build_java(target):
             dependencies.append(jdd)
         sources.extend(path for path in (checkout / "src/main/java/org/ants/jndd").rglob("*.java")
                        if not path.name.startswith("Atomized"))
+        if memoized_origin:
+            original = checkout / "src/main/java/org/ants/jndd/diagram/NDD.java"
+            patch = BENCHMARKS / "game-of-life/src/ndd-origin-memoized-exists.patch"
+            projected_source = output / "source" / original.name
+            projected_source.parent.mkdir(exist_ok=True)
+            patched = subprocess.run(["patch", "--silent", "--output=-", original, patch],
+                                     check=True, stdout=subprocess.PIPE).stdout
+            put(projected_source, patched)
+            sources[sources.index(original)] = projected_source
         sources.append(QUEENS / "src" / backend / "NDDSolution.java")
     elif target == "JDD":
         sources.extend((LIBRARIES / "jdd/src/jdd").rglob("*.java"))
