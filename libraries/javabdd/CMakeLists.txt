@@ -30,7 +30,6 @@ target_compile_definitions(buddy PRIVATE
     SPECIALIZE_RELPROD
     SPECIALIZE_AND
     SPECIALIZE_OR
-    SMALL_NODES
 )
 
 set_target_properties(buddy PROPERTIES
