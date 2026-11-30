@@ -1,0 +1,5 @@
+.codex
+.m2/
+target/
+__pycache__/
+*.py[cod]

@@ -1,0 +1,9 @@
+# Release calibration
+
+The benchmark links `libraries/ndd` directly and compiles the JDD label implementation included in that checkout. The release preflight used upstream NDD `0e0512aee0e5e1ae11fc2ce27bebfcf77c5b9770`. All 41 upstream Maven tests and all 360 small suite cases passed before the old outputs were removed.
+
+The paired N-Queens checks at N=8, 11 and 12 matched the original entry point's known answers and outer/label node counts. N=12 took 2.11 s internally and 2.43 s wall time, with 1,848,510 outer nodes and 11,318 label nodes created. The localized Tic-Tac-Toe checks at 52 and 60 unfixed cells matched the previous answers and outer-node counts. At 60 cells, the vendored label engine created 39,977 labels and the upstream build created 40,602. The prior and upstream peak RSS were 293,808 and 307,080 KiB, respectively.
+
+`release-scales.json` is the comparison matrix. N-Queens remains fixed at N=8–13. The largest accepted candidate was 64 cells for Tic-Tac-Toe (10.87 s), 6×4 for Game of Life (10.98 s), 11×4 for Hamiltonian Cycle (6.34 s), 9×3 for Knight's Tour (16.16 s), and 960 variables for CNF (10.52 s). The next candidates for Game of Life (7×4) and Hamiltonian Cycle (12×4) reached the pilot's time or heap limit.
+
+Picotrav was extended to width 2560 (9.34 s); width 3072 exhausted the reference heap. QBF spans 512 to 2048 pairs (1.71 s at the upper end). Larger probed inputs 4096 and 8192 terminated at startup without producing a timing, so they are outside the release. Apply, RelProd and McNet stop at sizes within the common exact integer count range. The optimized Apply and RelProd operations complete in milliseconds even near that limit; plots also show process wall time to capture reconstruction, initialization, and validation. McNet's largest release model has 52 switches (4.20 s in the pilot).

@@ -1,24 +1,52 @@
 #!/usr/bin/env python3
-"""Aggregate successful repeats and render per-workload benchmark figures."""
+"""Render the same runtime, RSS and node figures used by N-Queens."""
 import argparse
 from collections import defaultdict
 import csv
 from pathlib import Path
 from statistics import median, quantiles
+import sys
 
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "nqueens" / "scripts"))
+from plot_nqueens_results import get_implementation_colors, get_implementation_markers, lighten_color
+
 METRICS = {
-    "time_sec": "Compute time (s)",
-    "wall_sec": "End-to-end time (s)",
-    "max_rss_kb": "Peak RSS (KiB)",
-    "result_nodes": "Nodes reachable from the result root",
-    "nodes_created": "Cumulative nodes created",
-    "nodes_alive": "Manager-resident nodes",
-    "ndd_nodes_created": "Cumulative NDD outer nodes",
-    "bdd_nodes_created": "Cumulative BDD or NDD label nodes",
+    "time_sec": "Runtime (s)",
+    "max_rss_kb": "Peak RSS (KB)",
+    "nodes_created": "Nodes created (total)",
+    "nodes_alive": "Nodes alive (manager-resident)",
+}
+LINE_METRICS = {"time_sec", "max_rss_kb"}
+COMPONENTS = ("ndd_nodes_created", "bdd_nodes_created", "ndd_nodes_alive", "bdd_nodes_alive")
+ORIGINAL_BACKENDS = sorted((
+    "BuDDy", "CUDD", "JDD", "JavaBDD-C", "JavaBDD", "JSylvan", "NDD-Origin", "NDD",
+    "DD-BDD", "DD-CBDD",
+))
+EXTRA_BACKENDS = sorted((
+    "Sylvan", "OxiDD-BDD", "OxiDD-BCDD", "Adiar-BDD", "LibBDD", "CAL",
+    "Adiar-ZDD", "CUDD-ZDD", "OxiDD-ZDD",
+))
+EXTRA_MARKERS = ("P", "H", "8", "<", ">", "1", "2", "3", "4")
+EXTRA_COLORS = (
+    "#006d77", "#b35c00", "#286f39", "#ae123a", "#7959a3", "#54261b", "#a25887",
+    "#333f57", "#725600",
+)
+NAMES = {
+    "tic-tac-toe": "Tic-Tac-Toe",
+    "game-of-life": "Game of Life",
+    "hamiltonian-cycle": "Hamiltonian Cycle",
+    "knights-tour": "Knight's Tour",
+    "cnf": "CNF Compilation",
+    "picotrav": "Picotrav",
+    "qbf": "QBF",
+    "apply": "Apply",
+    "relprod": "RelProd",
+    "mcnet": "McNet",
 }
 
 
@@ -28,7 +56,7 @@ def summarize(rows):
         if row["status"] == "ok":
             groups[row["benchmark"], row["instance"], row["implementation"]].append(row)
     for (benchmark, instance, backend), group in groups.items():
-        for metric in METRICS:
+        for metric in (*METRICS, *COMPONENTS):
             values = [float(row[metric]) for row in group if row.get(metric)]
             if not values:
                 continue
@@ -40,53 +68,103 @@ def summarize(rows):
                        metric=metric, median=med, q1=q1, q3=q3, samples=len(values))
 
 
-def draw(rows, output, log_scale):
-    by_metric = defaultdict(list)
+def draw(rows, output, flat):
+    by_task = defaultdict(list)
     for row in rows:
-        by_metric[row["benchmark"], row["metric"]].append(row)
-    for (benchmark, metric), series in by_metric.items():
-        cases = list(dict.fromkeys(row["instance"] for row in series))
-        labels = list(dict.fromkeys(row["implementation"] for row in series))
-        if log_scale and not any(row["median"] > 0 for row in series):
-            continue
-        fig, ax = plt.subplots(figsize=(max(8, min(30, len(cases) * 0.75)), 5))
-        for n, backend in enumerate(labels):
-            values = {row["instance"]: row for row in series if row["implementation"] == backend}
-            medians = [values[c]["median"] if c in values else float("nan") for c in cases]
-            errs = [[0 if c not in values else values[c]["median"] - values[c]["q1"] for c in cases],
-                    [0 if c not in values else values[c]["q3"] - values[c]["median"] for c in cases]]
-            ax.errorbar(range(len(cases)), medians, yerr=errs, marker=("o", "s", "^", "D", "v")[n % 5],
-                        capsize=2, label=backend)
-        ax.set_ylabel(METRICS[metric])
-        ax.set_xticks(range(len(cases)), cases, rotation=40, ha="right", fontsize=8)
-        if log_scale:
-            ax.set_yscale("log", nonpositive="mask")
-        ax.set_title(benchmark)
-        ax.grid(axis="y", alpha=.3)
-        ax.legend(fontsize=8, ncols=max(1, min(4, len(labels) // 3)))
-        fig.tight_layout()
-        dest = output / benchmark
+        by_task[row["benchmark"]].append(row)
+    for benchmark, task in by_task.items():
+        cases = list(dict.fromkeys(row["instance"] for row in task))
+        if all(case.isdecimal() for case in cases):
+            cases.sort(key=int)
+        colors = get_implementation_colors(ORIGINAL_BACKENDS)
+        colors.update(zip(EXTRA_BACKENDS, EXTRA_COLORS))
+        markers = get_implementation_markers(ORIGINAL_BACKENDS)
+        markers.update(zip(EXTRA_BACKENDS, EXTRA_MARKERS))
+        values = {(r["instance"], r["implementation"], r["metric"]): r["median"] for r in task}
+        dest = output if flat else output / benchmark
         dest.mkdir(parents=True, exist_ok=True)
-        fig.savefig(dest / f"{metric}{'_log' if log_scale else ''}.png", dpi=160)
-        plt.close(fig)
+        for metric, ylabel in METRICS.items():
+            if not any(key[2] == metric for key in values):
+                continue
+            log_scales = (False, True) if metric in LINE_METRICS else (False,)
+            for log in log_scales:
+                if log and not any(value > 0 for key, value in values.items() if key[2] == metric):
+                    continue
+                series = sorted({key[1] for key, value in values.items()
+                                 if key[2] == metric and (not log or value > 0)})
+                large_legend = len(series) > 10
+                fig, ax = plt.subplots(figsize=(10, 6 if large_legend else 5))
+                if metric in LINE_METRICS:
+                    for backend in series:
+                        points = [values.get((case, backend, metric), float("nan")) for case in cases]
+                        if not any(point >= 0 and (not log or point > 0) for point in points):
+                            continue
+                        if log:
+                            points = [point if point > 0 else float("nan") for point in points]
+                        marker = markers[backend]
+                        style = dict(marker) if isinstance(marker, dict) else {"marker": marker}
+                        if backend in EXTRA_BACKENDS:
+                            style["linestyle"] = "--"
+                        ax.plot(range(len(cases)), points, label=backend, color=colors[backend],
+                                linewidth=1.8, markersize=7, markeredgewidth=1.4, **style)
+                    if log:
+                        ax.set_yscale("log")
+                else:
+                    width = 0.8 / len(series)
+                    labeled = set()
+                    for x, case in enumerate(cases):
+                        bars = sorted((values[case, b, metric], b) for b in series
+                                      if (case, b, metric) in values)
+                        for i, (total, backend) in enumerate(bars):
+                            xpos = x + (i - (len(bars) - 1) / 2) * width
+                            label = backend if backend not in labeled else "_nolegend_"
+                            outer = values.get((case, backend, f"ndd_{metric}"))
+                            inner = values.get((case, backend, f"bdd_{metric}"))
+                            color = colors[backend]
+                            if outer is not None and inner is not None:
+                                ax.bar(xpos, inner, width, label=label, color=color)
+                                ax.bar(xpos, outer, width, bottom=inner, color=lighten_color(color, 0.45))
+                            else:
+                                ax.bar(xpos, total, width, label=label, color=color)
+                            labeled.add(backend)
+                labels = [case.split("/")[-1].removesuffix(".qcir").removesuffix(".cnf")
+                          for case in cases]
+                rotate = 35 if any(len(label) > 10 for label in labels) else 0
+                ax.set_xticks(range(len(cases)), labels, rotation=rotate, ha="right" if rotate else "center")
+                ax.set_xlabel("Instance")
+                ax.set_ylabel(ylabel)
+                ax.set_title(f"{NAMES.get(benchmark, benchmark)} {ylabel}")
+                ax.grid(True, linestyle="--", alpha=0.4)
+                if large_legend:
+                    ax.legend(fontsize=8, ncols=4, loc="upper center",
+                              bbox_to_anchor=(0.5, -0.3 if rotate else -0.16))
+                else:
+                    ax.legend(fontsize=8)
+                fig.tight_layout()
+                suffix = "_log" if log else ""
+                fig.savefig(dest / f"{benchmark}_{metric}{suffix}.png", dpi=150)
+                plt.close(fig)
+
+
+def plot(input_csv, output, flat=False):
+    with input_csv.open(newline="") as file:
+        rows = list(summarize(csv.DictReader(file)))
+    output.mkdir(parents=True, exist_ok=True)
+    with (output / "summary.csv").open("w", newline="") as file:
+        writer = csv.DictWriter(file, ("benchmark", "instance", "implementation", "metric",
+                                     "median", "q1", "q3", "samples"))
+        writer.writeheader()
+        writer.writerows(rows)
+    draw(rows, output, flat)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--input", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--flat", action="store_true", help="Write figures directly in the output folder")
     args = parser.parse_args()
-    with args.input.open(newline="") as file:
-        rows = list(summarize(csv.DictReader(file)))
-    args.output.mkdir(parents=True, exist_ok=True)
-    with (args.output / "summary.csv").open("w", newline="") as file:
-        writer = csv.DictWriter(file, ("benchmark", "instance", "implementation", "metric",
-                                     "median", "q1", "q3", "samples"))
-        writer.writeheader()
-        writer.writerows(rows)
-    draw(rows, args.output, False)
-    draw([row for row in rows if row["metric"] in {"wall_sec", "time_sec", "max_rss_kb"}],
-         args.output, True)
+    plot(args.input, args.output, args.flat)
 
 
 if __name__ == "__main__":

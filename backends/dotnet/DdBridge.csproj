@@ -5,7 +5,7 @@
     <GenerateRuntimeConfigurationFiles>true</GenerateRuntimeConfigurationFiles>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Include="../../nqueensBenchmarkDDs/DecisionDiagrams/DecisionDiagrams/**/*.cs"
-             Exclude="../../nqueensBenchmarkDDs/DecisionDiagrams/DecisionDiagrams/{bin,obj}/**/*.cs" />
+    <Compile Include="../../libraries/decisiondiagrams/DecisionDiagrams/**/*.cs"
+             Exclude="../../libraries/decisiondiagrams/DecisionDiagrams/{bin,obj}/**/*.cs" />
   </ItemGroup>
 </Project>

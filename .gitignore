@@ -1,5 +1,5 @@
 .build/
-.data/
+/data/local/
 results/
+!/results/
 __pycache__/
-NDD/

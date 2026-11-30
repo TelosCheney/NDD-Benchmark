@@ -1,0 +1,11 @@
+# Gradle/Maven build outputs
+/.gradle/
+/build/
+/out/
+
+# IDE caches
+/.idea/
+/.vscode/
+
+# Generated jars
+/*.jar

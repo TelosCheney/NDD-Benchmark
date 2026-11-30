@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+set -euo pipefail
+project="$(cd "$(dirname "$0")/.." && pwd)"
+suite="${NDD_SUITE_ROOT:-$(cd "$project/../.." && pwd)}"
+export NDD_BENCH_RESULTS_ROOT="$project/results"
+exec python3 "$suite/scripts/run_benchmarks.py" --benchmark apply "$@"

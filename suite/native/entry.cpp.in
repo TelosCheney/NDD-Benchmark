@@ -1,0 +1,6 @@
+@includes@
+
+int main(int argc, char** argv)
+{
+    return run_@entry@<@adapter_type@>(argc, argv);
+}

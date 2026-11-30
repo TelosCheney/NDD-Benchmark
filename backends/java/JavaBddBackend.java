@@ -7,6 +7,10 @@ public final class JavaBddBackend implements JavaBackend {
     public JavaBddBackend(int variables, int fieldWidth, int memoryMiB) {
         String engine = System.getenv("NDD_BENCH_JAVABDD");
         factory = BDDFactory.init(engine == null ? "java" : engine, 100_000, 100_000);
+        if ("cnf".equals(System.getenv("NDD_BENCH_WORKLOAD"))) {
+            // Large clause conjunctions would otherwise grow the table in 50,000-node increments.
+            factory.setMaxIncrease(1_000_000);
+        }
         factory.setVarNum(variables);
     }
 

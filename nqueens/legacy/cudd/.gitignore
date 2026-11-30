@@ -1,0 +1,25 @@
+# Autotools artifacts
+/autom4te.cache/
+/config.h
+/config.log
+/config.status
+/libtool
+/stamp-h1
+
+# Build outputs
+/bin/
+/.deps/
+/.libs/
+/**/.deps/
+/**/.libs/
+
+# Generated Makefiles
+/Makefile
+/Makefile.in
+
+# Objects / libs
+*.o
+*.lo
+*.la
+*.a
+*.dirstamp

@@ -13,7 +13,7 @@ import urllib.request
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
-MANIFEST = json.loads((ROOT / "suite/datasets.json").read_text())
+MANIFEST = json.loads((ROOT / "data/manifest.json").read_text())
 CIRCUITS = ("ctrl", "adder", "voter", "sin", "mem_ctrl")
 
 
@@ -175,7 +175,7 @@ def fetch(name, directory, imported):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("datasets", nargs="+", choices=MANIFEST)
-    parser.add_argument("--data-dir", type=Path, default=ROOT / ".data")
+    parser.add_argument("--data-dir", type=Path, default=ROOT / "data/local")
     parser.add_argument("--import-dir", type=Path)
     args = parser.parse_args()
     args.data_dir.mkdir(parents=True, exist_ok=True)

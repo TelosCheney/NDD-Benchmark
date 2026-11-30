@@ -3,6 +3,7 @@
 import argparse
 import csv
 import fcntl
+from dataclasses import replace
 from decimal import Decimal
 import hashlib
 import json
@@ -17,23 +18,29 @@ import tempfile
 import time
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from suite.build import (ROOT, BUILD, WORKLOADS, NATIVE_TARGETS, JAVA_TARGETS,
+from suite.build import (ROOT, BUILD, DATA, LIBRARIES, WORKLOADS, NATIVE_TARGETS, JAVA_TARGETS,
                          binary_name, build_java, build_native)
-from suite.instances import cases, for_target
+from suite.instances import cases
 
-MAIN_TARGETS = [*JAVA_TARGETS, *(t for t in NATIVE_TARGETS if not t.endswith("-ZDD"))]
-ALL_TARGETS = [*MAIN_TARGETS, *(t for t in NATIVE_TARGETS if t.endswith("-ZDD"))]
+MAIN_TARGETS = [*JAVA_TARGETS, *NATIVE_TARGETS]
+SYLVAN_TARGETS = {"Sylvan", "JSylvan"}
+SCALE_SYLVAN_WORKERS = 6
+DEFAULT_MEMORY = {"smoke": 256, "scale": 2048, "paper": 12288}
+SCALE_MEMORY = {"nqueens": 4096, "cnf": 4096}
+SCALE_NDD_HEAP_MIB = {"nqueens": 8192, "tic-tac-toe": 4096, "knights-tour": 12288, "cnf": 8192}
 COLUMNS = (
     "benchmark", "instance", "implementation", "repeat", "workers", "status", "detail",
     "time_sec", "wall_sec", "init_sec", "rebuild_sec", "count_sec", "quantify_sec", "max_rss_kb", "manager_memory_mib",
     "process_group_limit_mib", "input_sha256", "field_width", "result", "result_precision",
     "result_nodes", "nodes_created", "nodes_alive", "ndd_nodes_created", "ndd_nodes_alive",
     "bdd_nodes_created", "bdd_nodes_alive", "block_input_operations", "block_output_operations",
-    "stdout", "stderr",
+    "stdout", "stderr", "scale", "series",
 )
 
 
 def document(text):
+    # JavaBDD writes table resize notices inside the benchmark's JSON.
+    text = re.sub(r"(?m)^Resizing node table from \d+ to \d+[^\S\n]*\n", "", text)
     decoder = json.JSONDecoder(parse_float=Decimal)
     for line in re.finditer(r"^\s*\{", text, re.MULTILINE):
         try:
@@ -53,26 +60,29 @@ def normalized(data, name, stderr):
     b = data["benchmark"]
     ops = b.get("apply") or b.get("apply+exists") or {}
     op = b.get("relprod") or ops
-    out = dict(time_sec=b["total time (ms)"] / 1000,
-               init_sec=data["bdd package"]["init time (ms)"] / 1000)
+    out = dict(time_sec=float(b["total time (ms)"]) / 1000,
+               init_sec=float(data["bdd package"]["init time (ms)"]) / 1000)
     count = b.get("satcount", {})
     result = count.get("result")
     if "time (ms)" in count:
-        out["count_sec"] = count["time (ms)"] / 1000
+        out["count_sec"] = float(count["time (ms)"]) / 1000
     quantify = b.get("prenex time (ms)", b.get("reachable", {}).get("time[exists] (ms)"))
     if quantify is not None:
-        out["quantify_sec"] = quantify / 1000
+        out["quantify_sec"] = float(quantify) / 1000
     out["result_nodes"] = b.get("final size (nodes)", op.get("final size (nodes)", op.get("size (nodes)")))
     if name in {"apply", "relprod"}:
         result = op.get("satcount")
         if "time (ms)" in op:
-            out["time_sec"] = op["time (ms)"] / 1000
-            out["rebuild_sec"] = max(0, b["total time (ms)"] / 1000 - out["time_sec"])
+            out["time_sec"] = float(op["time (ms)"]) / 1000
+            out["rebuild_sec"] = max(0, float(b["total time (ms)"]) / 1000 - out["time_sec"])
     if name == "picotrav":
         result = b.get("equal", {}).get("result")
     elif name == "qbf":
         result = b.get("satisfiable")
     elif name == "mcnet":
+        # Building the symbolic transition system is part of the DD workload.
+        out["rebuild_sec"] = float(b["net"]["time (ms)"]) / 1000
+        out["time_sec"] += out["rebuild_sec"]
         counts = [value["satcount (states)"] for key, value in b.items() if
                   isinstance(value, dict) and "satcount (states)" in value and
                   ("reach" in key.lower() or "deadlock" in key.lower())]
@@ -118,13 +128,26 @@ def oom_kills():
         return 0
 
 
-def run_case(case, target, repeat, executable, env, args, output):
+def default_memory(profile, benchmark, target):
+    memory = DEFAULT_MEMORY[profile]
+    if profile == "scale":
+        if target in {"NDD", "NDD-Origin"}:
+            return SCALE_NDD_HEAP_MIB.get(benchmark, memory)
+        return SCALE_MEMORY.get(benchmark, memory)
+    return memory
+
+
+def run_case(case, target, repeat, executable, env, args, output, timeout):
     prefix = hashlib.sha256(case.id.encode()).hexdigest()[:12]
     location = output / "logs" / case.benchmark / target
     location.mkdir(parents=True, exist_ok=True)
     stdout, stderr, usage, metadata = [location / f"{prefix}-{repeat}.{extension}" for extension in
                                        ("out", "err", "rss", "json")]
-    workers = args.workers if target in {"JSylvan", "Sylvan"} or target.startswith("OxiDD-") else 1
+    workers = args.sylvan_workers if target in SYLVAN_TARGETS else (
+        args.workers if target.startswith("OxiDD-") else 1)
+    memory_mib = args.memory_mib
+    if memory_mib is None:
+        memory_mib = default_memory(args.profile, case.benchmark, target)
     missing = [str(path) for path in case.inputs if not path.is_file()]
     if missing:
         return dict(benchmark=case.benchmark, instance=case.id, implementation=target,
@@ -134,21 +157,32 @@ def run_case(case, target, repeat, executable, env, args, output):
         with path.open("rb") as stream:
             digest.append(hashlib.file_digest(stream, "sha256").hexdigest())
     row = dict(benchmark=case.benchmark, instance=case.id, implementation=target, repeat=repeat,
-               workers=workers, manager_memory_mib=args.memory_mib, process_group_limit_mib=cgroup_limit(),
+               workers=workers, manager_memory_mib=memory_mib, process_group_limit_mib=cgroup_limit(),
                input_sha256=json.dumps(digest) if digest else None,
                field_width=case.field_width if target in {"NDD", "NDD-Origin"} else None,
                stdout=str(stdout.relative_to(output)), stderr=str(stderr.relative_to(output)))
-    if executable is None:
-        return dict(row, status="unsupported", detail="Representation does not support this workload")
-    if not executable.is_file():
+    original_ndd = case.benchmark == "nqueens" and target in {"NDD", "NDD-Origin"}
+    original_jsylvan = case.benchmark == "nqueens" and target == "JSylvan"
+    original_javabdd = case.benchmark == "nqueens" and target == "JavaBDD"
+    original_queens = original_ndd or original_jsylvan or original_javabdd
+    if not original_queens and not executable.is_file():
         return dict(row, status="error", detail=f"Missing executable {executable.name}")
-    cmd = [str(executable), "-M", str(args.memory_mib), "-P", str(workers)]
+    cmd = [str(executable), "-M", str(memory_mib), "-P", str(workers)]
     scratch_root = BUILD / "scratch"
     scratch_root.mkdir(parents=True, exist_ok=True)
     scratch = tempfile.TemporaryDirectory(prefix="run-", dir=scratch_root)
     cmd += ["-T", scratch.name, *case.args]
+    if original_ndd:
+        cmd = ["java", f"-Xmx{memory_mib}m", "-Xss16m", "-XX:ActiveProcessorCount=1",
+               "-cp", env["NDD_BENCH_CLASSPATH"], "application.nqueen.NDDSolution", case.id]
+    if original_jsylvan:
+        cmd = ["java", "-Xss16m", "-XX:ActiveProcessorCount=1", "-cp", env["NDD_BENCH_CLASSPATH"],
+               "jsylvan.examples.JSylvanNQueens", "-w", str(workers), "--memory-mb", str(memory_mib), case.id]
+    if original_javabdd:
+        cmd = ["java", f"-Xmx{memory_mib}m", "-Xss16m", "-XX:ActiveProcessorCount=1",
+               "-cp", env["NDD_BENCH_CLASSPATH"], "net.sf.javabdd.JavaBDDNQueens", "java", case.id]
     environment = {**os.environ, **env, "LC_ALL": "C", "NDD_BENCH_WORKERS": str(workers),
-                   "NDD_BENCH_FIELD_WIDTH": str(case.field_width)}
+                   "NDD_BENCH_FIELD_WIDTH": str(case.field_width), "NDD_BENCH_WORKLOAD": case.benchmark}
     metadata.write_text(json.dumps({"command": cmd, "inputs": digest, "instance": case.id}, indent=2) + "\n")
     killed_before = oom_kills()
     start = time.monotonic()
@@ -158,7 +192,7 @@ def run_case(case, target, repeat, executable, env, args, output):
         proc = subprocess.Popen(["/usr/bin/time", "-f", "%M", "-o", usage, *cmd], cwd=ROOT,
                                 env=environment, stdout=out, stderr=err, start_new_session=True)
         try:
-            proc.wait(args.timeout)
+            proc.wait(timeout)
         except subprocess.TimeoutExpired:
             timed_out = True
             try:
@@ -183,11 +217,25 @@ def run_case(case, target, repeat, executable, env, args, output):
             row["max_rss_kb"] = int(rss[-1])
     out, err = stdout.read_text(errors="replace"), stderr.read_text(errors="replace")
     if timed_out:
-        return dict(row, status="timeout")
+        return dict(row, status="timeout" if timeout == args.timeout else "budget_timeout",
+                    detail=f"Stopped after {timeout:.1f}s")
+    if original_queens:
+        match = re.search(r"^NQUEENS_METRICS (.+)$", out, re.M)
+        if proc.returncode == 0 and match:
+            fields = dict(item.split("=", 1) for item in match[1].split())
+            row.update({key: fields[key] for key in ("nodes_created", "nodes_alive",
+                       "ndd_nodes_created", "ndd_nodes_alive", "bdd_nodes_created", "bdd_nodes_alive")
+                        if key in fields})
+            row.update(time_sec=fields["seconds"] if original_ndd else row["wall_sec"], result=fields["solutions"],
+                       result_precision="exact")
+            return dict(row, status="ok") if fields["solutions"] == case.expected else dict(
+                row, status="wrong_result", detail=f"Expected {case.expected}")
     payload = document(out)
     try:
         if payload:
             row.update(normalized(payload, case.benchmark, err))
+            if case.benchmark == "nqueens":
+                row["time_sec"] += row["init_sec"]
             if (case.expected is None and row.get("result_precision") == "exact"
                     and case.benchmark in {"apply", "relprod", "mcnet"}
                     and payload["bdd package"]["variables"] >= 53):
@@ -198,42 +246,146 @@ def run_case(case, target, repeat, executable, env, args, output):
         return dict(row, status="wrong_result", detail=f"Expected {case.expected}")
     expected_negative = case.benchmark == "picotrav" and case.expected == "false" and row.get("result") == "false"
     if (proc.returncode != 0 and not expected_negative) or payload is None:
-        oom = re.search(r"out of memory|outofmemoryerror|bad_alloc|cannot allocate memory|node limit", out + err, re.I)
+        oom = re.search(
+            r"out of memory|outofmemoryerror|bad_alloc|cannot allocate memory|node limit|"
+            r"\bunique table full\b",
+            out + err,
+            re.I,
+        )
         return dict(row, status="oom" if oom or oom_kills() > killed_before else "error",
                     detail=f"Exit {proc.returncode}")
     return dict(row, status="ok")
 
 
+def timeout_family(case):
+    """Return a size for comparable cases in a generated family."""
+    if case.scale is not None and case.inputs:
+        return case.series, (case.scale,)
+    if case.benchmark in {"nqueens", "tic-tac-toe"}:
+        return ("size", (case.scale if case.scale is not None else int(case.id),))
+    if case.benchmark not in {"game-of-life", "hamiltonian-cycle", "knights-tour"}:
+        return None
+    match = re.fullmatch(r"(\d+)x(\d+)(?:-(.*))?", case.id)
+    if match is None:
+        return None
+    rows, cols = map(int, match.groups()[:2])
+    variant = match.group(3) or ""
+    if case.benchmark == "hamiltonian-cycle":
+        variant += "-odd" if rows * cols % 2 else "-even"
+    return variant, (rows, cols)
+
+
+def skip_reason(case, earlier):
+    group = timeout_family(case)
+    for prior, status in earlier:
+        if prior.id == case.id:
+            return f"Previous repeat of {case.id} reached {status}"
+        if group is None or status not in {"timeout", "budget_timeout", "oom"}:
+            continue
+        prev_group = timeout_family(prior)
+        if prev_group and group[0] == prev_group[0] and all(a >= b for a, b in zip(group[1], prev_group[1])):
+            return f"Comparable smaller instance {prior.id} reached {status}"
+    return None
+
+
+def configure_tictactoe(case, layout, field_width):
+    if case.benchmark != "tic-tac-toe":
+        return case
+    width = field_width or (case.field_width if layout == "original" else 8)
+    options = ("-l", layout, "-g", str(width)) if layout != "original" else ()
+    return replace(case, field_width=width, args=case.args + options)
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--benchmark", nargs="+", choices=WORKLOADS, default=list(WORKLOADS))
-    p.add_argument("--targets", nargs="+", choices=ALL_TARGETS, default=MAIN_TARGETS)
-    p.add_argument("--profile", choices=("smoke", "paper"), default="smoke")
+    p.add_argument("--benchmark", nargs="+", choices=WORKLOADS)
+    p.add_argument("--targets", nargs="+", choices=MAIN_TARGETS, default=MAIN_TARGETS)
+    p.add_argument("--profile", choices=("smoke", "scale", "paper"), default="smoke")
     p.add_argument("--instance", nargs="+", help="Select exact instance IDs")
-    p.add_argument("--workers", type=int, default=1)
+    p.add_argument("--scale-config", type=Path, help="JSON file giving the scale family sizes per workload")
+    p.add_argument("--ttt-layout", choices=("original", "localized", "octants"), default="original")
+    p.add_argument("--ttt-field-width", type=int, choices=range(1, 65), metavar="1–64")
+    p.add_argument("--cnf-field-width", type=int, choices=range(1, 65), metavar="1–64",
+                   help="Override the number of adjacent variables in each NDD field for CNF")
+    p.add_argument("--knights-field-steps", type=int, choices=(1, 2), default=1,
+                   help="Number of consecutive knight positions encoded in each NDD field")
+    p.add_argument("--picotrav-carry-first", action="store_true", help="Place the carry input first in scale BLIF files")
+    p.add_argument("--workers", type=int, default=1, help="Worker count for parallel backends")
+    p.add_argument("--sylvan-workers", type=int, help="Override Sylvan and JSylvan workers (scale default: 6)")
     p.add_argument("--timeout", type=int)
     p.add_argument("--repeats", type=int)
     p.add_argument("--memory-mib", type=int)
     p.add_argument("--jobs", type=int, default=3)
-    p.add_argument("--data-dir", type=Path, default=ROOT / ".data")
+    p.add_argument("--data-dir", type=Path, default=DATA)
     p.add_argument("--output", type=Path)
     p.add_argument("--no-build", action="store_true")
+    p.add_argument("--budget-sec", type=float, help="Time budget for all timed cases in this run")
+    p.add_argument("--case-budget-sec", type=float, help="Additional time budget per timed case")
+    p.add_argument("--skip-after-timeout", action="store_true",
+                   help="Skip repeats and larger comparable cases for a backend after resource limits")
     args = p.parse_args()
     smoke = args.profile == "smoke"
+    if args.benchmark is None:
+        args.benchmark = [name for name in WORKLOADS if args.profile != "paper" or name != "nqueens"]
+    if args.profile == "paper" and "nqueens" in args.benchmark:
+        p.error("Run paper N-Queens from nqueens, or import its baseline with run_campaign.py")
     args.timeout = args.timeout if args.timeout is not None else (60 if smoke else 500)
-    args.repeats = args.repeats if args.repeats is not None else (1 if smoke else 5)
-    args.memory_mib = args.memory_mib if args.memory_mib is not None else (256 if smoke else 12288)
-    if min(args.timeout, args.repeats, args.memory_mib, args.workers, args.jobs) <= 0:
+    args.repeats = args.repeats if args.repeats is not None else (5 if args.profile == "paper" else 1)
+    if args.sylvan_workers is None:
+        args.sylvan_workers = SCALE_SYLVAN_WORKERS if args.profile == "scale" else args.workers
+    if min(args.timeout, args.repeats, args.workers, args.sylvan_workers, args.jobs) <= 0 or (
+            args.memory_mib is not None and args.memory_mib <= 0):
         p.error("Resource settings must be positive")
+    if any(v is not None and v <= 0 for v in (args.budget_sec, args.case_budget_sec)):
+        p.error("Time budgets must be positive")
     results_root = Path(os.environ.get("NDD_BENCH_RESULTS_ROOT", ROOT / "results"))
-    output = (args.output or (results_root / args.profile)).resolve()
+    variant = args.ttt_layout != "original" or args.ttt_field_width is not None
+    if variant and "tic-tac-toe" not in args.benchmark:
+        p.error("Tic-Tac-Toe options require that workload")
+    if args.cnf_field_width is not None and "cnf" not in args.benchmark:
+        p.error("The CNF field width option requires that workload")
+    if args.knights_field_steps != 1 and "knights-tour" not in args.benchmark:
+        p.error("The knights field steps option requires that workload")
+    if args.picotrav_carry_first and (args.profile != "scale" or "picotrav" not in args.benchmark):
+        p.error("Carry-first inputs require the scale Picotrav workload")
+    default_output = args.profile
+    if variant:
+        default_output += f"-ttt-{args.ttt_layout}-{args.ttt_field_width or 'default'}"
+    if args.cnf_field_width is not None:
+        default_output += f"-cnf-field{args.cnf_field_width}"
+    if args.knights_field_steps != 1:
+        default_output += f"-knights-field-steps{args.knights_field_steps}"
+    if args.picotrav_carry_first:
+        default_output += "-picotrav-carry-first"
+    output = (args.output or (results_root / default_output)).resolve()
     output.mkdir(parents=True, exist_ok=True)
 
-    plan = [case for workload in args.benchmark for case in cases(workload, args.profile, args.data_dir.resolve())
+    scale_config = {}
+    if args.scale_config:
+        if args.profile != "scale":
+            p.error("--scale-config requires the scale profile")
+        scale_config = json.loads(args.scale_config.read_text())
+        from suite.scale import scale_cases
+
+    plan = [case for workload in args.benchmark
+            for case in (scale_cases(workload, args.data_dir.resolve(), scale_config[workload])
+                         if workload in scale_config else cases(workload, args.profile, args.data_dir.resolve()))
             if not args.instance or case.id in args.instance]
+    if variant:
+        plan = [configure_tictactoe(case, args.ttt_layout, args.ttt_field_width) for case in plan]
+    if args.cnf_field_width is not None:
+        plan = [replace(case, field_width=args.cnf_field_width) if case.benchmark == "cnf" else case
+                for case in plan]
+    if args.knights_field_steps != 1:
+        plan = [replace(case, field_width=case.field_width * args.knights_field_steps)
+                if case.benchmark == "knights-tour" else case for case in plan]
+    if args.picotrav_carry_first:
+        from suite.scale import carry_first_adder
+        plan = [carry_first_adder(case, args.data_dir.resolve()) if case.benchmark == "picotrav" else case
+                for case in plan]
     if not plan:
         p.error("No matching instances")
-    if not smoke and not args.instance:
+    if args.profile == "paper" and not args.instance:
         needed = {"cnf", "picotrav", "qbf", "apply", "relprod", "mcnet"}
         for name in needed.intersection(args.benchmark):
             if not any(case.benchmark == name and case.inputs and
@@ -258,7 +410,8 @@ def main():
                 failures[target] = str(exc)
 
     revisions = {}
-    for repo in (".", "nqueensBenchmarkDDs", "bdd-benchmark"):
+    for repo in (".", *(str(path.relative_to(ROOT)) for path in sorted(LIBRARIES.iterdir())
+                                  if (path / ".git").exists())):
         sha = subprocess.run(["git", "-C", ROOT / repo, "rev-parse", "HEAD"], capture_output=True, text=True)
         revisions[repo] = sha.stdout.strip()
     cpuinfo = Path("/proc/cpuinfo").read_text()
@@ -276,34 +429,47 @@ def main():
             version = subprocess.run([path, flag], capture_output=True, text=True)
             versions[tool] = (version.stdout or version.stderr).splitlines()[:1]
     metadata["toolchain"] = versions
+    if scale_config:
+        metadata["scale_config"] = scale_config
     provenance = args.data_dir.resolve() / "provenance.json"
     if provenance.exists():
         metadata["data"] = json.loads(provenance.read_text())
     (output / "run.json").write_text(json.dumps(metadata, default=str, indent=2) + "\n")
+    deadline = time.monotonic() + args.budget_sec if args.budget_sec is not None else float("inf")
     with (output / "metrics.csv").open("w", newline="") as file:
         writer = csv.DictWriter(file, COLUMNS)
         writer.writeheader()
         invalid = False
         reference = {}
-        for base in plan:
+        cutoffs = {}
+        for case in plan:
             for target in dict.fromkeys(args.targets):
-                case = for_target(base, target, args.profile)
-                if case is None:
-                    continue
                 for repetition in range(1, args.repeats + 1):
-                    if target in failures:
+                    earlier = cutoffs.setdefault((case.benchmark, target), [])
+                    skip = skip_reason(case, earlier) if args.skip_after_timeout else None
+                    remaining = deadline - time.monotonic()
+                    if remaining < 1:
+                        row = dict(benchmark=case.benchmark, instance=case.id, implementation=target,
+                                   repeat=repetition, status="skipped", detail="Task time budget exhausted")
+                    elif skip:
+                        row = dict(benchmark=case.benchmark, instance=case.id, implementation=target,
+                                   repeat=repetition, status="skipped", detail=skip)
+                    elif target in failures:
                         row = dict(benchmark=case.benchmark, instance=case.id, implementation=target,
                                    repeat=repetition, status="error", detail=failures[target])
                     else:
-                        name = binary_name(case.benchmark, target)
-                        executable = binaries[target] / name if name else None
+                        executable = binaries[target] / binary_name(case.benchmark, target)
+                        timeout = min(args.timeout, remaining, args.case_budget_sec or args.timeout)
                         row = run_case(case, target, repetition, executable, environments.get(target, {}),
-                                       args, output)
+                                       args, output, timeout)
+                    if args.skip_after_timeout and row["status"] in {"timeout", "budget_timeout", "oom"}:
+                        earlier.append((case, row["status"]))
                     if row["status"] == "ok" and row.get("result_precision") == "exact":
                         key = case.benchmark, case.id
                         previous = reference.setdefault(key, row["result"])
                         if previous != row["result"]:
                             row.update(status="wrong_result", detail=f"Cross-backend disagreement: {previous}")
+                    row.update(scale=case.scale, series=case.series)
                     writer.writerow(row)
                     file.flush()
                     print(f"{row['status']:12} {case.benchmark:18} {case.id:30} {target:14} "

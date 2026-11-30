@@ -3,9 +3,7 @@ from dataclasses import dataclass, replace
 import json
 from pathlib import Path
 
-from .build import ROOT, UPSTREAM
-
-FIXTURES = UPSTREAM / "benchmarks"
+from .build import BENCHMARKS
 
 
 @dataclass(frozen=True)
@@ -16,6 +14,8 @@ class Case:
     inputs: tuple[Path, ...] = ()
     expected: str | None = None
     field_width: int = 1
+    scale: int | None = None
+    series: str = ""
 
 
 def dimensions(benchmark, dims, options=(), suffix="", golden=None):
@@ -32,6 +32,10 @@ def files(benchmark, label, paths, options=(), flags=None, expected=None, width=
 
 
 def cases(benchmark, profile, data):
+    if profile == "scale":
+        from .scale import scale_cases
+        yield from scale_cases(benchmark, data)
+        return
     smoke = profile == "smoke"
     if benchmark == "nqueens":
         counts = {4: 2, 8: 92, 9: 352, 10: 724, 11: 2680, 12: 14200, 13: 73712, 14: 365596, 15: 2279184}
@@ -63,17 +67,17 @@ def cases(benchmark, profile, data):
             cells = rows * cols
             yield replace(case, field_width=max(1, (cells - 1).bit_length()))
     elif benchmark == "cnf":
-        yield files(benchmark, "sample", [FIXTURES / "cnf/sample.cnf"], ("-c",), expected="4", width=8)
+        yield files(benchmark, "sample", [BENCHMARKS / "cnf/data/sample.cnf"], ("-c",), expected="4", width=8)
         if not smoke:
             cnfs = sorted((data / "cnf").rglob("*.cnf"), key=lambda f: (f.stat().st_size, f.as_posix()))
             for path in cnfs[:10]:
                 yield files(benchmark, str(path.relative_to(data / "cnf")), [path], width=8)
     elif benchmark == "picotrav":
-        picotrav = FIXTURES / "picotrav"
+        picotrav = BENCHMARKS / "picotrav/data"
         opts = ("-m", "order", "-o", "df_level")
         yield files(benchmark, "equivalent-not", [picotrav / f"not_{x}.blif" for x in "ab"],
                     opts, expected="true", width=8)
-        yield files(benchmark, "different-not", [picotrav / "not_a.blif", ROOT / "suite/fixtures/identity.blif"],
+        yield files(benchmark, "different-not", [picotrav / "not_a.blif", picotrav / "identity.blif"],
                     opts, expected="false", width=8)
         if not smoke:
             manifest = data / "picotrav/pairs.json"
@@ -83,7 +87,7 @@ def cases(benchmark, profile, data):
                                 opts, expected="true", width=8)
     elif benchmark == "qbf":
         for label, expected in [("example_a", "true"), ("example_b", "false")]:
-            yield files(benchmark, label, [FIXTURES / "qbf" / (label + ".qcir")], ("-o", "df"),
+            yield files(benchmark, label, [BENCHMARKS / "qbf/data" / (label + ".qcir")], ("-o", "df"),
                         expected=expected)
         if not smoke:
             corpus = data / "qbf"
@@ -92,21 +96,21 @@ def cases(benchmark, profile, data):
                 yield files(benchmark, str(path.relative_to(corpus)), [path], ("-o", "df"))
     elif benchmark == "apply":
         for op, expected in [("and", "1"), ("or", "3")]:
-            yield files(benchmark, f"x0-{op}-x1", [FIXTURES / f"apply/x{i}.bdd" for i in (0, 1)],
+            yield files(benchmark, f"x0-{op}-x1", [BENCHMARKS / f"apply/data/x{i}.bdd" for i in (0, 1)],
                         ("-o", op), expected=expected, width=8)
         if not smoke:
             yield from manifest_cases(data, benchmark, 8)
     elif benchmark == "relprod":
         for model, known in [("self-loop", ("3", "5")), ("split", ("2", "4"))]:
             for op, count in zip(("next", "prev"), known):
-                folder = FIXTURES / "relprod" / model
+                folder = BENCHMARKS / "relprod/data" / model
                 yield files(benchmark, f"{model}-{op}", [folder / "relation.bdd", folder / "states_all.bdd"],
                             ("-o", op), ("-r", "-s"), expected=count)
         if not smoke:
             yield from manifest_cases(data, benchmark, 1)
     elif benchmark == "mcnet":
         for label, known in [("split.pnml", "3/1"), ("split.bnet", "8/0"), ("self-loop.pnml", "4/2")]:
-            yield files(benchmark, label, [FIXTURES / "mcnet" / label],
+            yield files(benchmark, label, [BENCHMARKS / "mcnet/data" / label],
                         ("-a", "reachable", "-a", "deadlock", "-s", "asynchronous"), expected=known)
         if not smoke:
             corpus = data / "mcnet"
@@ -124,17 +128,3 @@ def manifest_cases(data, benchmark, width):
             flags = ("-f", "-f") if benchmark == "apply" else ("-r", "-s")
             yield files(benchmark, f"{label}-{op}", [manifest.parent / left, manifest.parent / right],
                         ("-o", op), flags, width=width)
-
-
-def for_target(case, target, profile):
-    if not target.endswith("-ZDD"):
-        return case
-    if case.benchmark in {"apply", "relprod", "qbf", "mcnet"}:
-        # The shipped Apply cases are serialised BDDs.
-        return None
-    if case.benchmark == "hamiltonian-cycle":
-        if profile == "smoke":
-            return case if case.id.endswith("-time") else None
-        return replace(case, id=case.id.replace("-binary", "-time"),
-                       args=tuple("time" if arg == "binary" else arg for arg in case.args))
-    return case
