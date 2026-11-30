@@ -520,7 +520,13 @@ namespace DecisionDiagrams
         {
             this.Check(x.ManagerId);
             var level = this.factory.Level(x.Index, this.MemoryPool[x.Index.GetPosition()]);
-            return Math.Pow(2.0, level - 1) * this.SatCount(x.Index);
+            return ScaleCount(this.SatCount(x.Index), level - 1);
+        }
+
+        // Avoid multiplying a false branch by an infinite power of two.
+        internal static double ScaleCount(double count, int freeVariables)
+        {
+            return count == 0.0 ? 0.0 : count * Math.Pow(2.0, freeVariables);
         }
 
         /// <summary>

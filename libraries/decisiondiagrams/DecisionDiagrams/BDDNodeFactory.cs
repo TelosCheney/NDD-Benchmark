@@ -236,11 +236,10 @@ namespace DecisionDiagrams
             var hiNode = this.Manager.MemoryPool[node.High.GetPosition()];
             var loLevel = Level(node.Low, loNode);
             var hiLevel = Level(node.High, hiNode);
-            var scaleLo = Math.Pow(2.0, loLevel - node.Variable - 1);
-            var scaleHi = Math.Pow(2.0, hiLevel - node.Variable - 1);
             var countLo = this.Manager.SatCount(node.Low);
             var countHi = this.Manager.SatCount(node.High);
-            return scaleLo * countLo + scaleHi * countHi;
+            return DDManager<BDDNode>.ScaleCount(countLo, loLevel - node.Variable - 1)
+                + DDManager<BDDNode>.ScaleCount(countHi, hiLevel - node.Variable - 1);
         }
 
         /// <summary>

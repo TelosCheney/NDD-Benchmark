@@ -3385,7 +3385,6 @@ RETURN  {* The number of possible assignments. *}
 */
 double bdd_satcount(BDD r)
 {
-   double size=1;
    BUDDY_PROLOGUE;
    ADD_ARG1(T_BDD,r);
 
@@ -3395,9 +3394,7 @@ double bdd_satcount(BDD r)
        return bdd_error(BDD_MEMORY);
 
    miscid = CACHEID_SATCOU;
-   size = pow(2.0, (double)LEVEL(r));
-   
-   RETURN(size * satcount_rec(r));
+   RETURN(ldexp(satcount_rec(r), LEVEL(r)));
 }
 
 
@@ -3426,7 +3423,7 @@ static double satcount_rec(int root)
 {
    BddCacheData4 *entry;
    BddNode *node;
-   double size, s;
+   double size;
    
    if (root < 2)
       return root;
@@ -3436,15 +3433,8 @@ static double satcount_rec(int root)
       return entry->r.dres;
 
    node = &bddnodes[root];
-   size = 0;
-   s = 1;
-
-   s *= pow(2.0, (float)(LEVEL(LOWp(node)) - LEVELp(node) - 1));
-   size += s * satcount_rec(LOWp(node));
-
-   s = 1;
-   s *= pow(2.0, (float)(LEVEL(HIGHp(node)) - LEVELp(node) - 1));
-   size += s * satcount_rec(HIGHp(node));
+   size = ldexp(satcount_rec(LOWp(node)), LEVEL(LOWp(node)) - LEVELp(node) - 1)
+        + ldexp(satcount_rec(HIGHp(node)), LEVEL(HIGHp(node)) - LEVELp(node) - 1);
 
    entry->a = root;
    entry->b = miscid;

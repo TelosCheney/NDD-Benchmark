@@ -1059,7 +1059,7 @@ public class BDD extends NodeTable {
 		if(last_sat_vars != -1 && last_sat_vars != num_vars) sat_cache.invalidate_cache();
 		last_sat_vars = num_vars;
 
-		return Math.pow(2, getVar(bdd)) * satCount_rec(bdd);
+		return Math.scalb(satCount_rec(bdd), getVar(bdd));
 	}
 
 	protected double satCount_rec(int bdd) {
@@ -1071,8 +1071,9 @@ public class BDD extends NodeTable {
 		int low = getLow(bdd);
 		int high = getHigh(bdd);
 
-		double ret = (satCount_rec(low) * Math.pow(2, getVar(low)  - getVar(bdd)  -1)) +
-				(satCount_rec(high) * Math.pow(2, getVar(high) - getVar(bdd)  -1));
+		int level = getVar(bdd);
+		double ret = Math.scalb(satCount_rec(low), getVar(low) - level - 1) +
+				Math.scalb(satCount_rec(high), getVar(high) - level - 1);
 
 		sat_cache.insert(hash, bdd, ret);
 		return ret;

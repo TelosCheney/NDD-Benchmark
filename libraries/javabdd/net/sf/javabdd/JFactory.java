@@ -2827,16 +2827,12 @@ public class JFactory extends BDDFactory {
         }
     }
     double bdd_satcount(int r) {
-        double size = 1;
-
         CHECK(r);
 
         if (countcache == null) countcache = BddCacheD_init(cachesize);
         
         miscid = CACHEID_SATCOU;
-        size = Math.pow(2.0, (double) LEVEL(r));
-
-        return size * satcount_rec(r);
+        return Math.scalb(satcount_rec(r), LEVEL(r));
     }
 
     double bdd_satcountset(int r, int varset) {
@@ -2856,7 +2852,6 @@ public class JFactory extends BDDFactory {
 
     double satcount_rec(int root) {
         BddCacheDataD entry;
-        double size, s;
 
         if (root < 2)
             return root;
@@ -2865,15 +2860,11 @@ public class JFactory extends BDDFactory {
         if (entry.a == root && entry.c == miscid)
             return entry.dres;
 
-        size = 0;
-        s = 1;
-
-        s *= Math.pow(2.0, (float) (LEVEL(LOW(root)) - LEVEL(root) - 1));
-        size += s * satcount_rec(LOW(root));
-
-        s = 1;
-        s *= Math.pow(2.0, (float) (LEVEL(HIGH(root)) - LEVEL(root) - 1));
-        size += s * satcount_rec(HIGH(root));
+        int low = LOW(root);
+        int high = HIGH(root);
+        int level = LEVEL(root);
+        double size = Math.scalb(satcount_rec(low), LEVEL(low) - level - 1)
+                    + Math.scalb(satcount_rec(high), LEVEL(high) - level - 1);
 
         entry.a = root;
         entry.c = miscid;

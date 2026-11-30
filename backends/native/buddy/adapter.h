@@ -4,8 +4,10 @@
 #include <cstdlib>
 #include <functional>
 #include <iostream>
+#include <limits>
 #include <string>
 #include <string_view>
+#include <unordered_map>
 
 #include "common/adapter.h"
 
@@ -356,8 +358,35 @@ public:
   {
     assert(vc <= this->_varcount);
 
-    const double excess_variables = static_cast<double>(this->_varcount) - static_cast<double>(vc);
-    return bdd_satcount(f) / std::pow(2, excess_variables);
+    const auto excess_variables = static_cast<int>(this->_varcount - vc);
+    double count = std::ldexp(bdd_satcount(f), -excess_variables);
+    if (std::isnan(count)) {
+      // The library can multiply a false branch by an overflowing power of two.
+      // Reuse its graph and scale the branch counts directly in that case.
+      std::unordered_map<int, double> memo;
+      const auto level = [&](const bdd& node) {
+        return node == bddfalse || node == bddtrue
+          ? static_cast<int>(this->_varcount) : bdd_var2level(bdd_var(node));
+      };
+      const auto visit = [&](const auto& self, const bdd& node) -> double {
+        if (node == bddfalse) return 0.0;
+        if (node == bddtrue) return 1.0;
+        const auto found = memo.find(node.id());
+        if (found != memo.end()) return found->second;
+
+        const auto low = bdd_low(node);
+        const auto high = bdd_high(node);
+        const int current = level(node);
+        const double total = std::ldexp(self(self, low), level(low) - current - 1)
+                           + std::ldexp(self(self, high), level(high) - current - 1);
+        memo.emplace(node.id(), total);
+        return total;
+      };
+      count = std::ldexp(visit(visit, f), level(f) - excess_variables);
+    }
+    if (!std::isfinite(count) || count >= 0x1p53) std::cerr << "NDD_INEXACT_COUNT\n";
+    if (!std::isfinite(count) || count >= 0x1p64) return std::numeric_limits<uint64_t>::max();
+    return static_cast<uint64_t>(count);
   }
 
   inline bdd
