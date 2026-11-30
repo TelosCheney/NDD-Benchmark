@@ -2406,6 +2406,24 @@ namespace DecisionDiagram.Tests
         }
 
         /// <summary>
+        /// Test that the sat count cache is reset after the node pool grows.
+        /// </summary>
+        [TestMethod]
+        public void TestSatCountAfterResize()
+        {
+            var manager = new DDManager<BDDNode>(numNodes: 16, cacheRatio: 2);
+            var variable = manager.CreateBool().Id();
+            Assert.AreEqual(1.0, manager.SatCount(variable));
+
+            for (var i = 1; i < 24; i++)
+            {
+                variable = manager.CreateBool().Id();
+            }
+
+            Assert.AreEqual((double)(1 << 23), manager.SatCount(variable));
+        }
+
+        /// <summary>
         /// Test that the sat count operation works.
         /// </summary>
         [TestMethod]

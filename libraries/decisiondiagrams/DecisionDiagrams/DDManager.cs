@@ -1974,6 +1974,7 @@ namespace DecisionDiagrams
         {
             var computedSize = CurrentCacheSize();
             this.cacheMask = Bitops.BitmaskForPowerOfTwo(computedSize);
+            this.operationCache = null;
 
             if (this.operation2Cache != null)
             {
