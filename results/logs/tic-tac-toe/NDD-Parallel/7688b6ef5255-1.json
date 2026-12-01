@@ -6,7 +6,7 @@
     "-P",
     "6",
     "-T",
-    "/work/.build/scratch/run-530enzfa",
+    "/work/.build/scratch/run-nukosdjm",
     "-n",
     "21",
     "-p",
@@ -32,5 +32,6 @@
   ],
   "inputs": [],
   "instance": "56",
-  "ndd_parallel_gc_interval": 1024
+  "ndd_parallel_gc_interval": 1024,
+  "ndd_parallel_ite": "scalar"
 }

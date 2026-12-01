@@ -15,7 +15,7 @@ The figure gallery includes linear and logarithmic plots for runtime and peak RS
 | Name in the results | Implementation and integration |
 | --- | --- |
 | **NDD** | The optimized JNDD engine from `XJTU-NetVerify/NDD` `main`, pinned at `0e0512ae`. It uses structure-of-arrays storage, field labels, operation caches and memoized counting and quantification. [NDD submodule](libraries/ndd) |
-| **NDD-Parallel** | The native NDD engine from the upstream `parallel` branch, with plain BDD labels and six Lace workers. [NDD-Parallel submodule](libraries/ndd-parallel) |
+| **NDD-Parallel** | The native NDD engine based on the `parallel` branch, pinned at `1370463`, with plain BDD labels and six Lace workers. [NDD-Parallel submodule](libraries/ndd-parallel) |
 | **NDD-Origin** | The original object-based NDD engine and its original label implementation. [Source](libraries/ndd-origin) |
 | **JDD** | A pure-Java BDD implementation, used through its native Java API. [Source](libraries/jdd) |
 | **JavaBDD** | JavaBDD with its pure-Java factory. [Source](libraries/javabdd) |
@@ -50,31 +50,31 @@ The figure gallery includes linear and logarithmic plots for runtime and peak RS
 
 ## Results
 
-The release covers **57 instances across 13 implementations**. NDD and NDD-Parallel both completed all 57. The combined CSV records 702 successful configurations, 14 timeouts, one heap exhaustion, and 24 larger configurations skipped after a resource limit. The new batch measures NDD-Parallel only. [Parallel run configuration](results/diagnostics/ndd-parallel/run.json)
+The release covers **57 instances across 13 implementations**. NDD and the optimized NDD-Parallel both completed all 57. The combined CSV records 702 successful configurations, 14 timeouts, one heap exhaustion, and 24 larger configurations skipped after a resource limit. [Parallel scale run](results/diagnostics/ndd-parallel/optimized-scale-run.json) · [Tic-Tac-Toe run](results/diagnostics/ndd-parallel/optimized-tic-tac-toe-run.json)
 
-- **NDD-Parallel.** At the largest paired inputs, the six-worker engine was faster than NDD in five of 13 series and used less peak RSS in all 13. N-Queens 13 took 6.98 s versus 16.14 s (2.31×) and 935 MiB versus 2,337 MiB. Tic-Tac-Toe 64 and Knight's Tour 9×3 were 1.86× and 1.63× faster. Apply OR 64 took 13.4 ms versus 36.0 ms for the operation, with process wall times of 318 ms and 215 ms. [Comparison CSV](results/comparison.csv) · [Algorithm and worker-count A/B](results/diagnostics/ndd-parallel/README.md)
-- **Picotrav.** NDD remained the fastest at adder width 2,560 with 9.49 s and 2,059 MiB peak RSS. NDD-Parallel took 27.68 s with 542 MiB. The largest paired JDD measurement is width 2,048. [Picotrav data](results/picotrav/metrics.csv)
+- **NDD-Parallel.** At the largest paired inputs, the six-worker engine was faster than NDD in seven of 13 series and used less peak RSS in all 13. N-Queens 13 took 6.33 s versus 16.14 s (2.55×) and 935 MiB versus 2,337 MiB. Tic-Tac-Toe 64 and Knight's Tour 9×3 were 1.88× and 2.02× faster. Apply OR 64 took 14.0 ms versus 36.0 ms for the operation, with process wall times of 214 ms and 215 ms. [Comparison CSV](results/comparison.csv) · [Parallel NDD validation](results/diagnostics/ndd-parallel/README.md)
+- **Picotrav.** NDD remained the fastest at adder width 2,560 with 9.49 s and 2,059 MiB peak RSS. NDD-Parallel took 27.57 s with 502 MiB. The largest paired JDD measurement is width 2,048. [Picotrav data](results/picotrav/metrics.csv)
 - **Runtime and memory favor different engines.** At the paired sizes in the table, NDD used less time than JDD in six of the 13 series. JDD had lower peak RSS in all 13. NDD's largest paired gains in runtime over JDD were on Picotrav and CNF, while JDD finished the largest Apply, QBF, Hamiltonian Cycle, RelProd and McNet comparisons with less runtime and less memory. [Comparison CSV](results/comparison.csv)
-- **Game of Life.** After adding a per-call projection memo, NDD-Parallel completed 6×4 in 14.44 s. NDD took 10.31 s. The memoized Origin run took 15.5 times as long as NDD at 4×4 and reached the 500 s limit at 5×4. [Parallel projection diagnostic](results/diagnostics/ndd-parallel/README.md) · [Origin diagnostic](results/diagnostics/game-of-life/README.md)
+- **Game of Life.** NDD-Parallel completed 6×4 in 11.91 s after the dispatch and collection optimizations, down from 14.44 s. NDD took 10.31 s. The memoized Origin run took 15.5 times as long as NDD at 4×4 and reached the 500 s limit at 5×4. [Parallel projection diagnostic](results/diagnostics/ndd-parallel/README.md) · [Origin diagnostic](results/diagnostics/game-of-life/README.md)
 
 <!-- RELEASE-COMPARISONS:BEGIN -->
 Each row uses the largest instance completed by NDD. Runtime and RSS ranks are among the backends that completed that instance, with rank 1 best. The JDD and NDD-Origin columns give the baseline divided by NDD as **time / memory**. Values above 1 favor NDD. The last column divides NDD by NDD-Parallel, with values above 1 favoring NDD-Parallel. An `@` marks the largest shared successful instance when it differs from the row's instance. A dash means the two engines have no successful instance in common. Game of Life uses the memoized Origin variant described below.
 
 | Workload | Largest instance | NDD time / RSS | Time / RSS rank | Fastest / lowest RSS | JDD / NDD | NDD-Origin / NDD | NDD / NDD-Parallel |
 | --- | --- | ---: | ---: | --- | ---: | ---: | ---: |
-| N-Queens | 13 | 16.1 s / 2,337 MiB | 2/13 · 5/13 | NDD-Parallel / Adiar-BDD | 16× / 0.766× | 5.46× / 2.69× | 2.31× / 2.5× |
-| Tic-Tac-Toe | 64 | 10.7 s / 1,476 MiB | 4/13 · 9/13 | JSylvan / Adiar-BDD | 3.78× / 0.383× | 19.3× / 2.79× | 1.86× / 1.73× |
-| Game of Life | 6×4 | 10.3 s / 1,247 MiB | 7/8 · 7/8 | Sylvan / Sylvan | 15.6× / 0.229× @ 5×4 | 15.5× / 2.41× @ 4×4 | 0.714× / 1.29× |
-| Hamiltonian Cycle | 11×4 | 5.52 s / 1,352 MiB | 10/12 · 11/12 | Sylvan / Adiar-BDD | 0.353× / 0.169× | — | 0.565× / 6.09× |
-| Knight's Tour | 9×3 | 17.1 s / 1,611 MiB | 3/13 · 9/13 | NDD-Parallel / Adiar-BDD | 5.62× / 0.218× | 8.54× / 3.69× | 1.63× / 13.2× |
-| CNF Compilation | 960 | 10.5 s / 3,091 MiB | 3/12 · 7/12 | Sylvan / Adiar-BDD | 23.1× / 0.81× | 30.2× / 4.46× @ 640 | 0.668× / 2.63× |
-| Picotrav | 2560 | 9.49 s / 2,059 MiB | 1/11 · 9/11 | NDD / Adiar-BDD | 24.1× / 0.643× @ 2048 | — | 0.343× / 3.8× |
-| QBF | 2048 | 1.68 s / 1,127 MiB | 9/12 · 11/12 | CUDD / Adiar-BDD | 0.241× / 0.139× | — | 0.58× / 7.07× |
-| Apply AND | 64-and | 37.1 ms / 92 MiB | 11/12 · 11/12 | JavaBDD-C / Sylvan | 0.0488× / 0.616× | 3,089× / 2.29× @ 56-and | 2.61× / 1.43× |
-| Apply OR | 64-or | 36 ms / 93.7 MiB | 11/12 · 11/12 | JavaBDD-C / Sylvan | 0.053× / 0.6× | — | 2.69× / 1.46× |
-| RelProd Next | 56-next | 30.2 ms / 96.1 MiB | 10/12 · 11/12 | Sylvan / Sylvan | 0.753× / 0.634× | — | 0.818× / 1.52× |
-| RelProd Prev | 56-prev | 30 ms / 95.2 MiB | 11/12 · 11/12 | Sylvan / Sylvan | 0.743× / 0.604× | — | 0.817× / 1.41× |
-| McNet | 52 | 4.09 s / 449 MiB | 11/12 · 11/12 | Sylvan / Sylvan | 0.268× / 0.181× | — | 0.643× / 2.29× |
+| N-Queens | 13 | 16.1 s / 2,337 MiB | 2/13 · 5/13 | NDD-Parallel / Adiar-BDD | 16× / 0.766× | 5.46× / 2.69× | 2.55× / 2.5× |
+| Tic-Tac-Toe | 64 | 10.7 s / 1,476 MiB | 4/13 · 9/13 | JSylvan / Adiar-BDD | 3.78× / 0.383× | 19.3× / 2.79× | 1.88× / 1.73× |
+| Game of Life | 6×4 | 10.3 s / 1,247 MiB | 7/8 · 7/8 | Sylvan / Sylvan | 15.6× / 0.229× @ 5×4 | 15.5× / 2.41× @ 4×4 | 0.865× / 1.3× |
+| Hamiltonian Cycle | 11×4 | 5.52 s / 1,352 MiB | 10/12 · 11/12 | Sylvan / Adiar-BDD | 0.353× / 0.169× | — | 0.791× / 6.69× |
+| Knight's Tour | 9×3 | 17.1 s / 1,611 MiB | 3/13 · 9/13 | NDD-Parallel / Adiar-BDD | 5.62× / 0.218× | 8.54× / 3.69× | 2.02× / 13.3× |
+| CNF Compilation | 960 | 10.5 s / 3,091 MiB | 3/12 · 7/12 | Sylvan / Adiar-BDD | 23.1× / 0.81× | 30.2× / 4.46× @ 640 | 0.924× / 2.75× |
+| Picotrav | 2560 | 9.49 s / 2,059 MiB | 1/11 · 9/11 | NDD / Adiar-BDD | 24.1× / 0.643× @ 2048 | — | 0.344× / 4.1× |
+| QBF | 2048 | 1.68 s / 1,127 MiB | 9/12 · 11/12 | CUDD / Adiar-BDD | 0.241× / 0.139× | — | 0.821× / 7.31× |
+| Apply AND | 64-and | 37.1 ms / 92 MiB | 11/12 · 11/12 | JavaBDD-C / Sylvan | 0.0488× / 0.616× | 3,089× / 2.29× @ 56-and | 2.7× / 1.53× |
+| Apply OR | 64-or | 36 ms / 93.7 MiB | 11/12 · 11/12 | JavaBDD-C / Sylvan | 0.053× / 0.6× | — | 2.57× / 1.52× |
+| RelProd Next | 56-next | 30.2 ms / 96.1 MiB | 11/12 · 11/12 | Sylvan / Sylvan | 0.753× / 0.634× | — | 1.38× / 1.52× |
+| RelProd Prev | 56-prev | 30 ms / 95.2 MiB | 12/12 · 11/12 | Sylvan / Sylvan | 0.743× / 0.604× | — | 1.06× / 1.38× |
+| McNet | 52 | 4.09 s / 449 MiB | 11/12 · 11/12 | Sylvan / Sylvan | 0.268× / 0.181× | — | 0.757× / 2.35× |
 
 [Download the comparison data](results/comparison.csv)
 <!-- RELEASE-COMPARISONS:END -->
@@ -88,7 +88,7 @@ In Apply OR at 64 variables, NDD spent 36.0 ms in the timed operation and 215 ms
 - Each workload uses the same inputs and variable order, with dynamic reordering disabled. The NDD implementations share field widths and plain BDD label ordering. Sylvan, JSylvan and NDD-Parallel each use six workers. The remaining backends use one.
 - The container is capped at 16 GiB with swap disabled. NDD and NDD-Origin use a JVM heap limit of 12 GiB for Knight's Tour, 8 GiB for N-Queens and CNF, 4 GiB for Tic-Tac-Toe, and 2 GiB elsewhere. NDD-Parallel applies the same limits to its native diagram budget. The other backends receive a 4 GiB memory setting for N-Queens and CNF and 2 GiB elsewhere. GNU `time` measures process peak RSS, including startup and native allocation.
 - The time limit is 500 seconds per process. A resource failure leaves a gap in the figures. The CSV gives the status and available logs. The runner skips a backend at larger comparable sizes after it reaches a resource limit.
-- NDD-Parallel uses the native N-Queens entry and the same JNI workload adapter as NDD elsewhere. Its scale configuration collects after 1,024 admissions for Tic-Tac-Toe and Apply, 4,096 for Hamiltonian Cycle, Picotrav and McNet, and 128 for the remaining JNI workloads. [GC pilot results](results/diagnostics/ndd-parallel/README.md)
+- NDD-Parallel uses the native N-Queens entry and the same JNI workload adapter as NDD elsewhere. Tic-Tac-Toe uses scalar ITE so collection can run between its steps. The scale configuration collects after 1,024 admissions for Tic-Tac-Toe and Apply, 4,096 for Hamiltonian Cycle, Picotrav and McNet, and 128 for the remaining JNI workloads. [GC pilot results](results/diagnostics/ndd-parallel/README.md)
 - N-Queens times include initialization. Its original JavaBDD and JSylvan entry points use process wall time. Apply and RelProd plot the timed operation separately from end-to-end wall time. McNet includes symbolic model construction.
 - The published table uses one observation per configuration. The release ran on an Intel Core i7-14700KF under Linux with the toolchain versions recorded in the manifest. Scale selection uses measured NDD timings and known-answer checks. Apply and RelProd keep their countable inputs within the verification range, so the operations remain in the tens of milliseconds. QBF's largest tested instance took 1.68 s in NDD. These series describe the supplied input families. [Run configuration](results/run.json) · [Scale manifest](suite/release-scales.json) · [Calibration notes](suite/release-calibration.md)
 

@@ -15,7 +15,7 @@
 | 名称 | 实现和调用方式 |
 | --- | --- |
 | **NDD** | `XJTU-NetVerify/NDD` 的优化版 JNDD，锁定到上游 `main` 的 `0e0512ae`。采用 SoA 节点存储、字段标签、运算缓存以及计数和量化记忆化。 [NDD 子模块](libraries/ndd) |
-| **NDD-Parallel** | 上游 `parallel` 分支的原生并行 NDD 引擎，使用普通 BDD 标签和 6 个 Lace worker。 [并行 NDD 子模块](libraries/ndd-parallel) |
+| **NDD-Parallel** | 基于 `parallel` 分支的原生并行 NDD 引擎，锁定到 `1370463`，使用普通 BDD 标签和 6 个 Lace worker。 [并行 NDD 子模块](libraries/ndd-parallel) |
 | **NDD-Origin** | 原版对象式 NDD 和原标签库。 [源码](libraries/ndd-origin) |
 | **JDD** | 纯 Java BDD 实现，直接调用 Java API。 [源码](libraries/jdd) |
 | **JavaBDD** | JavaBDD 的纯 Java 工厂。 [源码](libraries/javabdd) |
@@ -50,31 +50,31 @@
 
 ## 结果解读
 
-发布结果覆盖 **57 个实例、13 个后端**。NDD 和 NDD-Parallel 均完成全部 57 个实例。合并 CSV 记录 702 项成功、14 项超时、1 项 JVM 堆耗尽，以及 24 项因较小可比实例触及资源上限而跳过的配置。本次补跑仅测 NDD-Parallel。 [并行版运行配置](results/diagnostics/ndd-parallel/run.json)
+发布结果覆盖 **57 个实例、13 个后端**。NDD 和优化后的 NDD-Parallel 均完成全部 57 个实例。合并 CSV 记录 702 项成功、14 项超时、1 项 JVM 堆耗尽，以及 24 项因较小可比实例触及资源上限而跳过的配置。 [并行版运行配置](results/diagnostics/ndd-parallel/optimized-scale-run.json) · [Tic-Tac-Toe 运行配置](results/diagnostics/ndd-parallel/optimized-tic-tac-toe-run.json)
 
-- **NDD-Parallel。** 在 13 个系列的最大配对规模上，6 worker 并行版有 5 个系列用时更短，13 个系列的峰值 RSS 都更低。N-Queens N=13 由 16.14 秒降到 6.98 秒（2.31 倍），峰值 RSS 由 2,337 MiB 降到 935 MiB。Tic-Tac-Toe 64 和骑士巡游 9×3 分别加速 1.86 倍和 1.63 倍。Apply OR 64 的操作耗时从 36.0 毫秒降到 13.4 毫秒，进程总耗时则由 215 毫秒升到 318 毫秒。 [对比 CSV](results/comparison.csv) · [算法和 worker 数 A/B](results/diagnostics/ndd-parallel/README.md)
-- **Picotrav。** 加法器位宽 2,560 时，NDD 仍以 9.49 秒最快，峰值 RSS 为 2,059 MiB。NDD-Parallel 用时 27.68 秒，峰值 RSS 为 542 MiB。与 JDD 的最大共同成功档是 2,048 位。 [Picotrav 数据](results/picotrav/metrics.csv)
+- **NDD-Parallel。** 在 13 个系列的最大配对规模上，6 worker 并行版有 7 个系列用时更短，13 个系列的峰值 RSS 都更低。N-Queens N=13 用时从串行的 16.14 秒降到 6.33 秒（2.55 倍），峰值 RSS 从 2,337 MiB 降到 935 MiB。Tic-Tac-Toe 64 和骑士巡游 9×3 分别加速 1.88 倍和 2.02 倍。Apply OR 64 操作用时从 36.0 毫秒降到 14.0 毫秒，串行和并行的进程总耗时分别为 215 和 214 毫秒。 [对比 CSV](results/comparison.csv) · [并行版验证](results/diagnostics/ndd-parallel/README.md)
+- **Picotrav。** 加法器位宽 2,560 时，NDD 仍以 9.49 秒最快，峰值 RSS 为 2,059 MiB。NDD-Parallel 用时 27.57 秒，峰值 RSS 为 502 MiB。与 JDD 的最大共同成功档是 2,048 位。 [Picotrav 数据](results/picotrav/metrics.csv)
 - **时间与内存。** 在下表的配对规模上，NDD 在 13 个系列中的 6 个比 JDD 快，JDD 在 13 个系列的峰值 RSS 都更低。NDD 相对 JDD 的最大时间优势见于 Picotrav 和 CNF。Apply、QBF、Hamiltonian Cycle、RelProd 和 McNet 的最大共同档则由 JDD 同时领先时间与内存。 [对比 CSV](results/comparison.csv)
-- **Game of Life。** 补上单次量化调用内的记忆化后，NDD-Parallel 在 6×4 用时 14.44 秒，NDD 用时 10.31 秒。4×4 时，记忆化版 Origin 用时是 NDD 的 15.5 倍，并在 5×4 达到 500 秒限时。 [并行版量化诊断](results/diagnostics/ndd-parallel/README.md) · [Origin 量化诊断](results/diagnostics/game-of-life/README.md)
+- **Game of Life。** 调度和回收优化让 NDD-Parallel 的 6×4 用时从 14.44 秒降到 11.91 秒，串行 NDD 用时 10.31 秒。4×4 时，记忆化版 Origin 用时是 NDD 的 15.5 倍，并在 5×4 达到 500 秒限时。 [并行版量化诊断](results/diagnostics/ndd-parallel/README.md) · [Origin 量化诊断](results/diagnostics/game-of-life/README.md)
 
 <!-- RELEASE-COMPARISONS:BEGIN -->
 每行取 NDD 成功的最大规模。用时和峰值 RSS 排名均以 1 为最佳，只比较该档成功的后端。JDD 和 NDD-Origin 两列按基线值除以 NDD 值，顺序为**时间 / 内存**，大于 1 表示 NDD 用时更少或更省内存。最后一列用 NDD 除以 NDD-Parallel，大于 1 表示并行版用时更少或更省内存。`@` 指两者都成功的最大档与该行最大档不同。`—` 表示没有可比较的成功档位。Game of Life 的 Origin 使用下文说明的量化记忆化变体。
 
 | 任务 | 最大档 | NDD 用时 / RSS | 用时 / RSS 排名 | 最快 / 最省内存 | JDD / NDD | NDD-Origin / NDD | NDD / NDD-Parallel |
 | --- | --- | ---: | ---: | --- | ---: | ---: | ---: |
-| N-Queens | 13 | 16.1 s / 2,337 MiB | 2/13 · 5/13 | NDD-Parallel / Adiar-BDD | 16× / 0.766× | 5.46× / 2.69× | 2.31× / 2.5× |
-| Tic-Tac-Toe | 64 | 10.7 s / 1,476 MiB | 4/13 · 9/13 | JSylvan / Adiar-BDD | 3.78× / 0.383× | 19.3× / 2.79× | 1.86× / 1.73× |
-| Game of Life | 6×4 | 10.3 s / 1,247 MiB | 7/8 · 7/8 | Sylvan / Sylvan | 15.6× / 0.229× @ 5×4 | 15.5× / 2.41× @ 4×4 | 0.714× / 1.29× |
-| Hamiltonian Cycle | 11×4 | 5.52 s / 1,352 MiB | 10/12 · 11/12 | Sylvan / Adiar-BDD | 0.353× / 0.169× | — | 0.565× / 6.09× |
-| Knight's Tour | 9×3 | 17.1 s / 1,611 MiB | 3/13 · 9/13 | NDD-Parallel / Adiar-BDD | 5.62× / 0.218× | 8.54× / 3.69× | 1.63× / 13.2× |
-| CNF Compilation | 960 | 10.5 s / 3,091 MiB | 3/12 · 7/12 | Sylvan / Adiar-BDD | 23.1× / 0.81× | 30.2× / 4.46× @ 640 | 0.668× / 2.63× |
-| Picotrav | 2560 | 9.49 s / 2,059 MiB | 1/11 · 9/11 | NDD / Adiar-BDD | 24.1× / 0.643× @ 2048 | — | 0.343× / 3.8× |
-| QBF | 2048 | 1.68 s / 1,127 MiB | 9/12 · 11/12 | CUDD / Adiar-BDD | 0.241× / 0.139× | — | 0.58× / 7.07× |
-| Apply AND | 64-and | 37.1 ms / 92 MiB | 11/12 · 11/12 | JavaBDD-C / Sylvan | 0.0488× / 0.616× | 3,089× / 2.29× @ 56-and | 2.61× / 1.43× |
-| Apply OR | 64-or | 36 ms / 93.7 MiB | 11/12 · 11/12 | JavaBDD-C / Sylvan | 0.053× / 0.6× | — | 2.69× / 1.46× |
-| RelProd Next | 56-next | 30.2 ms / 96.1 MiB | 10/12 · 11/12 | Sylvan / Sylvan | 0.753× / 0.634× | — | 0.818× / 1.52× |
-| RelProd Prev | 56-prev | 30 ms / 95.2 MiB | 11/12 · 11/12 | Sylvan / Sylvan | 0.743× / 0.604× | — | 0.817× / 1.41× |
-| McNet | 52 | 4.09 s / 449 MiB | 11/12 · 11/12 | Sylvan / Sylvan | 0.268× / 0.181× | — | 0.643× / 2.29× |
+| N-Queens | 13 | 16.1 s / 2,337 MiB | 2/13 · 5/13 | NDD-Parallel / Adiar-BDD | 16× / 0.766× | 5.46× / 2.69× | 2.55× / 2.5× |
+| Tic-Tac-Toe | 64 | 10.7 s / 1,476 MiB | 4/13 · 9/13 | JSylvan / Adiar-BDD | 3.78× / 0.383× | 19.3× / 2.79× | 1.88× / 1.73× |
+| Game of Life | 6×4 | 10.3 s / 1,247 MiB | 7/8 · 7/8 | Sylvan / Sylvan | 15.6× / 0.229× @ 5×4 | 15.5× / 2.41× @ 4×4 | 0.865× / 1.3× |
+| Hamiltonian Cycle | 11×4 | 5.52 s / 1,352 MiB | 10/12 · 11/12 | Sylvan / Adiar-BDD | 0.353× / 0.169× | — | 0.791× / 6.69× |
+| Knight's Tour | 9×3 | 17.1 s / 1,611 MiB | 3/13 · 9/13 | NDD-Parallel / Adiar-BDD | 5.62× / 0.218× | 8.54× / 3.69× | 2.02× / 13.3× |
+| CNF Compilation | 960 | 10.5 s / 3,091 MiB | 3/12 · 7/12 | Sylvan / Adiar-BDD | 23.1× / 0.81× | 30.2× / 4.46× @ 640 | 0.924× / 2.75× |
+| Picotrav | 2560 | 9.49 s / 2,059 MiB | 1/11 · 9/11 | NDD / Adiar-BDD | 24.1× / 0.643× @ 2048 | — | 0.344× / 4.1× |
+| QBF | 2048 | 1.68 s / 1,127 MiB | 9/12 · 11/12 | CUDD / Adiar-BDD | 0.241× / 0.139× | — | 0.821× / 7.31× |
+| Apply AND | 64-and | 37.1 ms / 92 MiB | 11/12 · 11/12 | JavaBDD-C / Sylvan | 0.0488× / 0.616× | 3,089× / 2.29× @ 56-and | 2.7× / 1.53× |
+| Apply OR | 64-or | 36 ms / 93.7 MiB | 11/12 · 11/12 | JavaBDD-C / Sylvan | 0.053× / 0.6× | — | 2.57× / 1.52× |
+| RelProd Next | 56-next | 30.2 ms / 96.1 MiB | 11/12 · 11/12 | Sylvan / Sylvan | 0.753× / 0.634× | — | 1.38× / 1.52× |
+| RelProd Prev | 56-prev | 30 ms / 95.2 MiB | 12/12 · 11/12 | Sylvan / Sylvan | 0.743× / 0.604× | — | 1.06× / 1.38× |
+| McNet | 52 | 4.09 s / 449 MiB | 11/12 · 11/12 | Sylvan / Sylvan | 0.268× / 0.181× | — | 0.757× / 2.35× |
 
 [可下载的比较数据](results/comparison.csv)
 <!-- RELEASE-COMPARISONS:END -->
@@ -88,7 +88,7 @@ Apply OR 的 64 变量档中，NDD 的操作耗时为 36.0 毫秒，进程总耗
 - 同一任务的各后端使用相同输入和变量序，关闭动态重排。各版 NDD 的字段分组和普通 BDD 标签变量序一致。Sylvan、JSylvan 和 NDD-Parallel 各用 6 个 worker，其余用 1 个。
 - 容器内存上限为 16 GiB，关闭 swap。NDD 和 NDD-Origin 的 JVM 堆上限为骑士巡游 12 GiB、N-Queens 和 CNF 8 GiB、Tic-Tac-Toe 4 GiB，其余 2 GiB。NDD-Parallel 对原生图内存使用相同额度。其他后端的内存配置在 N-Queens 和 CNF 为 4 GiB，其余为 2 GiB。GNU `time` 记录实际进程峰值 RSS，包含启动、导入及结果核对。
 - 每项进程限时 500 秒。达到资源限制时，图中对应点留空，CSV 记录实测状态和日志。随后跳过该后端更大的可比较实例。
-- NDD-Parallel 的 N-Queens 使用原生入口，其余任务与 NDD 共享 JNI 适配入口。Tic-Tac-Toe 和 Apply 每 1,024 次调用触发回收，Hamiltonian Cycle、Picotrav 和 McNet 每 4,096 次触发，其余 JNI 任务每 128 次触发。 [回收间隔探针](results/diagnostics/ndd-parallel/README.md)
+- NDD-Parallel 的 N-Queens 使用原生入口，其余任务与 NDD 共享 JNI 适配入口。Tic-Tac-Toe 采用逐步 ITE，以便在各步骤之间回收节点。Tic-Tac-Toe 和 Apply 每 1,024 次调用触发回收，Hamiltonian Cycle、Picotrav 和 McNet 每 4,096 次触发，其余 JNI 任务每 128 次触发。 [回收间隔探针](results/diagnostics/ndd-parallel/README.md)
 - N-Queens 包含初始化，原 JavaBDD 和 JSylvan 入口使用进程总耗时。Apply 和 RelProd 分开画纯运算时间和进程总耗时，McNet 包含转移系统构建。
 - 发布表中的每个配置保留一次实测。运行环境为 Intel Core i7-14700KF 和 Linux，工具链版本见运行配置。规模结合 NDD 实测耗时和已知答案选择。Apply 和 RelProd 为保留可核对的整数解数，将操作规模限制在几十毫秒量级。QBF 最大档的 NDD 用时为 1.68 秒。结果对应本仓库给出的实例族。 [运行配置](results/run.json) · [尺度清单](suite/release-scales.json) · [校准记录](suite/release-calibration.md)
 

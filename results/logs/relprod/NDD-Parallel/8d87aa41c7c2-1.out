@@ -5,7 +5,7 @@
   "bdd package": {
     "name": "Java",
     "type": "BDD/NDD",
-    "init time (ms)": 21.3147,
+    "init time (ms)": 21.2535,
     "memory (MiB)": 2048,
     "variables": 112
   },
@@ -30,7 +30,7 @@
         "5+": 1
       },
       "satcount": 72057594037927936,
-      "time (ms)": 34.0209
+      "time (ms)": 20.1395
     },
     "states": {
       "path": "/work/data/local/scale-v2/relprod/56-states.bdd",
@@ -50,34 +50,34 @@
         "5+": 1
       },
       "satcount": 7648690600760440,
-      "time (ms)": 36.5016
+      "time (ms)": 17.0214
     },
     "support": {
       "size (nodes)": 113,
       "satcount": 1,
-      "time (ms)": 3.46622
+      "time (ms)": 2.72942
     },
 
     "relprod": {
       "operand": "prev",
       "size (nodes)": 841,
       "satcount": 7648690600760440,
-      "time (ms)": 36.7223
+      "time (ms)": 28.2741
     },
 
-    "total time (ms)": 110.711
+    "total time (ms)": 68.1645
   },
 
   "resource usage": {
-    "stime (ms)": 86,
-    "utime (ms)": 275,
-    "CPU (%)": 313,
-    "maximum resident set size (MiB)": 67,
-    "minor page faults": 4507,
+    "stime (ms)": 31,
+    "utime (ms)": 183,
+    "CPU (%)": 297,
+    "maximum resident set size (MiB)": 68,
+    "minor page faults": 4123,
     "major page faults": 0,
     "block input operations": 0,
     "block output operations": 8,
-    "voluntary context switches": 3149,
-    "involuntary context switches": 2
+    "voluntary context switches": 696,
+    "involuntary context switches": 0
   }
 }

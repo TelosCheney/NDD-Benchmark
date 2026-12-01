@@ -5,7 +5,7 @@
   "bdd package": {
     "name": "Java",
     "type": "BDD/NDD",
-    "init time (ms)": 23.7704,
+    "init time (ms)": 24.0222,
     "memory (MiB)": 2048,
     "variables": 4097
   },
@@ -26,7 +26,7 @@
           "size[sum] (nodes)": 1579520,
           "allocated (nodes)": 0
         },
-        "time (ms)": 7231.89
+        "time (ms)": 6611.62
       },
       {
         "path": "/work/data/local/scale-v2/picotrav/2048-majority.blif",
@@ -39,26 +39,26 @@
           "size[sum] (nodes)": 1579520,
           "allocated (nodes)": 0
         },
-        "time (ms)": 9564.68
+        "time (ms)": 9535.55
       }
     ],
     "equal": {
       "result": true,
-      "time (ms)": 0.41774
+      "time (ms)": 0.428542
     },
-    "total time (ms)": 16797
+    "total time (ms)": 16147.6
   },
 
   "resource usage": {
-    "stime (ms)": 9024,
-    "utime (ms)": 20591,
-    "CPU (%)": 175,
-    "maximum resident set size (MiB)": 381,
-    "minor page faults": 105121,
+    "stime (ms)": 6499,
+    "utime (ms)": 18997,
+    "CPU (%)": 157,
+    "maximum resident set size (MiB)": 373,
+    "minor page faults": 93634,
     "major page faults": 0,
     "block input operations": 0,
     "block output operations": 8,
-    "voluntary context switches": 200606,
-    "involuntary context switches": 58
+    "voluntary context switches": 200424,
+    "involuntary context switches": 60
   }
 }

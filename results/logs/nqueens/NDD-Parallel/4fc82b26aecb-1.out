@@ -1,1 +1,1 @@
-NQUEENS_METRICS n=11 solutions=2680 seconds=0.181680673 init_sec=0.002679415 count_sec=0.000320844 ndd_nodes_created=392826 bdd_nodes_created=5816 ndd_nodes_alive=244 bdd_nodes_alive=22 nodes_created=398642 nodes_alive=266
+NQUEENS_METRICS n=11 solutions=2680 seconds=0.175889893 init_sec=0.002515936 count_sec=0.000340373 ndd_nodes_created=392826 bdd_nodes_created=5816 ndd_nodes_alive=244 bdd_nodes_alive=22 nodes_created=398642 nodes_alive=266

@@ -33,9 +33,12 @@
   ],
   "supplemental_cases": 525,
   "adiar_metric": "node_file.push_node, count of nodes written to disk files",
-  "performance_results": "unchanged",
+  "performance_results": "The supplemental node replays preserve their original performance measurements.",
   "ndd_parallel_release": {
-    "source": "diagnostics/ndd-parallel/run.json",
+    "source": "diagnostics/ndd-parallel/optimized-scale-run.json",
+    "workload_sources": {
+      "tic-tac-toe": "diagnostics/ndd-parallel/optimized-tic-tac-toe-run.json"
+    },
     "cases": 57,
     "completed": 57
   }

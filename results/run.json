@@ -269,7 +269,8 @@
       "diagnostics/dd-bdd/game-of-life-rerun.json"
     ],
     "NDD-Parallel": [
-      "diagnostics/ndd-parallel/run.json"
+      "diagnostics/ndd-parallel/optimized-scale-run.json",
+      "diagnostics/ndd-parallel/optimized-tic-tac-toe-run.json"
     ]
   },
   "workload_variants": {

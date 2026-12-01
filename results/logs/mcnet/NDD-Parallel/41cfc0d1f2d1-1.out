@@ -5,7 +5,7 @@
   "bdd package": {
     "name": "Java",
     "type": "BDD/NDD",
-    "init time (ms)": 24.2783,
+    "init time (ms)": 21.9614,
     "memory (MiB)": 2048,
     "variables": 208
   },
@@ -20,7 +20,7 @@
       "transitions": 52,
       "input size (bytes)": 4212,
       "symbolic size (nodes)": 930,
-      "time (ms)": 188.886
+      "time (ms)": 24.5243
     },
 
     "initial": {
@@ -40,28 +40,28 @@
       "size (nodes)": 157,
       "satcount (states)": 4503599627370496,
       "symbolic steps": 53,
-      "time (ms)": 6169.17
+      "time (ms)": 5377.15
     },
     "deadlock": {
       "size (nodes)": 105,
       "satcount (states)": 1,
       "symbolic steps": 1,
-      "time (ms)": 7.70658
+      "time (ms)": 3.98447
     },
     "total symbolic steps": 54,
-    "total time (ms)": 6176.87
+    "total time (ms)": 5381.14
   },
 
   "resource usage": {
-    "stime (ms)": 1194,
-    "utime (ms)": 6680,
-    "CPU (%)": 123,
-    "maximum resident set size (MiB)": 196,
-    "minor page faults": 59431,
+    "stime (ms)": 4113,
+    "utime (ms)": 7264,
+    "CPU (%)": 210,
+    "maximum resident set size (MiB)": 191,
+    "minor page faults": 122376,
     "major page faults": 0,
     "block input operations": 0,
     "block output operations": 8,
-    "voluntary context switches": 90520,
-    "involuntary context switches": 32
+    "voluntary context switches": 26454,
+    "involuntary context switches": 37
   }
 }

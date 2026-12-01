@@ -6,7 +6,7 @@
     "-P",
     "6",
     "-T",
-    "/work/.build/scratch/run-3u1dst8i",
+    "/work/.build/scratch/run-gz2ckdds",
     "-n",
     "21",
     "-p",
@@ -20,5 +20,6 @@
   ],
   "inputs": [],
   "instance": "62",
-  "ndd_parallel_gc_interval": 1024
+  "ndd_parallel_gc_interval": 1024,
+  "ndd_parallel_ite": "scalar"
 }
