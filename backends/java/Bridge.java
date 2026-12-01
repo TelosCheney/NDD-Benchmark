@@ -22,22 +22,6 @@ public final class Bridge {
     public Object exists(Object a, int v) { return backend.retain(backend.exists(a, v)); }
 
     public Object ite(Object variable, Object high, Object low) {
-        if (equal(high, low)) return backend.copy(high);
-        Object yes = and(variable, high);
-        try {
-            Object negated = not(variable);
-            try {
-                Object no = and(negated, low);
-                try {
-                    return or(yes, no);
-                } finally {
-                    release(no);
-                }
-            } finally {
-                release(negated);
-            }
-        } finally {
-            release(yes);
-        }
+        return backend.ite(variable, high, low);
     }
 }

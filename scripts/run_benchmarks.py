@@ -198,6 +198,10 @@ def run_case(case, target, repeat, executable, env, args, output, timeout):
                            if args.profile == "scale" else 128)
         environment["NDD_BENCH_PARALLEL_GC_INTERVAL"] = str(gc_interval)
         invocation["ndd_parallel_gc_interval"] = gc_interval
+        # Scalar ITE allows collection between steps in the Tic-Tac-Toe builder.
+        ite_mode = "scalar" if case.benchmark == "tic-tac-toe" else "native"
+        environment["NDD_BENCH_PARALLEL_ITE"] = ite_mode
+        invocation["ndd_parallel_ite"] = ite_mode
     if case.benchmark == "game-of-life" and getattr(args, "life_projection", "native") == "memoized":
         invocation["workload_variant"] = "memoized projection"
     metadata.write_text(json.dumps(invocation, indent=2) + "\n")

@@ -10,6 +10,25 @@ public interface JavaBackend {
     Object or(Object a, Object b);
     Object not(Object a);
     Object exists(Object value, int variable);
+    default Object ite(Object variable, Object high, Object low) {
+        if (equal(high, low)) return copy(high);
+        Object yes = retain(and(variable, high));
+        try {
+            Object negated = retain(not(variable));
+            try {
+                Object no = retain(and(negated, low));
+                try {
+                    return retain(or(yes, no));
+                } finally {
+                    release(no);
+                }
+            } finally {
+                release(negated);
+            }
+        } finally {
+            release(yes);
+        }
+    }
     double count(Object value);
     long nodes(Object value);
     long[] counters();
