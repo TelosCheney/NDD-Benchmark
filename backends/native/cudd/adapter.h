@@ -1,4 +1,5 @@
 #include <cstddef>
+#include <cstdint>
 #include <cstdio>
 #include <cstdlib>
 #include <functional>
@@ -40,7 +41,12 @@ public:
   int
   run(const F& f)
   {
-    return f();
+    const int result = f();
+#ifdef NDD_NODE_STATS
+    const double freed = Cudd_ReadNodesFreed(_mgr.getManager());
+    if (freed >= 0) std::cerr << "DD_CREATED_NODES " << static_cast<uint64_t>(freed) + _mgr.ReadKeys() << "\n";
+#endif
+    return result;
   }
 
   // Statistics

@@ -4,6 +4,7 @@ import os
 from pathlib import Path
 import shutil
 import subprocess
+from tempfile import TemporaryDirectory
 
 ROOT = Path(__file__).resolve().parents[1]
 BUILD = ROOT / ".build"
@@ -58,13 +59,32 @@ def binary_name(benchmark, target):
     return f"{lib}_{label}_{kind}"
 
 
-def build_native(workloads, targets, jobs, configure=True):
+def oxidd_statistics_source():
+    source = LIBRARIES / "oxidd"
+    revision = subprocess.check_output(["git", "-C", source, "rev-parse", "HEAD"], text=True).strip()
+    checkout = BUILD / f"oxidd-node-stats-{revision[:12]}"
+    if not checkout.exists():
+        with TemporaryDirectory(dir=BUILD) as temporary:
+            archive = Path(temporary) / "source.tar"
+            tree = Path(temporary) / "source"
+            tree.mkdir()
+            run(["git", "-C", source, "archive", "--output", archive, "HEAD"])
+            run(["tar", "-xf", archive, "-C", tree])
+            tree.rename(checkout)
+    manager = Path("crates/oxidd-manager-index/src/manager.rs")
+    patch = ROOT / "backends/native/oxidd/node-statistics.patch"
+    patched = subprocess.check_output(["patch", "--silent", "--output=-", source / manager, patch])
+    put(checkout / manager, patched)
+    return checkout
+
+
+def build_native(workloads, targets, jobs, configure=True, *, node_statistics=False):
     workloads = sorted(set(workloads))
     java = any(name in JAVA_TARGETS for name in targets)
     libs = {NATIVE_TARGETS[name][0].upper() for name in targets if name in NATIVE_TARGETS}
     flag_names = sorted({name.upper() for name, _ in NATIVE_TARGETS.values()})
     key = "-".join(sorted(libs) + (["java"] if java else []))
-    output = BUILD / ("native-benchmarks-" + key.lower())
+    output = BUILD / ("native-benchmarks-" + key.lower() + ("-node-stats" if node_statistics else ""))
     if not configure:
         return output / "src"
     names = sorted({binary_name(b, t) for b in workloads for t in targets})
@@ -74,8 +94,12 @@ def build_native(workloads, targets, jobs, configure=True):
     javac = shutil.which("javac")
     if java and javac:
         env["JAVA_HOME"] = str(Path(javac).resolve().parents[1])
+    stats_options = ["-DNDD_NODE_STATS=ON"] if node_statistics else []
+    if node_statistics and "OXIDD" in libs:
+        stats_options.append(f"-DNDD_OXIDD_SOURCE={oxidd_statistics_source()}")
     run(["cmake", "-S", NATIVE_BUILD, "-B", output, "-G", "Ninja", "-DCMAKE_BUILD_TYPE=Release",
          "-DNDD_WORKLOADS=" + ";".join(workloads), f"-DNDD_JAVA={'ON' if java else 'OFF'}",
+         *stats_options,
          *[f"-D{flag}={'ON' if flag in libs else 'OFF'}" for flag in flag_names]], env=env)
     run(["cmake", "--build", output, "-j", jobs, "--target", *names], env=env)
     return output / "src"

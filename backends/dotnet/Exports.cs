@@ -13,6 +13,7 @@ public static class Exports
         double Count(DD value);
         int Nodes(DD value);
         int Resident { get; }
+        long Created { get; }
     }
 
     private sealed class Manager<T> : IManager where T : IDDNode, IEquatable<T>
@@ -37,6 +38,7 @@ public static class Exports
         public double Count(DD value) => manager.SatCount(value);
         public int Nodes(DD value) => manager.NodeCount(value);
         public int Resident => manager.NodeCount();
+        public long Created => manager.NodesCreated;
     }
 
     private static IManager manager;
@@ -69,4 +71,6 @@ public static class Exports
     public static long Nodes(nint a) => manager.Nodes(Read(a));
     [UnmanagedCallersOnly]
     public static long Resident() => manager.Resident;
+    [UnmanagedCallersOnly]
+    public static long Created() => manager.Created;
 }

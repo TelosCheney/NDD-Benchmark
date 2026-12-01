@@ -8,6 +8,8 @@ Runtime uses the workload timer, with process wall time used for the original Ja
 
 Each workload has six core figures. Apply and RelProd also plot process wall time. Node charts compare cumulative creation counts and nodes still resident in the manager at the end. Solid segments show BDD nodes, including labels in NDD. Lighter segments show outer NDD nodes. Hatching marks a partial count. Blank node slots include successful runs whose backends did not report that counter.
 
+[Node statistics CSV](node-statistics.csv) records which counts came from the original run or the supplemental replay. Adiar's on-disk node writes are recorded in `nodes_written`.
+
 [Game of Life quantification](diagnostics/game-of-life/README.md) · [JavaBDD-C variable capacity](diagnostics/javabdd-c/README.md) · [DD-BDD count cache](diagnostics/dd-bdd/README.md) · [Hamiltonian Cycle model counts](diagnostics/hamiltonian-cycle/README.md)
 
 [N-Queens](#n-queens) · [Tic-Tac-Toe](#tic-tac-toe) · [Game of Life](#game-of-life) · [Hamiltonian Cycle](#hamiltonian-cycle) · [Knight's Tour](#knights-tour) · [CNF Compilation](#cnf-compilation) · [Picotrav](#picotrav) · [QBF](#qbf) · [Apply](#apply) · [RelProd](#relprod) · [McNet](#mcnet)
@@ -30,11 +32,11 @@ Each workload has six core figures. Apply and RelProd also plot process wall tim
 
 [Raw measurements](nqueens/metrics.csv)
 
-The original JavaBDD and JSylvan entry points use the CSV's `nodes_alive` field for the final result diagram size. Their manager-resident counts are unavailable in this run. The historical NDD entry points sample residency after their final garbage collection.
+The original JavaBDD and JSylvan entry points use the CSV's `nodes_alive` field for the final result diagram size. The node figure uses manager-resident counts from the supplemental replay when available. The historical NDD entry points sample residency after their final garbage collection.
 
-**Cumulative nodes created.** No counter from JavaBDD-C, DD-BDD, CUDD, Sylvan, OxiDD-BDD, Adiar-BDD.
+**Cumulative nodes created.** No counter from Adiar-BDD.
 
-**Manager-resident nodes at end.** No counter from JDD, JavaBDD, JSylvan, Sylvan, Adiar-BDD.
+**Manager-resident nodes at end.** No counter from Adiar-BDD.
 
 ![N-Queens Runtime](nqueens/figures/nqueens_time_sec.png)
 
@@ -53,9 +55,9 @@ The original JavaBDD and JSylvan entry points use the CSV's `nodes_alive` field 
 
 [Raw measurements](tic-tac-toe/metrics.csv)
 
-**Cumulative nodes created.** No counter from JavaBDD, JavaBDD-C, JSylvan, DD-BDD, CUDD, Sylvan, OxiDD-BDD, Adiar-BDD.
+**Cumulative nodes created.** No counter from Adiar-BDD.
 
-**Manager-resident nodes at end.** No counter from JDD, JSylvan, Sylvan, Adiar-BDD. Partial counts from NDD-Origin.
+**Manager-resident nodes at end.** No counter from Adiar-BDD.
 
 ![Tic-Tac-Toe Runtime](tic-tac-toe/figures/tic-tac-toe_time_sec.png)
 
@@ -81,9 +83,9 @@ Missing points
 - 5x4 · NDD-Origin (timeout)
 - 6x4 · NDD-Origin (skipped), JDD (timeout), JavaBDD (timeout), JavaBDD-C (timeout), DD-BDD (timeout)
 
-**Cumulative nodes created.** No counter from JavaBDD, JavaBDD-C, JSylvan, DD-BDD, CUDD, Sylvan, OxiDD-BDD, Adiar-BDD.
+**Cumulative nodes created.** No counter from Adiar-BDD.
 
-**Manager-resident nodes at end.** No counter from JDD, JSylvan, Sylvan, Adiar-BDD. Partial counts from NDD-Origin.
+**Manager-resident nodes at end.** No counter from Adiar-BDD.
 
 ![Game of Life Runtime](game-of-life/figures/game-of-life_time_sec.png)
 
@@ -110,9 +112,9 @@ Missing points
 - 10x4 · NDD-Origin (skipped)
 - 11x4 · NDD-Origin (skipped)
 
-**Cumulative nodes created.** No counter from JavaBDD, JavaBDD-C, JSylvan, DD-BDD, CUDD, Sylvan, OxiDD-BDD, Adiar-BDD.
+**Cumulative nodes created.** No counter from Adiar-BDD.
 
-**Manager-resident nodes at end.** No counter from JDD, JSylvan, Sylvan, Adiar-BDD.
+**Manager-resident nodes at end.** No counter from Adiar-BDD.
 
 ![Hamiltonian Cycle Runtime](hamiltonian-cycle/figures/hamiltonian-cycle_time_sec.png)
 
@@ -131,9 +133,9 @@ Missing points
 
 [Raw measurements](knights-tour/metrics.csv)
 
-**Cumulative nodes created.** No counter from JavaBDD, JavaBDD-C, JSylvan, DD-BDD, CUDD, Sylvan, OxiDD-BDD, Adiar-BDD.
+**Cumulative nodes created.** No counter from Adiar-BDD.
 
-**Manager-resident nodes at end.** No counter from JDD, JSylvan, Sylvan, Adiar-BDD. Partial counts from NDD-Origin.
+**Manager-resident nodes at end.** No counter from Adiar-BDD.
 
 ![Knight's Tour Runtime](knights-tour/figures/knights-tour_time_sec.png)
 
@@ -156,9 +158,9 @@ Missing points
 
 - 960 · NDD-Origin (oom)
 
-**Cumulative nodes created.** No counter from JavaBDD, JavaBDD-C, JSylvan, DD-BDD, CUDD, Sylvan, OxiDD-BDD, Adiar-BDD.
+**Cumulative nodes created.** No counter from Adiar-BDD.
 
-**Manager-resident nodes at end.** No counter from JDD, JSylvan, Sylvan, Adiar-BDD. Partial counts from NDD-Origin.
+**Manager-resident nodes at end.** No counter from Adiar-BDD.
 
 ![CNF Compilation Runtime](cnf/figures/cnf_time_sec.png)
 
@@ -186,9 +188,9 @@ Missing points
 - 2048 · NDD-Origin (skipped)
 - 2560 · NDD-Origin (skipped), JDD (timeout)
 
-**Cumulative nodes created.** No counter from JavaBDD, JavaBDD-C, JSylvan, DD-BDD, CUDD, Sylvan, OxiDD-BDD, Adiar-BDD.
+**Cumulative nodes created.** No counter from Adiar-BDD.
 
-**Manager-resident nodes at end.** No counter from JDD, JSylvan, Sylvan, Adiar-BDD.
+**Manager-resident nodes at end.** No counter from Adiar-BDD.
 
 ![Picotrav Runtime](picotrav/figures/picotrav_time_sec.png)
 
@@ -214,9 +216,9 @@ Missing points
 - 1536 · NDD-Origin (skipped)
 - 2048 · NDD-Origin (skipped)
 
-**Cumulative nodes created.** No counter from JavaBDD, JavaBDD-C, JSylvan, DD-BDD, CUDD, Sylvan, OxiDD-BDD, Adiar-BDD.
+**Cumulative nodes created.** No counter from Adiar-BDD.
 
-**Manager-resident nodes at end.** No counter from JDD, JSylvan, Sylvan, Adiar-BDD.
+**Manager-resident nodes at end.** No counter from Adiar-BDD.
 
 ![QBF Runtime](qbf/figures/qbf_time_sec.png)
 
@@ -243,9 +245,9 @@ Missing points
 - 60-or · NDD-Origin (skipped)
 - 64-or · NDD-Origin (skipped)
 
-**Cumulative nodes created.** No counter from JavaBDD, JavaBDD-C, JSylvan, DD-BDD, CUDD, Sylvan, OxiDD-BDD, Adiar-BDD.
+**Cumulative nodes created.** No counter from Adiar-BDD.
 
-**Manager-resident nodes at end.** No counter from JDD, JSylvan, Sylvan, Adiar-BDD. Partial counts from NDD-Origin.
+**Manager-resident nodes at end.** No counter from Adiar-BDD.
 
 ![Apply Runtime](apply/figures/apply_time_sec.png)
 
@@ -275,9 +277,9 @@ Missing points
 - 50-prev · NDD-Origin (skipped)
 - 56-prev · NDD-Origin (skipped)
 
-**Cumulative nodes created.** No counter from JavaBDD, JavaBDD-C, JSylvan, DD-BDD, CUDD, Sylvan, OxiDD-BDD, Adiar-BDD.
+**Cumulative nodes created.** No counter from Adiar-BDD.
 
-**Manager-resident nodes at end.** No counter from JDD, JSylvan, Sylvan, Adiar-BDD.
+**Manager-resident nodes at end.** No counter from Adiar-BDD.
 
 ![RelProd Runtime](relprod/figures/relprod_time_sec.png)
 
@@ -306,9 +308,9 @@ Missing points
 - 40 · NDD-Origin (skipped)
 - 52 · NDD-Origin (skipped)
 
-**Cumulative nodes created.** No counter from JavaBDD, JavaBDD-C, JSylvan, DD-BDD, CUDD, Sylvan, OxiDD-BDD, Adiar-BDD.
+**Cumulative nodes created.** No counter from Adiar-BDD.
 
-**Manager-resident nodes at end.** No counter from JDD, JSylvan, Sylvan, Adiar-BDD.
+**Manager-resident nodes at end.** No counter from Adiar-BDD.
 
 ![McNet Runtime](mcnet/figures/mcnet_time_sec.png)
 

@@ -31,5 +31,5 @@ public final class JSylvanBackend implements JavaBackend {
     }
     public double count(Object value) { return JSylvan.satcount((Long) value, variableSet); }
     public long nodes(Object value) { return JSylvan.nodecount((Long) value); }
-    public long[] counters() { return new long[] {-1, -1, -1, -1}; }
+    public long[] counters() { return new long[] {-1, JSylvan.getNodesCreated(), -1, JSylvan.getTableUsed()}; }
 }

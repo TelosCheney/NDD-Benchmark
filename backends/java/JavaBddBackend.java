@@ -1,5 +1,7 @@
 import net.sf.javabdd.BDD;
 import net.sf.javabdd.BDDFactory;
+import net.sf.javabdd.BuDDyFactory;
+import net.sf.javabdd.JFactory;
 
 public final class JavaBddBackend implements JavaBackend {
     private final BDDFactory factory;
@@ -36,5 +38,9 @@ public final class JavaBddBackend implements JavaBackend {
         int nodes = ((BDD) value).nodeCount();
         return nodes == 0 ? 1 : nodes + 2;
     }
-    public long[] counters() { return new long[] {-1, -1, -1, factory.getNodeNum()}; }
+    public long[] counters() {
+        long created = factory instanceof BuDDyFactory ? ((BuDDyFactory) factory).getProducedNodeNum()
+                                                      : ((JFactory) factory).getProducedNodeNum();
+        return new long[] {-1, created, -1, factory.getNodeNum()};
+    }
 }

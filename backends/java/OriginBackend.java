@@ -37,6 +37,8 @@ public final class OriginBackend implements JavaBackend {
         return seen.size();
     }
     public long[] counters() {
-        return new long[] {NDD.getTotalCreated(), jdd.bdd.NodeTable.mkCount, NDD.getNodeCount(), -1};
+        jdd.bdd.BDD labels = NDD.getBDDEngine();
+        return new long[] {NDD.getTotalCreated(), jdd.bdd.NodeTable.mkCount, NDD.getNodeCount(),
+                           labels.debug_table_size() - labels.debug_free_nodes_count()};
     }
 }

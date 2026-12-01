@@ -44,6 +44,9 @@ public final class JSylvanNQueens {
                 RunResult result = solve(size);
                 System.out.printf("NQUEENS_METRICS n=%d solutions=%.0f nodes_created=%d nodes_alive=%d%n",
                         size, result.solutions, result.nodesCreated, result.nodesAlive);
+                if ("1".equals(System.getenv("NDD_BENCH_NODE_STATS"))) {
+                    System.err.println("NDD_BDD_NODES_ALIVE " + JSylvan.getTableUsed());
+                }
             }
         } finally {
             JSylvan.quit();

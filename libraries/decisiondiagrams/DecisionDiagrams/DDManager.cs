@@ -74,6 +74,10 @@ namespace DecisionDiagrams
         /// </summary>
         private int index = 1;
 
+        private long collectedNodes;
+
+        internal long NodesCreated => this.collectedNodes + this.index - 1;
+
         /// <summary>
         /// The size of the memory pool that holds unique nodes.
         /// </summary>
@@ -1910,6 +1914,7 @@ namespace DecisionDiagrams
             PrintDebug($"[DD] Garbage collection: handle table size now {this.handleTable.Count}");
 
             // set the new free index
+            this.collectedNodes += this.index - nextFree;
             this.index = nextFree;
 
             var fractionRetained = this.index / (double)this.MemoryPool.Length;

@@ -6,7 +6,7 @@ This suite evaluates Node Decision Diagrams (NDDs) against BDD implementations o
 
 **[Raw measurements](results/metrics.csv) · [All figures](results/README.md) · [Run configuration](results/run.json)**
 
-The figure gallery includes linear and logarithmic plots for runtime and peak RSS, plus cumulative node creation and final manager-resident node counts for every workload.
+The figure gallery includes linear and logarithmic plots for runtime and peak RSS, plus cumulative node creation and final manager-resident node counts for every workload. [Node statistics CSV](results/node-statistics.csv)
 
 [Implementations](#implementations) · [Workloads](#workloads-and-inputs) · [Results](#results) · [Reproduce](#reproduce)
 
@@ -89,7 +89,9 @@ In Apply OR at 64 variables, NDD spent 36.0 ms in the timed operation and 215 ms
 - N-Queens times include initialization. Its original JavaBDD and JSylvan entry points use process wall time. Apply and RelProd plot the timed operation separately from end-to-end wall time. McNet includes symbolic model construction.
 - The published table uses one observation per configuration. The release ran on an Intel Core i7-14700KF under Linux with the toolchain versions recorded in the manifest. Scale selection uses measured NDD timings and known-answer checks. Apply and RelProd keep their countable inputs within the verification range, so the operations remain in the tens of milliseconds. QBF's largest tested instance took 1.68 s in NDD. These series describe the supplied input families. [Run configuration](results/run.json) · [Scale manifest](suite/release-scales.json) · [Calibration notes](suite/release-calibration.md)
 
-The raw CSV has one row per workload, instance, implementation and repetition. `time_sec` is the runtime used in the comparison plots, `wall_sec` covers the whole process and `max_rss_kb` is peak RSS in KiB. The `ndd_nodes_*` and `bdd_nodes_*` columns separate outer and label nodes for the NDD engines where the workload reports them. `status` and `detail` explain missing measurements, and `stdout` and `stderr` locate the per-case logs. [Raw CSV](results/metrics.csv)
+The raw CSV has one row per workload, instance, implementation and repetition. `time_sec` is the runtime used in the comparison plots, `wall_sec` covers the whole process and `max_rss_kb` is peak RSS in KiB. `status` and `detail` explain missing measurements, and `stdout` and `stderr` locate the per-case logs. [Raw CSV](results/metrics.csv)
+
+The node statistics table fills missing counters from a targeted replay of successful configurations. Its source columns identify the original and supplemental counts. The `ndd_nodes_*` and `bdd_nodes_*` fields distinguish outer nodes from label BDD nodes. Adiar's `nodes_written` measures writes to external node files and has its own column. The replay validates answers against the release and publishes node counters only. [Node statistics](results/node-statistics.csv) · [Replay configuration](results/node-statistics.json)
 
 The run configuration links the validated reruns that supplied official rows. JavaBDD-C uses the standard node layout. Completed DD-BDD measurements use the count-cache reset on node-pool changes. The Hamiltonian Cycle rerun validated the wide-diagram counts across five affected backends, including 3,846 solutions at 11×4. [Run configuration](results/run.json) · [JavaBDD-C capacity](results/diagnostics/javabdd-c/README.md) · [DD-BDD count cache](results/diagnostics/dd-bdd/README.md) · [Hamiltonian Cycle counts](results/diagnostics/hamiltonian-cycle/README.md)
 
@@ -123,6 +125,8 @@ scripts/container benchmarks/nqueens/scripts/run --profile scale --instance 11 1
 ```
 
 `--no-build` uses the native workload executables already built for the selected tasks. The release inputs are bundled or generated offline. External corpora for other profiles can be imported with `scripts/fetch_data.py`.
+
+Use `scripts/container python3 scripts/supplement_node_counts.py --jobs 6` to reproduce the supplemental node statistics. It reads the released performance CSV and writes its checkpoints and output table under `.build/node-supplement/`. `--targets` selects backends, and `--memory-mib` sets the scheduling budget for concurrent processes.
 
 ## Repository layout and provenance
 

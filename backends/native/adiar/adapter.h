@@ -1,5 +1,6 @@
 #include <cassert>
 #include <cstdlib>
+#include <iostream>
 #include <string>
 #include <string_view>
 
@@ -32,7 +33,12 @@ public:
   int
   run(const F& f)
   {
-    return f();
+    const int result = f();
+#ifdef NDD_NODE_STATS
+    std::cerr << "DD_NODES_WRITTEN " << adiar::internal::to_string(adiar::statistics_get().node_file.push_node)
+              << "\n";
+#endif
+    return result;
   }
 
   // Statistics

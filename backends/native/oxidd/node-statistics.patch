@@ -1,0 +1,10 @@
+--- a/crates/oxidd-manager-index/src/manager.rs
++++ b/crates/oxidd-manager-index/src/manager.rs
+@@ -111,0 +112 @@
++    nodes_created: AtomicU64,
+@@ -573,0 +575 @@
++                self.nodes_created.fetch_add(1, Relaxed);
+@@ -1998,0 +2001 @@
++            eprintln!("DD_CREATED_NODES {}", self.0.nodes_created.load(Relaxed));
+@@ -2210,0 +2214 @@
++        nodes_created: AtomicU64::new(0),

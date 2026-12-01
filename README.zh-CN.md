@@ -6,7 +6,7 @@
 
 **[原始测量 CSV](results/metrics.csv) · [全部图表](results/README.md) · [运行配置](results/run.json)**
 
-每个任务都有六张基础图。运行时间和峰值 RSS 各提供线性图与对数图，另有累计创建节点和结束时驻留节点的对比图。
+每个任务都有六张基础图。运行时间和峰值 RSS 各提供线性图与对数图，另有累计创建节点和结束时驻留节点的对比图。 [节点统计 CSV](results/node-statistics.csv)
 
 [参测库](#参测库) · [测试项目和输入](#测试项目和输入) · [结果解读](#结果解读) · [运行方法](#运行方法)
 
@@ -89,7 +89,9 @@ Apply OR 的 64 变量档中，NDD 的操作耗时为 36.0 毫秒，进程总耗
 - N-Queens 包含初始化，原 JavaBDD 和 JSylvan 入口使用进程总耗时。Apply 和 RelProd 分开画纯运算时间和进程总耗时，McNet 包含转移系统构建。
 - 发布表中的每个配置保留一次实测。运行环境为 Intel Core i7-14700KF 和 Linux，工具链版本见运行配置。规模结合 NDD 实测耗时和已知答案选择。Apply 和 RelProd 为保留可核对的整数解数，将操作规模限制在几十毫秒量级。QBF 最大档的 NDD 用时为 1.68 秒。结果对应本仓库给出的实例族。 [运行配置](results/run.json) · [尺度清单](suite/release-scales.json) · [校准记录](suite/release-calibration.md)
 
-原始 CSV 每行对应一个任务、实例、后端和测量轮次。`time_sec` 是对比图使用的用时，`wall_sec` 覆盖整个进程，`max_rss_kb` 是以 KiB 计的峰值 RSS。任务提供节点统计时，`ndd_nodes_*` 和 `bdd_nodes_*` 分别记录 NDD 外层节点和标签 BDD 节点。`status` 和 `detail` 说明缺测原因，`stdout` 和 `stderr` 指向单项日志。 [原始 CSV](results/metrics.csv)
+原始 CSV 每行对应一个任务、实例、后端和测量轮次。`time_sec` 是对比图使用的用时，`wall_sec` 覆盖整个进程，`max_rss_kb` 是以 KiB 计的峰值 RSS。`status` 和 `detail` 说明缺测原因，`stdout` 和 `stderr` 指向单项日志。 [原始 CSV](results/metrics.csv)
+
+节点统计表用定点补测填充已成功配置的缺失计数，来源列标明是原批次还是补测。`ndd_nodes_*` 和 `bdd_nodes_*` 分别记录 NDD 外层节点和标签 BDD 节点。Adiar 的 `nodes_written` 单列记录写入外存文件的节点条目数。补测核对原批次答案，只发布节点计数。 [节点统计](results/node-statistics.csv) · [补测配置](results/node-statistics.json)
 
 运行配置链接了正式测量采用的重跑批次。JavaBDD-C 使用标准节点布局。DD-BDD 的成功测量采用了计数缓存修复。Hamiltonian Cycle 针对五个受影响的后端复验了宽图计数，11×4 的解数为 3,846。 [运行配置](results/run.json) · [JavaBDD-C 变量容量](results/diagnostics/javabdd-c/README.md) · [DD-BDD 计数缓存](results/diagnostics/dd-bdd/README.md) · [Hamiltonian Cycle 计数](results/diagnostics/hamiltonian-cycle/README.md)
 
@@ -123,6 +125,8 @@ scripts/container benchmarks/nqueens/scripts/run --profile scale --instance 11 1
 ```
 
 `--no-build` 复用已有的原生任务二进制。发布批次的输入随仓提供或离线生成，其他 profile 可用 `scripts/fetch_data.py` 导入数据。
+
+可用 `scripts/container python3 scripts/supplement_node_counts.py --jobs 6` 复现节点补测。脚本读取发布的性能 CSV，把断点和节点表写到 `.build/node-supplement/`。`--targets` 选择后端，`--memory-mib` 设置并行任务的内存调度预算。
 
 ## 目录和来源
 

@@ -1,0 +1,37 @@
+{
+  "batches": [
+    {
+      "stage": "main",
+      "baseline_sha256": "4214310d85c039ed98c8b9a341b44528b5a46855c9d786aa2066b87dcbb07fa8",
+      "jobs": 6,
+      "rss_budget_mib": 12800,
+      "process_timeout": 500,
+      "scope": "In-memory backends with missing counters"
+    },
+    {
+      "stage": "Adiar file counters",
+      "baseline_sha256": "4214310d85c039ed98c8b9a341b44528b5a46855c9d786aa2066b87dcbb07fa8",
+      "process_timeout": 500,
+      "jobs": 2,
+      "rss_budget_mib": 3600,
+      "targets": [
+        "Adiar-BDD"
+      ],
+      "scope": "Successful release cases with missing comparable node counters, plus Adiar node-file writes"
+    },
+    {
+      "stage": "Three DD-BDD large cases",
+      "baseline_sha256": "4214310d85c039ed98c8b9a341b44528b5a46855c9d786aa2066b87dcbb07fa8",
+      "process_timeout": 500,
+      "jobs": 1,
+      "rss_budget_mib": 12800,
+      "targets": [
+        "DD-BDD"
+      ],
+      "scope": "Successful release cases with missing comparable node counters, plus Adiar node-file writes"
+    }
+  ],
+  "supplemental_cases": 525,
+  "adiar_metric": "node_file.push_node, count of nodes written to disk files",
+  "performance_results": "unchanged"
+}

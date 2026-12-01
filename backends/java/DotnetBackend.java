@@ -16,6 +16,7 @@ public final class DotnetBackend implements JavaBackend {
     private static native double countHandle(long value);
     private static native long nodeCount(long value);
     private static native long resident();
+    private static native long created();
 
     public Object constant(boolean value) { return constantHandle(value); }
     public Object variable(int index) { return variableHandle(index); }
@@ -29,5 +30,5 @@ public final class DotnetBackend implements JavaBackend {
     public Object exists(Object value, int variable) { return existsHandle((Long) value, variable); }
     public double count(Object value) { return countHandle((Long) value); }
     public long nodes(Object value) { return nodeCount((Long) value); }
-    public long[] counters() { return new long[] {-1, -1, -1, resident()}; }
+    public long[] counters() { return new long[] {-1, created(), -1, resident()}; }
 }

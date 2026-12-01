@@ -23,5 +23,7 @@ public final class JddBackend implements JavaBackend {
         int nodes = bdd.nodeCount((Integer) value);
         return nodes == 0 ? 1 : nodes + 2;
     }
-    public long[] counters() { return new long[] {-1, NodeTable.mkCount, -1, -1}; }
+    public long[] counters() {
+        return new long[] {-1, NodeTable.mkCount, -1, bdd.debug_table_size() - bdd.debug_free_nodes_count()};
+    }
 }

@@ -279,7 +279,7 @@ Java_jsylvan_JSylvan_gc(JNIEnv *env, jclass cl)
 }
 
 JNIEXPORT jlong JNICALL
-Java_jsylvan_Jsylvan_getTableUsed(JNIEnv *env, jclass cl)
+Java_jsylvan_JSylvan_getTableUsed(JNIEnv *env, jclass cl)
 {
     LACE_ME;
     size_t res;
@@ -290,7 +290,7 @@ Java_jsylvan_Jsylvan_getTableUsed(JNIEnv *env, jclass cl)
 }
 
 JNIEXPORT jlong JNICALL
-Java_jsylvan_Jsylvan_getTableSize(JNIEnv *env, jclass cl)
+Java_jsylvan_JSylvan_getTableSize(JNIEnv *env, jclass cl)
 {
     LACE_ME;
     size_t res;

@@ -40,6 +40,8 @@ CHARTS = (
     ("nodes_alive", "Nodes alive", "结束时驻留节点", False),
 )
 NODE_METRICS = {"nodes_created": "Cumulative nodes created", "nodes_alive": "Manager-resident nodes at end"}
+NODE_FIELDS = ("nodes_created", "nodes_alive", "ndd_nodes_created", "ndd_nodes_alive",
+               "bdd_nodes_created", "bdd_nodes_alive")
 COLORS = get_implementation_colors(ORIGINAL_BACKENDS)
 COLORS.update({"NDD": "#687800", "NDD-Origin": "#007b8e", "OxiDD-BDD": "#9e391c",
                "Sylvan": "#28665b", "Adiar-BDD": "#334663"})
@@ -80,15 +82,17 @@ def node_counts(samples, metric, backend):
         bdd = row.get(f"bdd_{metric}")
         if backend in {"NDD", "NDD-Origin"}:
             outer = row.get(f"ndd_{metric}")
-            if bdd and outer:
+            if bdd not in (None, "") and outer not in (None, ""):
                 complete.append((int(bdd), int(outer)))
-            elif bdd or outer:
+            elif bdd not in (None, "") or outer not in (None, ""):
                 partial.append((int(bdd or 0), int(outer or 0)))
         else:
             legacy_result_size = (metric == "nodes_alive" and row["benchmark"] == "nqueens"
                                   and backend in {"JavaBDD", "JSylvan"})
-            count = bdd if legacy_result_size else row.get(metric) or bdd
-            if count:
+            count = None if legacy_result_size else row.get(metric)
+            if count in (None, ""):
+                count = bdd
+            if count not in (None, ""):
                 complete.append((int(count), 0))
     values = complete or partial
     if values:
@@ -224,8 +228,15 @@ def draw(task, series, column, title, log, path, *, memoized_origin=False):
     plt.close(fig)
 
 
-def gallery(output, rows, optimized=False, release=False):
+def gallery(output, rows, optimized=False, release=False, nodes_only=False):
     tasks = [task for task in WORKLOADS if task in rows]
+    node_table = output / "node-statistics.csv"
+    supplemented = {}
+    if node_table.is_file():
+        with node_table.open(newline="") as stream:
+            for row in csv.DictReader(stream):
+                key = row["benchmark"], row["instance"], row["implementation"], row["repeat"]
+                supplemented[key] = {field: row[field] for field in NODE_FIELDS}
     links = []
     for task in tasks:
         title = TITLES[task]
@@ -292,6 +303,8 @@ def gallery(output, rows, optimized=False, release=False):
             "Node charts compare cumulative creation counts and nodes still resident in the manager at the end. "
             "Solid segments show BDD nodes, including labels in NDD. Lighter segments show outer NDD nodes. "
             "Hatching marks a partial count. Blank node slots include successful runs whose backends did not report that counter.", "",
+            *(["[Node statistics CSV](node-statistics.csv) records which counts came from the original run or the "
+               "supplemental replay. Adiar's on-disk node writes are recorded in `nodes_written`.", ""] if supplemented else []),
             *([" · ".join(diagnostics), ""] if diagnostics else []),
             " · ".join(links), "",
             "| Workload | Axis | Instances | NDD at first and last instance |",
@@ -303,7 +316,10 @@ def gallery(output, rows, optimized=False, release=False):
         figures = directory / "figures"
         figures.mkdir(parents=True, exist_ok=True)
         data = rows[task]
-        plotted, incomplete = qualify(data)
+        plotted, incomplete = qualify([
+            {**row, **supplemented.get((task, row["instance"], row["implementation"], row["repeat"]), {})}
+            for row in data
+        ])
         spans, durations = [], []
         for operation, points in plotted.items():
             labels = (", " if release else "、").join(name.split("-", 1)[0].replace("x", "×") for _, name, _ in points)
@@ -313,12 +329,13 @@ def gallery(output, rows, optimized=False, release=False):
             durations.append(f"{operation} {duration}" if operation else duration)
         axis = AXES[task][0 if release else 1]
         headers.append(f"| {TITLES[task]} | {axis} | {' / '.join(spans)} | {' / '.join(durations)} |")
-        with (directory / "metrics.csv").open("w", newline="") as stream:
-            writer = csv.DictWriter(stream, COLUMNS)
-            writer.writeheader()
-            for row in data:
-                relative = {key: f"../{row[key]}" for key in ("stdout", "stderr") if row[key]}
-                writer.writerow({**row, **relative})
+        if not nodes_only:
+            with (directory / "metrics.csv").open("w", newline="") as stream:
+                writer = csv.DictWriter(stream, COLUMNS)
+                writer.writeheader()
+                for row in data:
+                    relative = {key: f"../{row[key]}" for key in ("stdout", "stderr") if row[key]}
+                    writer.writerow({**row, **relative})
         csv_label = "Raw measurements" if release else "逐次测量 CSV"
         sections.extend(["", f"## {TITLES[task]}", "", f"[{csv_label}]({task}/metrics.csv)", ""])
         if task == "game-of-life" and memoized_life:
@@ -327,10 +344,10 @@ def gallery(output, rows, optimized=False, release=False):
         if task == "nqueens":
             sections.extend([
                 "The original JavaBDD and JSylvan entry points use the CSV's `nodes_alive` field for the final "
-                "result diagram size. Their manager-resident counts are unavailable in this run. "
+                "result diagram size. The node figure uses manager-resident counts from the supplemental replay when available. "
                 "The historical NDD entry points sample residency after their final garbage collection.", "",
             ] if release else [
-                "JavaBDD 和 JSylvan 的原入口将结果图节点数写入 CSV 的 `nodes_alive`。本批没有这两个后端的管理器驻留计数。"
+                "JavaBDD 和 JSylvan 的原入口将结果图节点数写入 CSV 的 `nodes_alive`。图中使用补测获得的管理器驻留节点数。"
                 "两版 NDD 的历史入口在最后一次垃圾回收后采样驻留节点数。", "",
             ])
         if incomplete:
@@ -363,8 +380,9 @@ def gallery(output, rows, optimized=False, release=False):
             charts += (("wall_sec", "Process wall time", "进程总耗时（对数）", True),)
         for column, title, caption, log in charts:
             filename = f"{task}_{column}{'_log' if log else ''}.png"
-            draw(task, plotted, column, title, log, figures / filename,
-                 memoized_origin=task == "game-of-life" and memoized_life)
+            if not nodes_only or column in NODE_METRICS:
+                draw(task, plotted, column, title, log, figures / filename,
+                     memoized_origin=task == "game-of-life" and memoized_life)
             label = title + (" (log scale)" if log else "") if release else caption
             sections.extend([f"![{TITLES[task]} {label}]({task}/figures/{filename})", ""])
         if output == ROOT / "results/scale":
@@ -380,6 +398,7 @@ def main():
     parser.add_argument("output", type=Path, help="Directory containing the scale run's metrics.csv")
     parser.add_argument("--optimized", action="store_true", help="Publish the optimized revisions of the common scale workloads")
     parser.add_argument("--release", action="store_true", help="Publish the final measurement matrix in English")
+    parser.add_argument("--nodes-only", action="store_true", help="Refresh the node figures and gallery index")
     args = parser.parse_args()
     output = args.output.resolve()
     rows = defaultdict(list)
@@ -390,7 +409,7 @@ def main():
         parser.error("metrics.csv is empty")
     for task, data in rows.items():
         print(task, dict(Counter(row["status"] for row in data)))
-    gallery(output, rows, optimized=args.optimized, release=args.release)
+    gallery(output, rows, optimized=args.optimized, release=args.release, nodes_only=args.nodes_only)
 
 
 if __name__ == "__main__":

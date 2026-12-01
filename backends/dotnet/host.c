@@ -16,6 +16,7 @@ static intptr_t (*exists)(intptr_t, int);
 static double (*count)(intptr_t);
 static int64_t (*nodes)(intptr_t);
 static int64_t (*resident)(void);
+static int64_t (*created)(void);
 
 JNIEXPORT void JNICALL Java_DotnetBackend_initialize(JNIEnv *env, jclass cls, jint variables, jboolean cbd)
 {
@@ -53,6 +54,7 @@ JNIEXPORT void JNICALL Java_DotnetBackend_initialize(JNIEnv *env, jclass cls, ji
     LOAD(count, "Count")
     LOAD(nodes, "Nodes")
     LOAD(resident, "Resident")
+    LOAD(created, "Created")
 #undef LOAD
     init(variables, cbd != 0);
     return;
@@ -72,3 +74,4 @@ JNIEXPORT jlong JNICALL Java_DotnetBackend_existsHandle(JNIEnv *env, jclass cls,
 JNIEXPORT jdouble JNICALL Java_DotnetBackend_countHandle(JNIEnv *env, jclass cls, jlong v) { return count(v); }
 JNIEXPORT jlong JNICALL Java_DotnetBackend_nodeCount(JNIEnv *env, jclass cls, jlong v) { return nodes(v); }
 JNIEXPORT jlong JNICALL Java_DotnetBackend_resident(JNIEnv *env, jclass cls) { return resident(); }
+JNIEXPORT jlong JNICALL Java_DotnetBackend_created(JNIEnv *env, jclass cls) { return created(); }

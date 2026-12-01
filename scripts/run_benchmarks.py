@@ -229,6 +229,9 @@ def run_case(case, target, repeat, executable, env, args, output, timeout):
             row.update({key: fields[key] for key in ("nodes_created", "nodes_alive",
                        "ndd_nodes_created", "ndd_nodes_alive", "bdd_nodes_created", "bdd_nodes_alive")
                         if key in fields})
+            manager = re.search(r"^NDD_BDD_NODES_ALIVE (\d+)$", err, re.M)
+            if manager:
+                row["bdd_nodes_alive"] = int(manager[1])
             row.update(time_sec=fields["seconds"] if original_ndd else row["wall_sec"], result=fields["solutions"],
                        result_precision="exact")
             return dict(row, status="ok") if fields["solutions"] == case.expected else dict(

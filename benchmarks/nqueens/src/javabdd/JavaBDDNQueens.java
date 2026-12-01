@@ -31,6 +31,9 @@ public final class JavaBDDNQueens {
         System.out.printf(
             "NQUEENS_METRICS n=%d solutions=%.0f nodes_created=%d nodes_alive=%d seconds=%.6f%n",
             size, solutions, nodesCreated, nodesAlive, seconds);
+        if ("1".equals(System.getenv("NDD_BENCH_NODE_STATS"))) {
+            System.err.println("NDD_BDD_NODES_ALIVE " + factory.getNodeNum());
+        }
 
         freeAll();
         factory.done();

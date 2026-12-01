@@ -118,7 +118,13 @@ public:
   inline int
   run(const std::function<int()>& f)
   {
-    return RUN(lace_lambda, &f);
+    const int result = RUN(lace_lambda, &f);
+#ifdef NDD_NODE_STATS
+    sylvan::sylvan_stats_t statistics;
+    RUN(sylvan::sylvan_stats_snapshot, &statistics);
+    std::cerr << "DD_CREATED_NODES " << statistics.counters[sylvan::BDD_NODES_CREATED] << "\n";
+#endif
+    return result;
   }
 
   // BDD Operations
@@ -358,7 +364,13 @@ public:
   inline size_t
   allocated_nodes()
   {
+#ifdef NDD_NODE_STATS
+    size_t used = 0;
+    RUN(sylvan::sylvan_table_usage, &used, nullptr);
+    return used;
+#else
     return 0;
+#endif
   }
 
   void
