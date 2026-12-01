@@ -10,12 +10,10 @@ from pathlib import Path
 from statistics import median
 
 from matplotlib.lines import Line2D
+from matplotlib.patches import Patch
 from matplotlib.ticker import EngFormatter, FuncFormatter, LogLocator, NullLocator, ScalarFormatter
 
-from plot_results import (
-    NAMES, NDD_PARALLEL_COLOR, NDD_PARALLEL_MARKER, ORIGINAL_BACKENDS, get_implementation_colors,
-    get_implementation_markers, lighten_color, plt,
-)
+from plot_results import NAMES, plt
 from run_benchmarks import COLUMNS, MAIN_TARGETS, NDD_TARGETS, ROOT, WORKLOADS
 
 AXES = {
@@ -43,19 +41,26 @@ CHARTS = (
 NODE_METRICS = {"nodes_created": "Cumulative nodes created", "nodes_alive": "Manager-resident nodes at end"}
 NODE_FIELDS = ("nodes_created", "nodes_alive", "ndd_nodes_created", "ndd_nodes_alive",
                "bdd_nodes_created", "bdd_nodes_alive")
-COLORS = get_implementation_colors(ORIGINAL_BACKENDS)
-COLORS.update({"NDD": "#687800", "NDD-Origin": "#007b8e", "OxiDD-BDD": "#9e391c",
-               "Sylvan": "#28665b", "Adiar-BDD": "#334663", "NDD-Parallel": NDD_PARALLEL_COLOR})
-MARKERS = get_implementation_markers(ORIGINAL_BACKENDS)
-MARKERS.update({"OxiDD-BDD": "P", "Sylvan": "<", "Adiar-BDD": "h", "NDD-Parallel": NDD_PARALLEL_MARKER})
+NDD_COLORS = {"NDD": "#005b91", "NDD-Parallel": "#a33661", "NDD-Origin": "#9a5808"}
+REFERENCE_COLOR = "#626d7a"
+MARKERS = dict(zip(MAIN_TARGETS, ("o", "D", "s", "^", "v", ">", "<", "P", "h", "+", "x", "*", "p")))
+REFERENCE_DASHES = ((4, 2), (1, 2), (5, 2, 1, 2), (2, 2))
+BDD_FILL, OUTER_FILL = "#536679", "#dfe8ef"
+GRID_TASKS = {"game-of-life", "hamiltonian-cycle", "knights-tour"}
 
 
 def style(backend):
-    marker = MARKERS[backend]
-    marker = marker if isinstance(marker, dict) else {"marker": marker}
-    return dict(marker, color=COLORS[backend], label=backend, linewidth=2 if backend in
-                NDD_TARGETS else 1.35, markersize=5, markeredgewidth=1.1,
-                linestyle="--" if backend in {"OxiDD-BDD", "Sylvan", "Adiar-BDD"} else "-")
+    focus = backend in NDD_COLORS
+    dashes = REFERENCE_DASHES[MAIN_TARGETS.index(backend) % len(REFERENCE_DASHES)]
+    return dict(marker=MARKERS[backend], color=NDD_COLORS.get(backend, REFERENCE_COLOR),
+                label=backend, linewidth=2 if focus else 1.1, markersize=5.5 if focus else 4.7,
+                markeredgewidth=1.25 if focus else 0.9, markerfacecolor="none",
+                linestyle="-" if focus else (0, dashes), alpha=0.86 if focus else 0.53,
+                zorder=4 if focus else 3)
+
+
+def instance_label(task, size, name):
+    return name.replace("x", "×") if task in GRID_TASKS else str(size)
 
 
 def positive(row, key):
@@ -101,32 +106,58 @@ def node_counts(samples, metric, backend):
     return None
 
 
-def draw_node_bars(ax, points, metric):
-    width = 0.86 / len(MAIN_TARGETS)
-    totals = []
-    for group_index, (_, _, backends) in enumerate(points):
-        for index, backend in enumerate(MAIN_TARGETS):
-            counts = node_counts(backends[backend], metric, backend)
+def wide_range(values):
+    return bool(values) and min(values) > 0 and max(values) / min(values) >= 100
+
+
+def draw_node_trends(ax, composition, locations, points, metric, geometric_x, use_log):
+    for backend in MAIN_TARGETS:
+        values = [node_counts(group[backend], metric, backend) for _, _, group in points]
+        totals = [sum(counts[:2]) if counts is not None and not counts[2] else math.nan for counts in values]
+        ax.plot(locations, totals, **style(backend))
+        for x, counts in zip(locations, values):
+            if counts is not None and counts[2]:
+                ax.plot(x, sum(counts[:2]), marker="x", color=style(backend)["color"], alpha=0.72, zorder=5)
+    if use_log:
+        ax.set_yscale("log")
+        ax.yaxis.set_major_locator(LogLocator(base=10, subs=(1, 3), numticks=17))
+        ax.yaxis.set_minor_locator(NullLocator())
+    else:
+        ax.set_ylim(bottom=0)
+    ax.yaxis.set_major_formatter(EngFormatter(sep=""))
+    ax.set_ylabel("Nodes" + (" (log scale)" if use_log else ""))
+
+    position = [math.log2(x) for x in locations] if geometric_x else locations
+    half = 0.32 * min(right - left for left, right in zip(position, position[1:]))
+    padding = max(1.14 * half, 0.055 * (position[-1] - position[0]))
+    low, high = position[0] - padding, position[-1] + padding
+    if geometric_x:
+        low, high = 2 ** low, 2 ** high
+    ax.set_xlim(low, high)
+    for y, backend in enumerate(NDD_COLORS):
+        for x, center, (_, _, group) in zip(locations, position, points):
+            counts = node_counts(group[backend], metric, backend)
             if counts is None:
                 continue
             bdd, outer, partial = counts
-            x = group_index + (index - (len(MAIN_TARGETS) - 1) / 2) * width
-            color = COLORS[backend]
-            decoration = {"hatch": "///", "edgecolor": color, "linewidth": 0.7} if partial else {}
-            if bdd:
-                ax.bar(x, bdd, width * 0.88, color=color, **decoration)
-            if outer:
-                ax.bar(x, outer, width * 0.88, bottom=bdd, color=lighten_color(color, 0.45), **decoration)
-            if bdd == outer == 0:
-                ax.plot(x, 0, marker="_", color=color)
-            totals.append(bdd + outer)
-    use_log = bool(totals) and min(totals) > 0 and max(totals) / min(totals) >= 100
-    if use_log:
-        ax.set_yscale("log")
-    else:
-        ax.set_ylim(bottom=0)
-    ax.yaxis.set_major_formatter(EngFormatter())
-    ax.set_ylabel(NODE_METRICS[metric] + (" (log scale)" if use_log else ""))
+            if partial:
+                composition.plot(x, y, marker="x", color=NDD_COLORS[backend], markersize=5)
+            elif bdd + outer:
+                left, right = center - half, center + half
+                split = left + (right - left) * bdd / (bdd + outer)
+                if geometric_x:
+                    left, split, right = 2 ** left, 2 ** split, 2 ** right
+                composition.barh(y, right - left, height=0.65, left=left, color=OUTER_FILL)
+                composition.barh(y, split - left, height=0.65, left=left, color=BDD_FILL)
+    composition.set_ylim(len(NDD_COLORS) - 0.5, -0.5)
+    composition.set_yticks(range(len(NDD_COLORS)), ["NDD", "Parallel", "Origin"], fontsize=8)
+    for label, color in zip(composition.get_yticklabels(), NDD_COLORS.values()):
+        label.set_color(color)
+    composition.tick_params(axis="y", length=0, pad=6)
+    for spine in ("top", "left", "right"):
+        composition.spines[spine].set_visible(False)
+    composition.spines["bottom"].set_color("#b3bcc5")
+    ax.tick_params(axis="x", bottom=False, labelbottom=False)
 
 
 def qualify(rows):
@@ -160,34 +191,68 @@ def draw(task, series, column, title, log, path, *, memoized_origin=False):
     xlabel, _, geometric_x = AXES[task]
     is_rss = column == "max_rss_kb"
     is_nodes = column in NODE_METRICS
-    grid = task in {"game-of-life", "hamiltonian-cycle", "knights-tour"}
-    independent_y = is_nodes or (task == "apply" and not log)
+    independent_y = task == "apply" and not log
     panels = len(series)
-    fig, axes = plt.subplots(1, panels, squeeze=False, sharey=not independent_y,
-                            figsize=(11.6 if is_nodes or panels > 1 else 9.6, 4.7))
-    fig.suptitle(f"{TITLES[task]} · {title}" + (" (log scale)" if log else ""), fontsize=16, y=0.96)
-    handles = [Line2D([0], [0], **style(backend)) for backend in MAIN_TARGETS]
-    if memoized_origin:
-        handles[MAIN_TARGETS.index("NDD-Origin")].set_label("NDD-Origin (memoized)")
-    fig.legend(handles=handles, ncol=(len(handles) + 1) // 2, loc="upper center", bbox_to_anchor=(0.5, 0.89),
-               frameon=False, fontsize=9, handlelength=2, columnspacing=1.4)
-    if is_nodes:
-        fig.text(0.5, 0.746, "Solid: BDD nodes   ·   Lighter segment: outer NDD nodes   ·   Hatching: partial count",
-                 ha="center", fontsize=9)
-    fig.subplots_adjust(left=0.105 if panels == 1 else 0.085, right=0.975, bottom=0.16,
-                        top=0.67 if is_nodes else (0.69 if panels > 1 else 0.75),
-                        wspace=0.24 if independent_y else 0.12)
-    for ax, (operation, points) in zip(axes[0], series.items()):
-        locations = [size for size, _, _ in points]
-        labels = [point.replace("x", "×") if grid else str(size) for size, point, _ in points]
+    fig = plt.figure(figsize=(10 if panels == 1 else 12, 5.6 if is_nodes else 4.65))
+    grid = fig.add_gridspec(2 if is_nodes else 1, panels,
+                           height_ratios=(3.5, 1) if is_nodes else (1,), hspace=0.065)
+    heading = NODE_METRICS[column] if is_nodes else title + (" (log scale)" if log else "")
+    fig.suptitle(f"{TITLES[task]} · {heading}", fontsize=16, color="#182536", y=0.967)
+    groups = [group for points in series.values() for _, _, group in points]
+    counts = []
+    handles = {True: [], False: []}
+    for backend in MAIN_TARGETS:
         if is_nodes:
-            locations = range(len(points))
-        elif geometric_x:
+            available = [node_counts(group[backend], column, backend) for group in groups]
+            available = [value for value in available if value is not None]
+            counts.extend(available)
+        else:
+            available = any(not math.isnan(sample_value(group[backend], column)) for group in groups)
+        if available:
+            handle = Line2D([0], [0], **style(backend))
+            if memoized_origin and backend == "NDD-Origin":
+                handle.set_label("NDD-Origin (memoized)")
+            handles[backend in NDD_COLORS].append(handle)
+    for focus, y, cols, font in ((True, 0.913, 3, 9.3), (False, 0.858, 5, 8.3)):
+        if handles[focus]:
+            fig.legend(handles=handles[focus], ncols=cols, loc="upper center", bbox_to_anchor=(0.5, y),
+                       frameon=False, fontsize=font, handlelength=2.45, columnspacing=1.7)
+    use_node_log = False
+    if is_nodes:
+        totals = [bdd + outer for bdd, outer, _ in counts]
+        use_node_log = wide_range(totals)
+        composition_key = [Patch(facecolor=BDD_FILL, label="Label BDD share"),
+                           Patch(facecolor=OUTER_FILL, label="Outer NDD share")]
+        if any(partial for _, _, partial in counts):
+            composition_key.append(Line2D([0], [0], linestyle="none", marker="x",
+                                          color=REFERENCE_COLOR, label="Partial count"))
+        fig.legend(handles=composition_key, ncols=len(composition_key), frameon=False, fontsize=8.3,
+                   loc="lower center", bbox_to_anchor=(0.5, 0.032), handlelength=1.45)
+    fig.subplots_adjust(left=0.105 if panels == 1 else 0.092, right=0.979,
+                        bottom=0.16 if is_nodes else 0.145, top=0.716 if panels > 1 else 0.755,
+                        wspace=0.27 if independent_y or is_nodes else 0.12)
+    left_axis = None
+    for index, (operation, points) in enumerate(series.items()):
+        ax = fig.add_subplot(grid[0, index], sharey=None if independent_y else left_axis)
+        if left_axis is None:
+            left_axis = ax
+        elif not independent_y:
+            ax.tick_params(axis="y", labelleft=False)
+        locations = [size for size, _, _ in points]
+        labels = [instance_label(task, size, point) for size, point, _ in points]
+        if geometric_x:
             ax.set_xscale("log", base=2)
             ax.xaxis.set_minor_locator(NullLocator())
-        ax.set_xticks(locations, labels)
         if is_nodes:
-            draw_node_bars(ax, points, column)
+            composition = fig.add_subplot(grid[1, index], sharex=ax)
+            panel_log = use_node_log
+            if independent_y:
+                panel_log = wide_range([sum(count[:2]) for _, _, group in points for backend in MAIN_TARGETS
+                                        if (count := node_counts(group[backend], column, backend)) is not None])
+            draw_node_trends(ax, composition, locations, points, column, geometric_x, panel_log)
+            if index and not independent_y:
+                ax.set_ylabel("")
+            label_axis = composition
         else:
             for backend in MAIN_TARGETS:
                 values = [sample_value(group[backend], column) / (1024 if is_rss else 1)
@@ -212,21 +277,69 @@ def draw(task, series, column, title, log, path, *, memoized_origin=False):
                     elif maximum < 1:
                         factor, unit = 1_000, "ms"
                     ax.yaxis.set_major_formatter(FuncFormatter(lambda value, _, scale=factor: f"{value * scale:g}"))
-            if ax is axes[0][0] or independent_y:
+            if index == 0 or independent_y:
                 metric = "Wall time" if column == "wall_sec" else "Runtime"
                 ax.set_ylabel("Peak RSS (MiB)" if is_rss else f"{metric} ({unit})")
-        ax.grid(axis="y", color="#d7dce2", linewidth=0.8)
+            label_axis = ax
+        label_axis.set_xticks(locations, labels)
+        label_axis.set_xlabel(xlabel, labelpad=7)
+        ax.grid(axis="y", color="#e0e5eb", linewidth=0.8)
         ax.set_axisbelow(True)
         ax.margins(x=0.055, y=0.08)
-        ax.set_xlabel(xlabel)
+        ax.tick_params(axis="both", labelsize=9, colors="#435363", length=3)
+        if is_nodes:
+            ax.tick_params(axis="x", bottom=False, labelbottom=False)
+            composition.tick_params(axis="x", labelsize=9, colors="#435363", length=3)
         if operation:
-            ax.set_title(operation, fontsize=11)
+            ax.set_title(operation, fontsize=11, color="#26374a")
         for spine in ("top", "right"):
             ax.spines[spine].set_visible(False)
         ax.spines["bottom"].set_color("#b3bcc5")
         ax.spines["left"].set_color("#b3bcc5")
     fig.savefig(path, dpi=150, facecolor="white")
     plt.close(fig)
+
+
+def explorer_task(task, plotted, charts, memoized_origin):
+    metrics = dict((column, NODE_METRICS.get(column, title)) for column, title, _, _ in charts)
+    series = {}
+    for operation, points in plotted.items():
+        series[operation] = []
+        for size, name, group in points:
+            values = {}
+            for backend, samples in group.items():
+                status = sorted({row["status"] for row in samples if row["status"] != "ok"})
+                entry = {}
+                if not any(successful(row) for row in samples):
+                    entry["status"] = ", ".join(status) or "Invalid measurement"
+                for column in metrics:
+                    if column in NODE_METRICS:
+                        value = node_counts(samples, column, backend)
+                    else:
+                        value = sample_value(samples, column)
+                        value = (value / (1024 if column == "max_rss_kb" else 1)
+                                 if math.isfinite(value) else None)
+                    if value is not None:
+                        entry[column] = value
+                values[backend] = entry
+            series[operation].append(dict(size=size, label=instance_label(task, size, name),
+                                          values=values))
+    return dict(name=TITLES[task], axis=AXES[task][0], geometric=AXES[task][2],
+                metrics=metrics, series=series, memoizedOrigin=memoized_origin)
+
+
+def write_explorer(output, tasks):
+    backends = {}
+    for backend in MAIN_TARGETS:
+        appearance = style(backend)
+        backends[backend] = dict(color=appearance["color"], marker=appearance["marker"],
+                                 alpha=appearance["alpha"], focus=backend in NDD_COLORS,
+                                 dash=[] if backend in NDD_COLORS else appearance["linestyle"][1])
+    payload = dict(tasks=tasks, backends=backends, bddFill=BDD_FILL, outerFill=OUTER_FILL)
+    encoded = json.dumps(payload, ensure_ascii=False, allow_nan=False, separators=(",", ":"))
+    template = Path(__file__).with_name("benchmark_explorer.html").read_text(encoding="utf-8")
+    (output / "explorer.html").write_text(template.replace("__BENCHMARK_DATA__", encoded.replace("<", "\\u003c")),
+                                         encoding="utf-8")
 
 
 def gallery(output, rows, optimized=False, release=False, nodes_only=False):
@@ -263,7 +376,8 @@ def gallery(output, rows, optimized=False, release=False, nodes_only=False):
                    " · [A/B 诊断报告](../ndd-optimization/README.md)", ""]
     headers = [
         "# NDD Benchmark 完整折线图（优化后）" if optimized else "# NDD Benchmark 折线图", "",
-        "[合并 CSV](metrics.csv)" + (" · [运行配置](run.json)" if run.exists() else ""), "",
+        "[交互图表](explorer.html) · [合并 CSV](metrics.csv)"
+        + (" · [运行配置](run.json)" if run.exists() else ""), "",
         *sources,
         "统一参测后端为 " + "、".join(MAIN_TARGETS) + "。NDD 即 NDD-SoA。",
         "CUDD、Sylvan 和 JSylvan 使用各库默认的补边实现。", "",
@@ -274,8 +388,9 @@ def gallery(output, rows, optimized=False, release=False, nodes_only=False):
         "运行时间使用任务内部计时。N-Queens 包含管理器初始化，Apply 和 RelProd 单列并绘制操作时间。"
         "McNet 包含符号转移系统构建、可达性和死锁分析。"
         "峰值 RSS 由 GNU time 记录，覆盖整个进程，包括预分配和导入。", "",
-        "每项任务有六张基础图。节点柱形图的深色为 BDD 节点，浅色为 NDD 外层节点。"
-        "斜线柱表示仅记录了部分计数，空位表示未取得对应计数。", "",
+        "NDD 的三个版本用彩色实线，其余库用灰色虚线和不同标记。每项任务有六张基础图。"
+        "节点图上方是总量趋势，下方按档位显示三版 NDD 的节点构成。深色为标签 BDD，浅色为外层 NDD。"
+        "单独的叉号表示部分计数，空位表示未取得对应计数。", "",
         "网格横轴按格子数定位，标签标出棋盘尺寸。CNF 和 Picotrav 使用对数横轴。", "",
         " · ".join(links), "",
         "| 任务 | 横轴 | 图中尺度 | NDD 首档至末档 |",
@@ -292,7 +407,7 @@ def gallery(output, rows, optimized=False, release=False, nodes_only=False):
         ]
         headers = [
             "# Benchmark figures", "",
-            "[Raw measurements](metrics.csv) · [Run configuration](run.json)"
+            "[Interactive explorer](explorer.html) · [Raw measurements](metrics.csv) · [Run configuration](run.json)"
             f" · [English README]({os.path.relpath(ROOT / 'README.md', output)})"
             f" · [中文说明]({os.path.relpath(ROOT / 'README.zh-CN.md', output)})", "",
             f"{len(tasks)} workloads and {len(MAIN_TARGETS)} implementations. "
@@ -301,10 +416,13 @@ def gallery(output, rows, optimized=False, release=False, nodes_only=False):
             "JSylvan N-Queens entry points. Apply and RelProd also show process wall time. "
             "Peak RSS includes startup, reconstruction and result validation. "
             "A gap means the implementation reached a resource limit or that the paired point was skipped.", "",
+            "The three NDD variants use colored solid lines. Other implementations use gray dashed lines and distinct markers. "
+            "The interactive explorer opens offline. Use its implementation controls to narrow the comparison and select "
+            "a scale to read the exact values.", "",
             "Each workload has six core figures. Apply and RelProd also plot process wall time. "
-            "Node charts compare cumulative creation counts and nodes still resident in the manager at the end. "
-            "Solid segments show BDD nodes, including labels in NDD. Lighter segments show outer NDD nodes. "
-            "Hatching marks a partial count. Blank node slots include successful runs whose backends did not report that counter.", "",
+            "Node charts show total counts above per-scale NDD composition. Dark segments represent label BDD nodes "
+            "and light segments represent outer NDD nodes. An isolated cross marks a partial count. "
+            "Gaps can also indicate an unavailable counter.", "",
             *(["[Node statistics CSV](node-statistics.csv) records which counts came from the original run or the "
                "supplemental replay. Adiar's on-disk node writes are recorded in `nodes_written`.", ""] if supplemented else []),
             *([" · ".join(diagnostics), ""] if diagnostics else []),
@@ -312,7 +430,7 @@ def gallery(output, rows, optimized=False, release=False, nodes_only=False):
             "| Workload | Axis | Instances | NDD at first and last instance |",
             "| --- | --- | --- | --- |",
         ]
-    sections = []
+    sections, explorer = [], {}
     for task in tasks:
         directory = output / task
         figures = directory / "figures"
@@ -380,11 +498,12 @@ def gallery(output, rows, optimized=False, release=False, nodes_only=False):
         charts = CHARTS
         if (optimized or release) and task in {"apply", "relprod"}:
             charts += (("wall_sec", "Process wall time", "进程总耗时（对数）", True),)
+        memoized_origin = task == "game-of-life" and memoized_life
+        explorer[task] = explorer_task(task, plotted, charts, memoized_origin)
         for column, title, caption, log in charts:
             filename = f"{task}_{column}{'_log' if log else ''}.png"
             if not nodes_only or column in NODE_METRICS:
-                draw(task, plotted, column, title, log, figures / filename,
-                     memoized_origin=task == "game-of-life" and memoized_life)
+                draw(task, plotted, column, title, log, figures / filename, memoized_origin=memoized_origin)
             label = title + (" (log scale)" if log else "") if release else caption
             sections.extend([f"![{TITLES[task]} {label}]({task}/figures/{filename})", ""])
         if output == ROOT / "results/scale":
@@ -392,6 +511,7 @@ def gallery(output, rows, optimized=False, release=False, nodes_only=False):
             project.parent.mkdir(exist_ok=True)
             if not project.exists() and not project.is_symlink():
                 project.symlink_to(os.path.relpath(directory, project.parent), target_is_directory=True)
+    write_explorer(output, explorer)
     (output / "README.md").write_text("\n".join(headers + sections), encoding="utf-8")
 
 

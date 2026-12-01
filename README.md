@@ -4,9 +4,9 @@
 
 This suite evaluates Node Decision Diagrams (NDDs) against BDD implementations on 11 workloads, from combinatorial search to symbolic model checking. NDD groups adjacent Boolean variables into fields and labels edges of the outer diagram with BDDs. The measurements show how that representation affects construction, Boolean operations, quantification, and counting. Where available, the CSVs record outer nodes and label BDD nodes separately.
 
-**[Raw measurements](results/metrics.csv) · [All figures](results/README.md) · [Run configuration](results/run.json)**
+**[All figures](results/README.md) · [Interactive explorer](results/explorer.html) · [Raw measurements](results/metrics.csv) · [Run configuration](results/run.json)**
 
-The figure gallery includes linear and logarithmic plots for runtime and peak RSS, plus cumulative node creation and final manager-resident node counts for every workload. [Node statistics CSV](results/node-statistics.csv)
+The figure gallery includes linear and logarithmic plots for runtime and peak RSS, plus cumulative node creation and final manager-resident node counts for every workload. Download and open `explorer.html` in a browser to select implementations and inspect exact counts offline. [Node statistics CSV](results/node-statistics.csv)
 
 [Implementations](#implementations) · [Workloads](#workloads-and-inputs) · [Results](#results) · [Reproduce](#reproduce)
 
@@ -106,7 +106,7 @@ scripts/bootstrap_dotnet
 scripts/container python3 scripts/run_benchmarks.py --profile smoke --jobs 6 --output .build/smoke
 ```
 
-Run the complete release matrix and generate its figures. The example writes a separate directory so the published data can be inspected alongside the rerun.
+Run the complete release matrix and generate its figures and standalone explorer. The example writes a separate directory so the published data can be inspected alongside the rerun.
 
 ```sh
 scripts/container python3 scripts/run_benchmarks.py --profile scale \

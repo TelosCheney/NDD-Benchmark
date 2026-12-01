@@ -4,9 +4,9 @@
 
 本套件在 11 个任务上比较节点决策图（NDD）与二元决策图（BDD），覆盖组合搜索、符号模型检查和常用决策图运算。NDD 将相邻布尔变量组成字段，并用 BDD 标记外层图的边。工作负载提供节点统计时，CSV 分别记录外层节点和标签 BDD 节点。
 
-**[原始测量 CSV](results/metrics.csv) · [全部图表](results/README.md) · [运行配置](results/run.json)**
+**[全部静态图](results/README.md) · [交互图表](results/explorer.html) · [原始测量 CSV](results/metrics.csv) · [运行配置](results/run.json)**
 
-每个任务都有六张基础图。运行时间和峰值 RSS 各提供线性图与对数图，另有累计创建节点和结束时驻留节点的对比图。 [节点统计 CSV](results/node-statistics.csv)
+每个任务都有六张基础图。运行时间和峰值 RSS 各提供线性图与对数图，另有累计创建节点和结束时驻留节点的对比图。下载 `explorer.html` 后用浏览器打开，即可离线筛选参测库、查看逐档数值。 [节点统计 CSV](results/node-statistics.csv)
 
 [参测库](#参测库) · [测试项目和输入](#测试项目和输入) · [结果解读](#结果解读) · [运行方法](#运行方法)
 
@@ -106,7 +106,7 @@ scripts/bootstrap_dotnet
 scripts/container python3 scripts/run_benchmarks.py --profile smoke --jobs 6 --output .build/smoke
 ```
 
-用独立输出目录复跑完整发布矩阵并生成图表。
+用独立输出目录复跑完整发布矩阵并生成静态图和交互 HTML。
 
 ```sh
 scripts/container python3 scripts/run_benchmarks.py --profile scale \

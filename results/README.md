@@ -1,12 +1,14 @@
 # Benchmark figures
 
-[Raw measurements](metrics.csv) · [Run configuration](run.json) · [English README](../README.md) · [中文说明](../README.zh-CN.md)
+[Interactive explorer](explorer.html) · [Raw measurements](metrics.csv) · [Run configuration](run.json) · [English README](../README.md) · [中文说明](../README.zh-CN.md)
 
 11 workloads and 13 implementations. Sylvan, JSylvan and NDD-Parallel use 6 workers.
 
 Runtime uses the workload timer, with process wall time used for the original JavaBDD and JSylvan N-Queens entry points. Apply and RelProd also show process wall time. Peak RSS includes startup, reconstruction and result validation. A gap means the implementation reached a resource limit or that the paired point was skipped.
 
-Each workload has six core figures. Apply and RelProd also plot process wall time. Node charts compare cumulative creation counts and nodes still resident in the manager at the end. Solid segments show BDD nodes, including labels in NDD. Lighter segments show outer NDD nodes. Hatching marks a partial count. Blank node slots include successful runs whose backends did not report that counter.
+The three NDD variants use colored solid lines. Other implementations use gray dashed lines and distinct markers. The interactive explorer opens offline. Use its implementation controls to narrow the comparison and select a scale to read the exact values.
+
+Each workload has six core figures. Apply and RelProd also plot process wall time. Node charts show total counts above per-scale NDD composition. Dark segments represent label BDD nodes and light segments represent outer NDD nodes. An isolated cross marks a partial count. Gaps can also indicate an unavailable counter.
 
 [Node statistics CSV](node-statistics.csv) records which counts came from the original run or the supplemental replay. Adiar's on-disk node writes are recorded in `nodes_written`.
 

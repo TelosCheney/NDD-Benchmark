@@ -1,0 +1,681 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NDD Benchmark Explorer</title>
+<style>
+:root {
+  color-scheme: light;
+  font: 15px/1.5 Inter, "Segoe UI", system-ui, sans-serif;
+  color: #182536;
+  background: #f3f5f7;
+  --muted: #526273;
+  --border: #dbe2e9;
+  --accent: #005b91;
+  --soft: #edf5fa;
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+main { max-width: 1336px; margin: 0 auto; padding: 29px 32px 48px; }
+header, .plot-heading, .details-heading {
+  display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+}
+header { margin-bottom: 20px; }
+h1, h2 { margin: 0; line-height: 1.2; letter-spacing: -.025em; }
+h1 { font-size: clamp(1.65rem, 3vw, 2.2rem); font-weight: 720; }
+h2 { font-size: 1.2rem; }
+a { color: var(--accent); text-underline-offset: .22em; }
+nav { display: flex; align-items: center; gap: 18px; font-size: .88rem; }
+button, select, input { font: inherit; }
+button, select {
+  min-height: 36px; color: inherit; background: #fff; border: 1px solid var(--border);
+  border-radius: 7px; padding: 5px 10px;
+}
+button, select, input[type="checkbox"] { cursor: pointer; }
+button:hover, select:hover { border-color: #9aafc1; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+[hidden] { display: none !important; }
+.card { border: 1px solid var(--border); border-radius: 12px; background: #fff; }
+.controls {
+  display: flex; align-items: end; gap: 14px; flex-wrap: wrap; padding: 14px 16px; margin-bottom: 14px;
+}
+.controls label { display: grid; gap: 4px; flex: 1 1 180px; }
+.controls label:has(#operation) { flex-basis: 100px; }
+.control-label, legend { font-size: .8rem; color: var(--muted); font-weight: 650; }
+fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
+fieldset.axis { margin-left: auto; }
+.axis legend { padding: 0; margin-bottom: 4px; }
+.switch { display: flex; gap: 3px; border: 1px solid var(--border); border-radius: 8px; padding: 2px; }
+.switch label { display: block; }
+.switch input { position: absolute; opacity: 0; }
+.switch span {
+  display: block; padding: 4px 12px; color: var(--muted); border-radius: 5px;
+  font-weight: 620; font-size: .88rem; cursor: pointer;
+}
+.switch input:checked + span { color: var(--accent); background: var(--soft); }
+.switch input:focus-visible + span { outline: 2px solid var(--accent); }
+.workspace { display: grid; grid-template-columns: minmax(0, 1fr) 245px; gap: 14px; align-items: start; }
+.plot { min-width: 0; padding: 16px 18px 12px; }
+.plot-heading { padding: 0 5px; }
+.plot-heading select { min-width: 65px; margin-left: 7px; }
+.plot-unit { font-size: .85rem; color: var(--muted); margin-top: 3px; }
+#figure { position: relative; margin-top: 10px; }
+canvas { display: block; width: 100%; height: 360px; touch-action: pan-y; }
+#empty {
+  position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+  padding: 10px 14px; background: #fff; border: 1px solid var(--border); border-radius: 8px;
+  text-align: center; color: var(--muted); pointer-events: none;
+}
+#chart-tip {
+  position: absolute; pointer-events: none; top: 3px; background: #e9f2f8; border-radius: 5px;
+  color: #174a6a; font-size: .77rem; font-weight: 700; padding: 2px 6px;
+  transform: translateX(-50%); font-variant-numeric: tabular-nums;
+}
+#point-tooltip {
+  position: absolute; pointer-events: none; max-width: calc(100% - 20px);
+  padding: 5px 8px; border: 1px solid #b8c9d6; border-radius: 5px; background: #fff;
+  color: #26374a; font-size: .78rem; font-variant-numeric: tabular-nums; font-weight: 620;
+  box-shadow: 0 2px 8px #1b2d451c;
+}
+aside { padding: 16px 14px 12px; }
+aside h2 { font-size: 1.05rem; }
+.presets { display: flex; gap: 5px; flex-wrap: wrap; margin: 12px 0 9px; }
+.presets button { min-height: 31px; padding: 3px 7px; font-size: .78rem; }
+.presets [aria-pressed="true"] { color: var(--accent); background: var(--soft); border-color: #b3cddd; }
+.library-list { display: grid; gap: 2px; }
+.library-list + .library-list { margin-top: 7px; padding-top: 7px; border-top: 1px solid #edf0f3; }
+.library-option {
+  display: flex; align-items: center; gap: 7px; padding: 3px 4px; min-height: 25px;
+  cursor: pointer; border-radius: 5px; font-size: .84rem;
+}
+.library-option:hover, .library-option:focus-within { background: #f0f5f9; }
+.library-option:has(input:not(:checked)) { color: var(--muted); }
+.library-option input { margin: 0; accent-color: var(--accent); }
+.library-option .focus-name { font-weight: 665; }
+.swatch { display: flex; flex: 0 0 25px; height: 14px; }
+.swatch canvas { width: 25px; height: 14px; }
+.details { grid-column: 1 / -1; min-width: 0; padding: 14px 18px 12px; }
+.scroller { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; text-align: left; margin-top: 7px; }
+th, td { border-bottom: 1px solid #edf0f3; padding: 7px 8px; }
+th { font-size: .79rem; font-weight: 650; color: var(--muted); }
+thead th { background: #f8fafb; white-space: nowrap; }
+tbody th { font-size: .85rem; color: #26374a; }
+tbody tr:last-child > * { border-bottom: 0; }
+td { font-size: .84rem; }
+td.numeric, th.numeric { text-align: right; font-variant-numeric: tabular-nums; }
+.unavailable { color: var(--muted); }
+.subtitle { align-items: center; display: flex; gap: 6px; }
+.breakdown { display: flex; align-items: center; gap: 8px; color: var(--muted); white-space: nowrap; }
+.breakdown-bar { display: flex; width: 68px; height: 8px; overflow: hidden; border-radius: 2px; }
+.breakdown-bar span { height: 100%; }
+.note { margin: 10px 2px 0; color: var(--muted); font-size: .8rem; }
+@media (max-width: 920px) {
+  .workspace { grid-template-columns: minmax(0, 1fr); }
+  aside { grid-row: auto; }
+  .library-list { grid-template-columns: repeat(auto-fill, minmax(125px, 1fr)); }
+}
+@media (max-width: 550px) {
+  main { padding: 20px 11px 30px; }
+  header { gap: 7px; margin-bottom: 14px; padding: 0 3px; }
+  .controls { gap: 9px; padding: 10px; }
+  .controls label { flex-basis: 145px; }
+  .controls select { width: 100%; }
+  fieldset.axis { margin-left: 0; }
+  .plot, .details { padding: 12px 8px; }
+  #chart { height: 290px; }
+  .breakdown { flex-wrap: wrap; gap: 3px 6px; white-space: normal; }
+  th, td { padding: 6px 4px; }
+}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Benchmark explorer</h1>
+    <nav aria-label="Benchmark resources">
+      <a href="README.md">Static figures</a><a href="metrics.csv">Raw CSV</a>
+    </nav>
+  </header>
+  <section class="controls card" aria-label="Chart settings">
+    <label><span class="control-label">Workload</span><select id="workload"></select></label>
+    <label id="operation-label" hidden><span class="control-label">Series</span><select id="operation"></select></label>
+    <label><span class="control-label">Metric</span><select id="metric"></select></label>
+    <fieldset class="axis">
+      <legend>Y axis</legend>
+      <div class="switch">
+        <label><input type="radio" name="scale" value="linear"><span>Linear</span></label>
+        <label><input type="radio" name="scale" value="log" checked><span>Log</span></label>
+      </div>
+    </fieldset>
+  </section>
+
+  <div class="workspace">
+    <section class="plot card" aria-labelledby="plot-title">
+      <div class="plot-heading">
+        <div><h2 id="plot-title"></h2><div id="plot-unit" class="plot-unit"></div></div>
+        <label class="control-label"><span id="axis-label"></span><select id="point"></select></label>
+      </div>
+      <div id="figure">
+        <canvas id="chart" role="img" aria-labelledby="plot-title plot-unit"
+          aria-describedby="plot-note">Values are listed in the scale table below.</canvas>
+        <div id="chart-tip" aria-hidden="true" hidden></div>
+        <div id="point-tooltip" aria-hidden="true" hidden></div>
+        <div id="empty" hidden></div>
+      </div>
+      <p id="plot-note" class="note">Point to a marker for its value, or choose a size to compare all selected implementations below.</p>
+    </section>
+
+    <aside class="card" aria-labelledby="library-heading">
+      <h2 id="library-heading">Implementations</h2>
+      <div class="presets" aria-label="Implementation presets">
+        <button type="button" data-preset="default">Compare</button>
+        <button type="button" data-preset="ndd">NDD only</button>
+        <button type="button" data-preset="all">All</button>
+      </div>
+      <div id="ndd-list" class="library-list"></div>
+      <div id="reference-list" class="library-list"></div>
+    </aside>
+
+    <section class="details card" aria-labelledby="details-title">
+      <div class="details-heading">
+        <h2 id="details-title">Values at scale</h2>
+      </div>
+      <div class="scroller">
+        <table aria-labelledby="details-title">
+          <thead><tr><th scope="col">Implementation</th><th scope="col" id="value-header" class="numeric"></th>
+            <th scope="col" id="extra-header"></th></tr></thead>
+          <tbody id="values"></tbody>
+        </table>
+      </div>
+      <p id="detail-note" class="note" hidden></p>
+    </section>
+  </div>
+  <noscript><p>Enable JavaScript to use the explorer. The static figures and raw CSV remain available.</p></noscript>
+</main>
+<script id="benchmark-data" type="application/json">__BENCHMARK_DATA__</script>
+<script>
+"use strict";
+
+const get = id => document.getElementById(id);
+const data = JSON.parse(get("benchmark-data").textContent);
+const names = Object.keys(data.backends);
+const ndd = names.filter(name => data.backends[name].focus);
+const presets = { default: [...ndd, "CUDD", "Sylvan", "OxiDD-BDD"], ndd, all: names };
+const units = { time_sec: "s", wall_sec: "s", max_rss_kb: "MiB", nodes_created: "nodes", nodes_alive: "nodes" };
+const shortMetrics = { nodes_created: "Nodes created", nodes_alive: "Resident nodes" };
+const selectors = Object.fromEntries(["workload", "operation", "metric", "point"].map(id => [id, get(id)]));
+const canvas = get("chart");
+const ctx = canvas.getContext("2d");
+const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+const number = new Intl.NumberFormat("en", { maximumSignificantDigits: 7 });
+const formatNodes = new Intl.NumberFormat("en", { maximumFractionDigits: 3 });
+const tick = new Intl.NumberFormat("en", { notation: "compact", maximumSignificantDigits: 3 });
+
+let visible = new Set(presets.default);
+let pointIndex = 0;
+let focusedBackend = null;
+let frame;
+let animation;
+const checks = new Map();
+
+function options(select, entries, value) {
+  select.replaceChildren(...entries.map(([key, label]) => new Option(label, key)));
+  if (entries.some(([key]) => String(key) === value)) select.value = value;
+}
+
+function task() { return data.tasks[selectors.workload.value]; }
+function points() { return task().series[selectors.operation.value]; }
+function metric() { return selectors.metric.value; }
+function isNodes() { return units[metric()] === "nodes"; }
+function logAxis() { return document.querySelector('input[name="scale"]:checked').value === "log"; }
+function metricLabel() {
+  const title = task().metrics[metric()];
+  return isNodes() ? title : title + " (" + units[metric()] + ")";
+}
+
+function updateWorkload() {
+  const workload = task();
+  const operations = Object.keys(workload.series);
+  options(selectors.operation, operations.map(value => [value, value || "Main"]), selectors.operation.value);
+  get("operation-label").hidden = operations.length === 1;
+  const metrics = Object.entries(workload.metrics).map(([key, title]) => [key, shortMetrics[key] || title]);
+  options(selectors.metric, metrics, metric());
+  updateSeries();
+}
+
+function updateSeries() {
+  const samples = points();
+  pointIndex = samples.length - 1;
+  options(selectors.point, samples.map((point, index) => [index, point.label]), String(pointIndex));
+  get("axis-label").textContent = task().axis;
+  updatePlot();
+}
+
+function labelFor(name) {
+  return name === "NDD-Origin" && task().memoizedOrigin ? name + " (memoized)" : name;
+}
+
+function updatePlot(animate = false) {
+  const suffix = selectors.operation.value;
+  get("plot-title").textContent = task().name + (suffix ? " · " + suffix : "");
+  get("plot-unit").textContent = metricLabel();
+  get("point-tooltip").hidden = true;
+  for (const [name, input] of checks) {
+    const label = get("name-" + name);
+    label.textContent = labelFor(name);
+    input.checked = visible.has(name);
+  }
+  for (const button of document.querySelectorAll("[data-preset]")) {
+    const set = presets[button.dataset.preset];
+    button.setAttribute("aria-pressed", visible.size === set.length && set.every(name => visible.has(name)));
+  }
+  renderDetails();
+  redraw(animate);
+}
+
+function measurement(entry) {
+  const value = entry[metric()];
+  if (value === undefined) return null;
+  return isNodes() ? { value: value[0] + value[1], partial: value[2] } : { value, partial: false };
+}
+
+function cell(row, tag, text, className) {
+  const element = document.createElement(tag);
+  element.textContent = text;
+  if (className) element.className = className;
+  if (tag === "th") element.scope = "row";
+  row.append(element);
+  return element;
+}
+
+function renderDetails() {
+  const point = points()[pointIndex];
+  const entries = point.values;
+  const baseline = measurement(entries.NDD);
+  const nodeMetric = isNodes();
+  get("details-title").textContent = "Values at scale · " + point.label;
+  get("value-header").textContent = isNodes() ? "Node count" : metricLabel();
+  get("extra-header").textContent = nodeMetric ? "NDD node composition" : "Relative to NDD";
+  const rows = [];
+  for (const name of names.filter(name => visible.has(name))) {
+    const entry = entries[name];
+    const measurementAtPoint = measurement(entry);
+    const row = document.createElement("tr");
+    const heading = cell(row, "th", "");
+    const label = document.createElement("span");
+    label.className = "subtitle";
+    label.append(swatch(name), labelFor(name));
+    heading.append(label);
+    const value = measurementAtPoint?.value;
+    const format = nodeMetric ? formatNodes : number;
+    const printed = value === undefined ? "—" : format.format(value) + (measurementAtPoint.partial ? " *" : "");
+    const display = cell(row, "td", printed, "numeric");
+    if (value !== undefined) display.title = String(value);
+    const extra = cell(row, "td", "");
+    if (value === undefined) {
+      extra.textContent = entry.status || (nodeMetric ? "Counter unavailable" : "Measurement unavailable");
+      extra.className = "unavailable";
+    } else if (nodeMetric && measurementAtPoint.partial) {
+      extra.textContent = "Partial count";
+      extra.className = "unavailable";
+    } else if (nodeMetric && data.backends[name].focus) {
+      const [bdd, outer] = entry[metric()];
+      const composition = document.createElement("div");
+      composition.className = "breakdown";
+      const bar = document.createElement("span");
+      bar.className = "breakdown-bar";
+      bar.setAttribute("aria-hidden", "true");
+      for (const [part, color] of [[bdd, data.bddFill], [outer, data.outerFill]]) {
+        const segment = document.createElement("span");
+        segment.style.backgroundColor = color;
+        segment.style.width = value ? 100 * part / value + "%" : "0";
+        bar.append(segment);
+      }
+      composition.append(bar, formatNodes.format(bdd) + " BDD · " + formatNodes.format(outer) + " outer");
+      extra.append(composition);
+    } else if (!nodeMetric && baseline?.value > 0) {
+      const ratio = value / baseline.value;
+      extra.textContent = (ratio < 0.01 ? number.format(ratio) : ratio.toFixed(2)) + "×";
+    } else {
+      extra.textContent = "—";
+    }
+    rows.push(row);
+  }
+  get("values").replaceChildren(...rows);
+  const note = get("detail-note");
+  note.hidden = !nodeMetric || !rows.length;
+  note.textContent = "Dark segments are label BDD nodes. Light segments are outer NDD nodes. An asterisk marks a partial count.";
+}
+
+function swatch(name) {
+  const holder = document.createElement("span");
+  holder.className = "swatch";
+  holder.setAttribute("aria-hidden", "true");
+  const image = document.createElement("canvas");
+  image.width = 50;
+  image.height = 28;
+  holder.append(image);
+  const pen = image.getContext("2d");
+  pen.scale(2, 2);
+  const style = data.backends[name];
+  drawSeries(pen, [{ x: 1, y: 7 }, { x: 24, y: 7 }], style, 1, false);
+  drawMarker(pen, style.marker, 12.5, 7, style.focus ? 3 : 2.7);
+  return holder;
+}
+
+function drawMarker(pen, marker, x, y, radius) {
+  pen.beginPath();
+  if (marker === "o") {
+    pen.arc(x, y, radius, 0, 2 * Math.PI);
+  } else if (marker === "+" || marker === "x" || marker === "P") {
+    const shift = marker === "x" ? radius / Math.SQRT2 : radius;
+    if (marker === "x") {
+      pen.moveTo(x - shift, y - shift); pen.lineTo(x + shift, y + shift);
+      pen.moveTo(x + shift, y - shift); pen.lineTo(x - shift, y + shift);
+    } else {
+      pen.moveTo(x - shift, y); pen.lineTo(x + shift, y);
+      pen.moveTo(x, y - shift); pen.lineTo(x, y + shift);
+      if (marker === "P") pen.rect(x - radius, y - radius, 2 * radius, 2 * radius);
+    }
+  } else {
+    const angles = { "^": -90, "v": 90, ">": 0, "<": 180, D: 0, s: 45, h: 0, p: -90, "*": -90 };
+    const sides = { "^": 3, "v": 3, ">": 3, "<": 3, D: 4, s: 4, h: 6, p: 5, "*": 10 };
+    for (let index = 0; index < sides[marker]; index++) {
+      const angle = angles[marker] * Math.PI / 180 + index * Math.PI * 2 / sides[marker];
+      const length = marker === "*" && index % 2 ? radius * .45 : radius;
+      pen[index ? "lineTo" : "moveTo"](x + length * Math.cos(angle), y + length * Math.sin(angle));
+    }
+    pen.closePath();
+  }
+  pen.stroke();
+}
+
+function drawSeries(pen, coordinates, style, opacity, markers = true) {
+  pen.globalAlpha = opacity;
+  pen.strokeStyle = style.color;
+  pen.lineWidth = style.focus ? 2.1 : 1.25;
+  pen.lineJoin = "round";
+  pen.setLineDash(style.dash);
+  pen.beginPath();
+  let joining = false;
+  for (const point of coordinates) {
+    if (!point || point.partial) {
+      joining = false;
+      continue;
+    }
+    pen[joining ? "lineTo" : "moveTo"](point.x, point.y);
+    joining = true;
+  }
+  pen.stroke();
+  pen.setLineDash([]);
+  pen.lineWidth = style.focus ? 1.4 : 1.1;
+  if (markers) {
+    for (const point of coordinates.filter(Boolean)) {
+      drawMarker(pen, point.partial ? "x" : style.marker, point.x, point.y, style.focus ? 3.8 : 3.4);
+    }
+  }
+}
+
+function niceStep(span) {
+  const unit = 10 ** Math.floor(Math.log10(span));
+  return [1, 2, 2.5, 5, 10].find(factor => factor >= span / unit) * unit;
+}
+
+function yTicks(values, log) {
+  if (!values.length) values = log ? [1, 10] : [0, 1];
+  const max = Math.max(...values);
+  if (!log) {
+    const step = niceStep((max || 1) / 5);
+    const intervals = Math.max(1, Math.ceil(max / step));
+    return { domain: [0, step * intervals], ticks: Array.from({ length: intervals + 1 }, (_, i) => step * i) };
+  }
+  const low = Math.log10(Math.min(...values));
+  const high = Math.log10(max);
+  const padding = Math.max((high - low) * .075, .08);
+  const domain = [low - padding, high + padding];
+  const factors = high - low > 3 ? [1] : [1, 2, 5];
+  const ticks = [];
+  for (let decade = Math.floor(domain[0]); decade <= Math.ceil(domain[1]); decade++) {
+    for (const factor of factors) {
+      const value = factor * 10 ** decade;
+      const exponent = Math.log10(value);
+      if (exponent >= domain[0] && exponent <= domain[1]) ticks.push(value);
+    }
+  }
+  if (ticks.length < 2) {
+    const min = Math.min(...values);
+    return { domain, ticks: max === min ? [min] : [min, max] };
+  }
+  return { domain, ticks };
+}
+
+function layout() {
+  const samples = points();
+  const { width, height } = canvas.getBoundingClientRect();
+  const log = logAxis();
+  const valueAt = (point, name) => measurement(point.values[name]);
+  const canPlot = entry => entry && (!log || entry.value > 0);
+  const visibleValues = samples.flatMap(point => [...visible].map(name => valueAt(point, name)))
+    .filter(canPlot).map(entry => entry.value);
+  const { domain, ticks } = yTicks(visibleValues, log);
+  const xValues = samples.map(point => task().geometric ? Math.log2(point.size) : point.size);
+  const xPadding = (xValues.at(-1) - xValues[0]) * .035;
+  const box = { left: width < 470 ? 54 : 67, right: width - 15, top: 24, bottom: height - 52 };
+  const xs = xValues.map(x => box.left + (box.right - box.left) *
+    (x - xValues[0] + xPadding) / (xValues.at(-1) - xValues[0] + 2 * xPadding));
+  const y = value => box.bottom - (box.bottom - box.top) *
+    ((log ? Math.log10(value) : value) - domain[0]) / (domain[1] - domain[0]);
+  const series = Object.fromEntries(names.map(name => [name, {
+    opacity: visible.has(name) ? data.backends[name].alpha : 0,
+    coordinates: samples.map((point, index) => {
+      const entry = valueAt(point, name);
+      return canPlot(entry) ? { x: xs[index], y: y(entry.value), partial: entry.partial } : null;
+    })
+  }]));
+  return {
+    width, height, box, xs, ticks: ticks.map(value => [value, y(value)]), series,
+    empty: !visibleValues.length, key: [selectors.workload.value, selectors.operation.value, metric()].join("/")
+  };
+}
+
+function redraw(animate) {
+  cancelAnimationFrame(animation);
+  const next = layout();
+  const ratio = window.devicePixelRatio || 1;
+  const width = Math.round(next.width * ratio);
+  const height = Math.round(next.height * ratio);
+  if (canvas.width !== width) canvas.width = width;
+  if (canvas.height !== height) canvas.height = height;
+  ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+  const previous = frame;
+  const canMove = animate && !reducedMotion.matches && previous?.key === next.key &&
+    previous.width === next.width && previous.height === next.height && !previous.empty && !next.empty;
+  if (!canMove) {
+    frame = next;
+    paint();
+    return;
+  }
+  const started = performance.now();
+  function move(now) {
+    const elapsed = Math.min(1, (now - started) / 230);
+    const fraction = 1 - (1 - elapsed) ** 3;
+    const interpolate = (from, to) => from + (to - from) * fraction;
+    const series = Object.fromEntries(names.map(name => {
+      const from = previous.series[name];
+      const to = next.series[name];
+      return [name, {
+        opacity: interpolate(from.opacity, to.opacity),
+        coordinates: to.coordinates.map((point, index) => {
+          const prior = from.coordinates[index];
+          return point && prior ? { ...point, y: interpolate(prior.y, point.y) } : point;
+        })
+      }];
+    }));
+    frame = { ...next, series };
+    paint();
+    if (elapsed < 1) animation = requestAnimationFrame(move);
+  }
+  animation = requestAnimationFrame(move);
+}
+
+function paint() {
+  const { width, height, box, xs, ticks, series, empty } = frame;
+  ctx.clearRect(0, 0, width, height);
+  ctx.fillStyle = "#526273";
+  ctx.font = '12px "Segoe UI", system-ui, sans-serif';
+  ctx.textAlign = "right";
+  ctx.textBaseline = "middle";
+  ctx.lineWidth = 1;
+  for (const [value, y] of ticks) {
+    ctx.strokeStyle = "#e5eaf0";
+    ctx.beginPath();
+    ctx.moveTo(box.left, y);
+    ctx.lineTo(box.right, y);
+    ctx.stroke();
+    const label = value > 0 && value < .01 ? value.toExponential(1).replace(".0e", "e") : tick.format(value);
+    ctx.fillText(label, box.left - 8, y);
+  }
+  ctx.strokeStyle = "#a4b1be";
+  ctx.beginPath();
+  ctx.moveTo(box.left, box.top);
+  ctx.lineTo(box.left, box.bottom);
+  ctx.lineTo(box.right, box.bottom);
+  ctx.stroke();
+
+  ctx.textAlign = "center";
+  for (const [index, point] of points().entries()) {
+    ctx.fillText(point.label, xs[index], box.bottom + 14);
+  }
+  ctx.fillText(task().axis, (box.left + box.right) / 2, height - 13);
+  const cursor = get("chart-tip");
+  cursor.hidden = empty;
+  cursor.style.left = xs[pointIndex] + "px";
+  cursor.textContent = points()[pointIndex].label;
+  const status = get("empty");
+  status.hidden = !empty;
+  status.textContent = visible.size ? "No values on this axis for the selected implementations." : "Select an implementation to plot.";
+
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(box.left - 5, box.top - 4, box.right - box.left + 10, box.bottom - box.top + 9);
+  ctx.clip();
+  if (!empty) {
+    ctx.strokeStyle = "#a3bacd";
+    ctx.setLineDash([3, 3]);
+    ctx.beginPath();
+    ctx.moveTo(xs[pointIndex], box.top);
+    ctx.lineTo(xs[pointIndex], box.bottom);
+    ctx.stroke();
+  }
+  const order = [...names.filter(name => !ndd.includes(name)), ...ndd];
+  if (focusedBackend) order.push(...order.splice(order.indexOf(focusedBackend), 1));
+  for (const name of order) {
+    const line = series[name];
+    if (line.opacity <= 0) continue;
+    const focus = name === focusedBackend;
+    const opacity = focusedBackend ? (focus ? 1 : line.opacity * .2) : line.opacity;
+    drawSeries(ctx, line.coordinates, data.backends[name], opacity);
+  }
+  ctx.restore();
+}
+
+function choosePoint(index) {
+  if (index === pointIndex) return;
+  pointIndex = index;
+  selectors.point.value = String(index);
+  renderDetails();
+  if (frame) paint();
+}
+
+function getPoint(event) {
+  if (!frame || frame.empty) return;
+  const bounds = canvas.getBoundingClientRect();
+  const x = event.clientX - bounds.left;
+  const y = event.clientY - bounds.top;
+  let nearest = 0;
+  for (let index = 1; index < frame.xs.length; index++) {
+    if (Math.abs(frame.xs[index] - x) < Math.abs(frame.xs[nearest] - x)) nearest = index;
+  }
+  choosePoint(nearest);
+  const tooltip = get("point-tooltip");
+  let closest = null;
+  let distance = 20;
+  for (const name of visible) {
+    const point = frame.series[name].coordinates[nearest];
+    if (!point) continue;
+    const candidate = Math.hypot(point.x - x, point.y - y);
+    if (candidate < distance) {
+      distance = candidate;
+      closest = { name, point };
+    }
+  }
+  tooltip.hidden = !closest;
+  if (closest) {
+    const entry = measurement(points()[nearest].values[closest.name]);
+    const format = isNodes() ? formatNodes : number;
+    tooltip.textContent = labelFor(closest.name) + " · " + format.format(entry.value) + " " + units[metric()] +
+      (entry.partial ? " (partial)" : "");
+    tooltip.style.left = Math.max(8, Math.min(closest.point.x + 10, frame.width - tooltip.offsetWidth - 8)) + "px";
+    tooltip.style.top = Math.max(0, closest.point.y - tooltip.offsetHeight - 9) + "px";
+  }
+}
+
+function focusBackend(name) {
+  focusedBackend = visible.has(name) ? name : null;
+  if (frame) paint();
+}
+
+for (const name of names) {
+  const label = document.createElement("label");
+  label.className = "library-option";
+  const input = document.createElement("input");
+  input.type = "checkbox";
+  const text = document.createElement("span");
+  text.id = "name-" + name;
+  if (data.backends[name].focus) text.className = "focus-name";
+  input.addEventListener("change", () => {
+    if (input.checked) visible.add(name);
+    else visible.delete(name);
+    focusBackend(null);
+    updatePlot(true);
+  });
+  label.append(input, swatch(name), text);
+  label.addEventListener("pointerenter", () => focusBackend(name));
+  label.addEventListener("pointerleave", () => focusBackend(null));
+  input.addEventListener("focus", () => focusBackend(name));
+  input.addEventListener("blur", () => focusBackend(null));
+  checks.set(name, input);
+  get(data.backends[name].focus ? "ndd-list" : "reference-list").append(label);
+}
+
+for (const button of document.querySelectorAll("[data-preset]")) {
+  button.addEventListener("click", () => {
+    visible = new Set(presets[button.dataset.preset]);
+    focusBackend(null);
+    updatePlot(true);
+  });
+}
+
+options(selectors.workload, Object.entries(data.tasks).map(([key, workload]) => [key, workload.name]));
+selectors.workload.addEventListener("change", updateWorkload);
+selectors.operation.addEventListener("change", updateSeries);
+selectors.metric.addEventListener("change", () => updatePlot());
+selectors.point.addEventListener("change", () => {
+  get("point-tooltip").hidden = true;
+  choosePoint(Number(selectors.point.value));
+});
+for (const scale of document.querySelectorAll('input[name="scale"]')) {
+  scale.addEventListener("change", () => updatePlot(true));
+}
+canvas.addEventListener("pointermove", event => {
+  if (event.pointerType === "mouse") getPoint(event);
+});
+canvas.addEventListener("click", getPoint);
+canvas.addEventListener("pointerleave", () => { get("point-tooltip").hidden = true; });
+updateWorkload();
+new ResizeObserver(() => redraw(false)).observe(canvas);
+</script>
+</body>
+</html>
