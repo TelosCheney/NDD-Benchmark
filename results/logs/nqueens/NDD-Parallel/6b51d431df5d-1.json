@@ -1,0 +1,10 @@
+{
+  "command": [
+    "/work/.build/ndd-parallel/ndd_parallel_queens",
+    "12",
+    "6",
+    "8192"
+  ],
+  "inputs": [],
+  "instance": "12"
+}

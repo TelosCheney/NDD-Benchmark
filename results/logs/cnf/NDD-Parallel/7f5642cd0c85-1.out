@@ -1,0 +1,42 @@
+{
+  "debug_mode": false,
+  "statistics": false,
+
+  "bdd package": {
+    "name": "Java",
+    "type": "BDD/NDD",
+    "init time (ms)": 24.0707,
+    "memory (MiB)": 8192,
+    "variables": 960
+  },
+
+  "benchmark": {
+    "name": "cnf",
+    "clauses": {
+      "amount": 3780,
+      "time (ms)": 690.405
+    },
+    "apply": {
+      "final size (nodes)": 7643682,
+      "time (ms)": 14865.4
+    },
+    "satcount": {
+      "result": 32768,
+      "time (ms)": 190.678
+    },
+    "total time (ms)": 15746.5
+  },
+
+  "resource usage": {
+    "stime (ms)": 6314,
+    "utime (ms)": 46953,
+    "CPU (%)": 332,
+    "maximum resident set size (MiB)": 1176,
+    "minor page faults": 332108,
+    "major page faults": 0,
+    "block input operations": 0,
+    "block output operations": 8,
+    "voluntary context switches": 626996,
+    "involuntary context switches": 63
+  }
+}

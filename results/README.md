@@ -2,7 +2,7 @@
 
 [Raw measurements](metrics.csv) · [Run configuration](run.json) · [English README](../README.md) · [中文说明](../README.zh-CN.md)
 
-11 workloads and 12 implementations. Sylvan and JSylvan use 6 workers.
+11 workloads and 13 implementations. Sylvan, JSylvan and NDD-Parallel use 6 workers.
 
 Runtime uses the workload timer, with process wall time used for the original JavaBDD and JSylvan N-Queens entry points. Apply and RelProd also show process wall time. Peak RSS includes startup, reconstruction and result validation. A gap means the implementation reached a resource limit or that the paired point was skipped.
 
@@ -10,7 +10,7 @@ Each workload has six core figures. Apply and RelProd also plot process wall tim
 
 [Node statistics CSV](node-statistics.csv) records which counts came from the original run or the supplemental replay. Adiar's on-disk node writes are recorded in `nodes_written`.
 
-[Game of Life quantification](diagnostics/game-of-life/README.md) · [JavaBDD-C variable capacity](diagnostics/javabdd-c/README.md) · [DD-BDD count cache](diagnostics/dd-bdd/README.md) · [Hamiltonian Cycle model counts](diagnostics/hamiltonian-cycle/README.md)
+[Game of Life quantification](diagnostics/game-of-life/README.md) · [NDD-Parallel validation](diagnostics/ndd-parallel/README.md) · [JavaBDD-C variable capacity](diagnostics/javabdd-c/README.md) · [DD-BDD count cache](diagnostics/dd-bdd/README.md) · [Hamiltonian Cycle model counts](diagnostics/hamiltonian-cycle/README.md)
 
 [N-Queens](#n-queens) · [Tic-Tac-Toe](#tic-tac-toe) · [Game of Life](#game-of-life) · [Hamiltonian Cycle](#hamiltonian-cycle) · [Knight's Tour](#knights-tour) · [CNF Compilation](#cnf-compilation) · [Picotrav](#picotrav) · [QBF](#qbf) · [Apply](#apply) · [RelProd](#relprod) · [McNet](#mcnet)
 
@@ -76,7 +76,7 @@ The original JavaBDD and JSylvan entry points use the CSV's `nodes_alive` field 
 
 [Raw measurements](game-of-life/metrics.csv)
 
-The NDD series both use per-field existential quantification with per-call memoization. NDD-Origin uses the benchmark patch documented in the quantification diagnostic.
+The NDD engines memoize single-field existential quantification. NDD-Origin uses the benchmark patch documented in the quantification diagnostic.
 
 Missing points
 

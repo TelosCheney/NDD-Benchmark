@@ -1,0 +1,20 @@
+{
+  "command": [
+    "/work/.build/native-benchmarks-java/src/java_hamiltonian",
+    "-M",
+    "2048",
+    "-P",
+    "6",
+    "-T",
+    "/work/.build/scratch/run-5vjdadv8",
+    "-n",
+    "11",
+    "-n",
+    "4",
+    "-e",
+    "time"
+  ],
+  "inputs": [],
+  "instance": "11x4",
+  "ndd_parallel_gc_interval": 4096
+}

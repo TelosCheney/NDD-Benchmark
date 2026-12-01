@@ -1,0 +1,19 @@
+{
+  "command": [
+    "/work/.build/native-benchmarks-java/src/java_cnf",
+    "-M",
+    "8192",
+    "-P",
+    "6",
+    "-T",
+    "/work/.build/scratch/run-p5fpszj3",
+    "-c",
+    "-f",
+    "/work/data/local/scale-v3/cnf/48.cnf"
+  ],
+  "inputs": [
+    "a77d16d10e04b894a597168f94c645bc2d5afdea704ef8b3e5aacb54ce10eb47"
+  ],
+  "instance": "48",
+  "ndd_parallel_gc_interval": 128
+}

@@ -36,6 +36,8 @@ EXTRA_COLORS = (
     "#006d77", "#b35c00", "#286f39", "#ae123a", "#7959a3", "#54261b", "#a25887",
     "#333f57", "#725600",
 )
+NDD_PARALLEL_COLOR = "#642194"
+NDD_PARALLEL_MARKER = "D"
 NAMES = {
     "tic-tac-toe": "Tic-Tac-Toe",
     "game-of-life": "Game of Life",
@@ -78,8 +80,10 @@ def draw(rows, output, flat):
             cases.sort(key=int)
         colors = get_implementation_colors(ORIGINAL_BACKENDS)
         colors.update(zip(EXTRA_BACKENDS, EXTRA_COLORS))
+        colors["NDD-Parallel"] = NDD_PARALLEL_COLOR
         markers = get_implementation_markers(ORIGINAL_BACKENDS)
         markers.update(zip(EXTRA_BACKENDS, EXTRA_MARKERS))
+        markers["NDD-Parallel"] = NDD_PARALLEL_MARKER
         values = {(r["instance"], r["implementation"], r["metric"]): r["median"] for r in task}
         dest = output if flat else output / benchmark
         dest.mkdir(parents=True, exist_ok=True)

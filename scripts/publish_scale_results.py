@@ -13,7 +13,8 @@ from matplotlib.lines import Line2D
 from matplotlib.ticker import EngFormatter, FuncFormatter, LogLocator, NullLocator, ScalarFormatter
 
 from plot_results import (
-    NAMES, ORIGINAL_BACKENDS, get_implementation_colors, get_implementation_markers, lighten_color, plt,
+    NAMES, NDD_PARALLEL_COLOR, NDD_PARALLEL_MARKER, ORIGINAL_BACKENDS, get_implementation_colors,
+    get_implementation_markers, lighten_color, plt,
 )
 from run_benchmarks import COLUMNS, MAIN_TARGETS, NDD_TARGETS, ROOT, WORKLOADS
 
@@ -44,9 +45,9 @@ NODE_FIELDS = ("nodes_created", "nodes_alive", "ndd_nodes_created", "ndd_nodes_a
                "bdd_nodes_created", "bdd_nodes_alive")
 COLORS = get_implementation_colors(ORIGINAL_BACKENDS)
 COLORS.update({"NDD": "#687800", "NDD-Origin": "#007b8e", "OxiDD-BDD": "#9e391c",
-               "Sylvan": "#28665b", "Adiar-BDD": "#334663", "NDD-Parallel": "#642194"})
+               "Sylvan": "#28665b", "Adiar-BDD": "#334663", "NDD-Parallel": NDD_PARALLEL_COLOR})
 MARKERS = get_implementation_markers(ORIGINAL_BACKENDS)
-MARKERS.update({"OxiDD-BDD": "P", "Sylvan": "<", "Adiar-BDD": "h", "NDD-Parallel": "D"})
+MARKERS.update({"OxiDD-BDD": "P", "Sylvan": "<", "Adiar-BDD": "h", "NDD-Parallel": NDD_PARALLEL_MARKER})
 
 
 def style(backend):
@@ -284,6 +285,7 @@ def gallery(output, rows, optimized=False, release=False, nodes_only=False):
         diagnostics = [
             f"[{label}](diagnostics/{task}/README.md)"
             for task, label in (("game-of-life", "Game of Life quantification"),
+                                ("ndd-parallel", "NDD-Parallel validation"),
                                 ("javabdd-c", "JavaBDD-C variable capacity"), ("dd-bdd", "DD-BDD count cache"),
                                 ("hamiltonian-cycle", "Hamiltonian Cycle model counts"))
             if (output / "diagnostics" / task / "README.md").is_file()

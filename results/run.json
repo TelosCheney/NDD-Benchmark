@@ -267,6 +267,9 @@
     "DD-BDD": [
       "diagnostics/dd-bdd/rerun.json",
       "diagnostics/dd-bdd/game-of-life-rerun.json"
+    ],
+    "NDD-Parallel": [
+      "diagnostics/ndd-parallel/run.json"
     ]
   },
   "workload_variants": {
@@ -279,5 +282,20 @@
       "run": "diagnostics/game-of-life/memoized-rerun.json",
       "stock_measurements": "diagnostics/game-of-life/stock-ndd.csv"
     }
-  }
+  },
+  "release_implementations": [
+    "NDD",
+    "NDD-Origin",
+    "JDD",
+    "JavaBDD",
+    "JavaBDD-C",
+    "JSylvan",
+    "DD-BDD",
+    "BuDDy",
+    "CUDD",
+    "Sylvan",
+    "OxiDD-BDD",
+    "Adiar-BDD",
+    "NDD-Parallel"
+  ]
 }

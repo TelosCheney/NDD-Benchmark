@@ -1,0 +1,18 @@
+{
+  "command": [
+    "/work/.build/native-benchmarks-java/src/java_knights-tour",
+    "-M",
+    "12288",
+    "-P",
+    "6",
+    "-T",
+    "/work/.build/scratch/run-b4qix1nr",
+    "-n",
+    "8",
+    "-n",
+    "3"
+  ],
+  "inputs": [],
+  "instance": "8x3",
+  "ndd_parallel_gc_interval": 128
+}

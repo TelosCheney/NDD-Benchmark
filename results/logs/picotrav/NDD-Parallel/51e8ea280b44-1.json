@@ -1,0 +1,25 @@
+{
+  "command": [
+    "/work/.build/native-benchmarks-java/src/java_picotrav",
+    "-M",
+    "2048",
+    "-P",
+    "6",
+    "-T",
+    "/work/.build/scratch/run-vcv0040h",
+    "-m",
+    "order",
+    "-o",
+    "input",
+    "-f",
+    "/work/data/local/scale-v2/picotrav/256-gates.blif",
+    "-f",
+    "/work/data/local/scale-v2/picotrav/256-majority.blif"
+  ],
+  "inputs": [
+    "dce11d0d64c4fd970e544e9dca4e7164b0a135f4252be07fefb2c744e16ffd52",
+    "a24a7a8dea9c1b3e854f1994eecfa1fa6fec3d25a5df102386e8e3e74b660da6"
+  ],
+  "instance": "256",
+  "ndd_parallel_gc_interval": 4096
+}

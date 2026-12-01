@@ -1,0 +1,20 @@
+{
+  "command": [
+    "/work/.build/native-benchmarks-java/src/java_qbf",
+    "-M",
+    "2048",
+    "-P",
+    "6",
+    "-T",
+    "/work/.build/scratch/run-z24e2n52",
+    "-o",
+    "df",
+    "-f",
+    "/work/data/local/scale-v2/qbf/1023.qcir"
+  ],
+  "inputs": [
+    "c87c6815e7ba1637a023d716377aa70e774dce9a13c7e926dda5198722a79a52"
+  ],
+  "instance": "1023",
+  "ndd_parallel_gc_interval": 128
+}

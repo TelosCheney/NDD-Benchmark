@@ -33,5 +33,10 @@
   ],
   "supplemental_cases": 525,
   "adiar_metric": "node_file.push_node, count of nodes written to disk files",
-  "performance_results": "unchanged"
+  "performance_results": "unchanged",
+  "ndd_parallel_release": {
+    "source": "diagnostics/ndd-parallel/run.json",
+    "cases": 57,
+    "completed": 57
+  }
 }

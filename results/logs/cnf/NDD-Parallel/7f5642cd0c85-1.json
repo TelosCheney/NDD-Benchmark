@@ -1,0 +1,19 @@
+{
+  "command": [
+    "/work/.build/native-benchmarks-java/src/java_cnf",
+    "-M",
+    "8192",
+    "-P",
+    "6",
+    "-T",
+    "/work/.build/scratch/run-tmh36sxe",
+    "-c",
+    "-f",
+    "/work/data/local/scale-v3/cnf/960.cnf"
+  ],
+  "inputs": [
+    "bff50b3ac379336b4e9d1119a2eff82ad8a7ff0e10b2022cd53d9c54a6790c99"
+  ],
+  "instance": "960",
+  "ndd_parallel_gc_interval": 128
+}

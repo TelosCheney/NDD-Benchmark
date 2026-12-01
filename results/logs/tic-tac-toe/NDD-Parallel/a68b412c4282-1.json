@@ -1,0 +1,20 @@
+{
+  "command": [
+    "/work/.build/native-benchmarks-java/src/java_tic-tac-toe",
+    "-M",
+    "4096",
+    "-P",
+    "6",
+    "-T",
+    "/work/.build/scratch/run-tr80s5o9",
+    "-n",
+    "21",
+    "-l",
+    "localized",
+    "-g",
+    "8"
+  ],
+  "inputs": [],
+  "instance": "64",
+  "ndd_parallel_gc_interval": 1024
+}

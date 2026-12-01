@@ -4,6 +4,7 @@ import argparse
 from collections import defaultdict
 import csv
 from pathlib import Path
+import re
 from statistics import median
 
 from publish_scale_results import TITLES, successful
@@ -62,12 +63,16 @@ def ratio(value):
     return f"{value:,.0f}" if value >= 100 else f"{value:.3g}"
 
 
+def instance_label(instance):
+    return re.sub(r"^(\d+)x(\d+)$", r"\1×\2", instance)
+
+
 def relative(row, prefix):
     instance = row[f"{prefix}_instance"]
     if not instance:
         return "—"
     values = f"{ratio(row[f'{prefix}_time_ratio'])}× / {ratio(row[f'{prefix}_rss_ratio'])}×"
-    return values if instance == row["instance"] else f"{values} @ {instance.replace('x', '×')}"
+    return values if instance == row["instance"] else f"{values} @ {instance_label(instance)}"
 
 
 def table(rows, chinese):
@@ -96,7 +101,7 @@ def table(rows, chinese):
         ranks = f"{row['time_rank']}/{row['finishers']} · {row['rss_rank']}/{row['finishers']}"
         seconds = row['ndd_seconds']
         runtime = f"{seconds * 1000:.3g} ms" if seconds < 1 else f"{seconds:.3g} s"
-        lines.append(f"| {title} | {row['instance'].replace('x', '×')} | {runtime} / {ratio(row['ndd_rss_mib'])} MiB | "
+        lines.append(f"| {title} | {instance_label(row['instance'])} | {runtime} / {ratio(row['ndd_rss_mib'])} MiB | "
                      f"{ranks} | {row['fastest']} / {row['lowest_rss']} | {relative(row, 'jdd')} | "
                      f"{relative(row, 'origin')} | {relative(row, 'parallel')} |")
     lines.extend(["", "[可下载的比较数据](results/comparison.csv)" if chinese else "[Download the comparison data](results/comparison.csv)"])
