@@ -15,7 +15,7 @@ import subprocess
 from types import SimpleNamespace
 
 from publish_scale_results import NODE_FIELDS, node_counts
-from run_benchmarks import MAIN_TARGETS, configure_tictactoe, run_case
+from run_benchmarks import MAIN_TARGETS, NDD_TARGETS, configure_tictactoe, run_case
 from suite.build import BUILD, DATA, JAVA_TARGETS, ROOT, binary_name, build_java, build_native
 from suite.scale import scale_cases
 
@@ -69,14 +69,15 @@ def table(path, baseline, supplemental):
                     out[metric] = int(bdd + outer)
                 if use_sample:
                     out[f'bdd_{metric}'] = int(bdd)
-                    if backend in {'NDD', 'NDD-Origin'}:
+                    if backend in NDD_TARGETS:
                         out[f'ndd_{metric}'] = int(outer)
             writer.writerow(out)
     temporary.replace(path)
 
 
 def measure(row, case, binary, environment, options, output, timeout):
-    config = SimpleNamespace(**{**options, 'memory_mib': int(row['manager_memory_mib'])})
+    config = SimpleNamespace(**{**options, 'memory_mib': int(row['manager_memory_mib']),
+                               'ndd_parallel_workers': int(row['workers'])})
     result = run_case(case, row['implementation'], int(row['repeat']), binary, environment,
                       config, output, timeout)
     if result['status'] == 'ok':
@@ -110,6 +111,10 @@ def main():
     baseline = read_rows(release / 'metrics.csv')
     metadata = json.loads((release / 'run.json').read_text())
     options = {**metadata['args'], 'life_projection': 'memoized'}
+    parallel = metadata.get('implementation_reruns', {}).get('NDD-Parallel')
+    if parallel:
+        parallel_args = json.loads((release / parallel[0]).read_text())['args']
+        options['ndd_parallel_gc_interval'] = parallel_args['ndd_parallel_gc_interval']
     cases = {}
     for task in options['benchmark']:
         for case in scale_cases(task, DATA, metadata['scale_config'].get(task)):

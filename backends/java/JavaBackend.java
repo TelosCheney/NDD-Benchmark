@@ -13,4 +13,5 @@ public interface JavaBackend {
     double count(Object value);
     long nodes(Object value);
     long[] counters();
+    default void close() {}
 }

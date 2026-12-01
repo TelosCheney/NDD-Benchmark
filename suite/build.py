@@ -24,6 +24,7 @@ NATIVE_TARGETS = {
 }
 JAVA_TARGETS = {
     "NDD": "SoABackend",
+    "NDD-Parallel": "ParallelNddBackend",
     "NDD-Origin": "OriginBackend",
     "JDD": "JddBackend",
     "JavaBDD": "JavaBddBackend",
@@ -113,7 +114,7 @@ def link_source(path, source):
     path.symlink_to(source, target_is_directory=source.is_dir())
 
 
-def build_java(target, *, memoized_origin=False):
+def build_java(target, *, memoized_origin=False, jobs=6):
     name = JAVA_TARGETS[target]
     runtime_environment = {"NDD_BENCH_BACKEND": name}
     build_name = "NDD-main" if target == "NDD" else target
@@ -158,6 +159,10 @@ def build_java(target, *, memoized_origin=False):
             put(projected_source, patched)
             sources[sources.index(original)] = projected_source
         sources.append(QUEENS / "src" / backend / "NDDSolution.java")
+    elif target == "NDD-Parallel":
+        src = LIBRARIES / "ndd-parallel/src/main/java/org/ants/jndd/parallel"
+        sources.extend(src / f"{name}.java" for name in ("NDDNode", "ParallelNDD", "ParallelNDDConfig"))
+        runtime_environment.update(build_parallel_ndd(jobs))
     elif target == "JDD":
         sources.extend((LIBRARIES / "jdd/src/jdd").rglob("*.java"))
     elif target in {"JavaBDD", "JavaBDD-C"}:
@@ -208,6 +213,16 @@ def build_java(target, *, memoized_origin=False):
         runtime_environment["NDD_BENCH_JAVA_LIB"] = str(native_output / "native")
     runtime_environment["NDD_BENCH_CLASSPATH"] = os.pathsep.join(map(str, [output, *dependencies]))
     return runtime_environment
+
+
+def build_parallel_ndd(jobs):
+    output = BUILD / "ndd-parallel"
+    java_home = Path(shutil.which("javac")).resolve().parents[1]
+    run(["cmake", "-S", ROOT / "backends/native/ndd-parallel", "-B", output, "-G", "Ninja",
+         "-DCMAKE_BUILD_TYPE=Release", "-DBUILD_TESTING=OFF", f"-DJAVA_HOME={java_home}"])
+    run(["cmake", "--build", output, "-j", jobs, "--target", "pnddjni", "ndd_parallel_queens"])
+    return {"NDD_BENCH_JAVA_LIB": str(output / "pndd"),
+            "NDD_BENCH_PARALLEL_QUEENS": str(output / "ndd_parallel_queens")}
 
 
 def build_dotnet():

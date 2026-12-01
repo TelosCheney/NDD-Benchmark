@@ -15,7 +15,7 @@ from matplotlib.ticker import EngFormatter, FuncFormatter, LogLocator, NullLocat
 from plot_results import (
     NAMES, ORIGINAL_BACKENDS, get_implementation_colors, get_implementation_markers, lighten_color, plt,
 )
-from run_benchmarks import COLUMNS, MAIN_TARGETS, ROOT, WORKLOADS
+from run_benchmarks import COLUMNS, MAIN_TARGETS, NDD_TARGETS, ROOT, WORKLOADS
 
 AXES = {
     "nqueens": ("Board size (N)", "棋盘边长", False),
@@ -44,16 +44,16 @@ NODE_FIELDS = ("nodes_created", "nodes_alive", "ndd_nodes_created", "ndd_nodes_a
                "bdd_nodes_created", "bdd_nodes_alive")
 COLORS = get_implementation_colors(ORIGINAL_BACKENDS)
 COLORS.update({"NDD": "#687800", "NDD-Origin": "#007b8e", "OxiDD-BDD": "#9e391c",
-               "Sylvan": "#28665b", "Adiar-BDD": "#334663"})
+               "Sylvan": "#28665b", "Adiar-BDD": "#334663", "NDD-Parallel": "#642194"})
 MARKERS = get_implementation_markers(ORIGINAL_BACKENDS)
-MARKERS.update({"OxiDD-BDD": "P", "Sylvan": "<", "Adiar-BDD": "h"})
+MARKERS.update({"OxiDD-BDD": "P", "Sylvan": "<", "Adiar-BDD": "h", "NDD-Parallel": "D"})
 
 
 def style(backend):
     marker = MARKERS[backend]
     marker = marker if isinstance(marker, dict) else {"marker": marker}
     return dict(marker, color=COLORS[backend], label=backend, linewidth=2 if backend in
-                {"NDD", "NDD-Origin"} else 1.35, markersize=5, markeredgewidth=1.1,
+                NDD_TARGETS else 1.35, markersize=5, markeredgewidth=1.1,
                 linestyle="--" if backend in {"OxiDD-BDD", "Sylvan", "Adiar-BDD"} else "-")
 
 
@@ -80,7 +80,7 @@ def node_counts(samples, metric, backend):
         if row["status"] != "ok":
             continue
         bdd = row.get(f"bdd_{metric}")
-        if backend in {"NDD", "NDD-Origin"}:
+        if backend in NDD_TARGETS:
             outer = row.get(f"ndd_{metric}")
             if bdd not in (None, "") and outer not in (None, ""):
                 complete.append((int(bdd), int(outer)))
@@ -168,7 +168,7 @@ def draw(task, series, column, title, log, path, *, memoized_origin=False):
     handles = [Line2D([0], [0], **style(backend)) for backend in MAIN_TARGETS]
     if memoized_origin:
         handles[MAIN_TARGETS.index("NDD-Origin")].set_label("NDD-Origin (memoized)")
-    fig.legend(handles=handles, ncol=6, loc="upper center", bbox_to_anchor=(0.5, 0.89),
+    fig.legend(handles=handles, ncol=(len(handles) + 1) // 2, loc="upper center", bbox_to_anchor=(0.5, 0.89),
                frameon=False, fontsize=9, handlelength=2, columnspacing=1.4)
     if is_nodes:
         fig.text(0.5, 0.746, "Solid: BDD nodes   ·   Lighter segment: outer NDD nodes   ·   Hatching: partial count",
@@ -247,14 +247,14 @@ def gallery(output, rows, optimized=False, release=False, nodes_only=False):
     life_projection = metadata.get("workload_variants", {}).get("game-of-life", {}).get("projection")
     memoized_life = life_projection == "memoized" or metadata.get("args", {}).get("life_projection") == "memoized"
     worker_counts = {row["workers"] for task in tasks for row in rows[task] if row["workers"]
-                     and row["implementation"] in {"Sylvan", "JSylvan"}}
+                     and row["implementation"] in {"Sylvan", "JSylvan", "NDD-Parallel"}}
     sizes = ["各任务按新版 NDD 的实测耗时选规模，N-Queens 固定为 N=8–13。"]
     sources = []
     if optimized:
         sizes = [
             "本页沿用优化前的实例档位，方便在同一输入上比较。N-Queens 使用原项目入口，固定 N=8–13。"
             "库优化后部分原档位已经进入毫秒级。",
-            "Tic-Tac-Toe 的 12 个后端均使用局部约束优先布局。两版 NDD 在 Tic-Tac-Toe 中用每字段 8 格，"
+            "Tic-Tac-Toe 的各后端均使用局部约束优先布局。NDD 各版本在 Tic-Tac-Toe 中用每字段 8 格，"
             "CNF 用每字段 4 变量，Knight’s Tour 用每字段两步。",
             "所有 NDD 点来自优化后实测。其他后端在输入和构造相同的情况下沿用历史测量。",
         ]
@@ -266,7 +266,7 @@ def gallery(output, rows, optimized=False, release=False, nodes_only=False):
         *sources,
         "统一参测后端为 " + "、".join(MAIN_TARGETS) + "。NDD 即 NDD-SoA。",
         "CUDD、Sylvan 和 JSylvan 使用各库默认的补边实现。", "",
-        "本批 Sylvan 和 JSylvan 的 worker 数为 " + "、".join(sorted(worker_counts)) + "。", "",
+        "本批 Sylvan、JSylvan 和 NDD-Parallel 的 worker 数为 " + "、".join(sorted(worker_counts)) + "。", "",
         *sizes,
         "图上只绘制成功实测，其他后端的缺测留空，原因记录在任务 CSV 中。"
         "单次测量直接绘制，重复测量取中位数。",
@@ -294,7 +294,7 @@ def gallery(output, rows, optimized=False, release=False, nodes_only=False):
             f" · [English README]({os.path.relpath(ROOT / 'README.md', output)})"
             f" · [中文说明]({os.path.relpath(ROOT / 'README.zh-CN.md', output)})", "",
             f"{len(tasks)} workloads and {len(MAIN_TARGETS)} implementations. "
-            "Sylvan and JSylvan use " + ", ".join(sorted(worker_counts)) + " workers.", "",
+            "Sylvan, JSylvan and NDD-Parallel use " + ", ".join(sorted(worker_counts)) + " workers.", "",
             "Runtime uses the workload timer, with process wall time used for the original JavaBDD and "
             "JSylvan N-Queens entry points. Apply and RelProd also show process wall time. "
             "Peak RSS includes startup, reconstruction and result validation. "
@@ -339,7 +339,7 @@ def gallery(output, rows, optimized=False, release=False, nodes_only=False):
         csv_label = "Raw measurements" if release else "逐次测量 CSV"
         sections.extend(["", f"## {TITLES[task]}", "", f"[{csv_label}]({task}/metrics.csv)", ""])
         if task == "game-of-life" and memoized_life:
-            sections.extend(["The NDD series both use per-field existential quantification with per-call memoization. "
+            sections.extend(["The NDD engines memoize single-field existential quantification. "
                              "NDD-Origin uses the benchmark patch documented in the quantification diagnostic.", ""])
         if task == "nqueens":
             sections.extend([

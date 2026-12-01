@@ -20,7 +20,7 @@ class java_benchmark_adapter {
         JNIEnv* env = nullptr;
         jobject bridge = nullptr;
         jmethodID release, equal, constant, variable, and_op, or_op, not_op, ite_op, exists_op,
-                  nodes, count, counters;
+                  nodes, count, counters, close;
         bool inexact_count = false;
 
         void check() const {
@@ -75,10 +75,12 @@ class java_benchmark_adapter {
             nodes = method("nodes", "(Ljava/lang/Object;)J");
             count = method("count", "(Ljava/lang/Object;)D");
             counters = method("counters", "()[J");
+            close = method("close", "()V");
             env->DeleteLocalRef(cls);
         }
 
         ~Runtime() {
+            env->CallVoidMethod(bridge, close);
             env->DeleteGlobalRef(bridge);
             vm->DestroyJavaVM();
         }

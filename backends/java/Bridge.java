@@ -15,6 +15,7 @@ public final class Bridge {
     public double count(Object value) { return backend.count(value); }
     public long nodes(Object value) { return backend.nodes(value); }
     public long[] counters() { return backend.counters(); }
+    public void close() { backend.close(); }
     public Object and(Object a, Object b) { return backend.retain(backend.and(a, b)); }
     public Object or(Object a, Object b) { return backend.retain(backend.or(a, b)); }
     public Object not(Object a) { return backend.retain(backend.not(a)); }

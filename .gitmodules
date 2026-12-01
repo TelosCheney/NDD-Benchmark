@@ -22,3 +22,7 @@
 [submodule "libraries/ndd"]
 	path = libraries/ndd
 	url = https://github.com/XJTU-NetVerify/NDD.git
+[submodule "libraries/ndd-parallel"]
+	path = libraries/ndd-parallel
+	url = https://github.com/XJTU-NetVerify/NDD.git
+	branch = parallel

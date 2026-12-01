@@ -24,7 +24,11 @@ from suite.instances import cases
 
 MAIN_TARGETS = [*JAVA_TARGETS, *NATIVE_TARGETS]
 SYLVAN_TARGETS = {"Sylvan", "JSylvan"}
+NDD_TARGETS = {"NDD", "NDD-Origin", "NDD-Parallel"}
 SCALE_SYLVAN_WORKERS = 6
+SCALE_PARALLEL_GC_INTERVALS = {
+    "tic-tac-toe": 1024, "apply": 1024, "hamiltonian-cycle": 4096, "picotrav": 4096, "mcnet": 4096,
+}
 DEFAULT_MEMORY = {"smoke": 256, "scale": 2048, "paper": 12288}
 SCALE_MEMORY = {"nqueens": 4096, "cnf": 4096}
 SCALE_NDD_HEAP_MIB = {"nqueens": 8192, "tic-tac-toe": 4096, "knights-tour": 12288, "cnf": 8192}
@@ -131,7 +135,7 @@ def oom_kills():
 def default_memory(profile, benchmark, target):
     memory = DEFAULT_MEMORY[profile]
     if profile == "scale":
-        if target in {"NDD", "NDD-Origin"}:
+        if target in NDD_TARGETS:
             return SCALE_NDD_HEAP_MIB.get(benchmark, memory)
         return SCALE_MEMORY.get(benchmark, memory)
     return memory
@@ -143,8 +147,9 @@ def run_case(case, target, repeat, executable, env, args, output, timeout):
     location.mkdir(parents=True, exist_ok=True)
     stdout, stderr, usage, metadata = [location / f"{prefix}-{repeat}.{extension}" for extension in
                                        ("out", "err", "rss", "json")]
-    workers = args.sylvan_workers if target in SYLVAN_TARGETS else (
-        args.workers if target.startswith("OxiDD-") else 1)
+    workers = (args.ndd_parallel_workers if target == "NDD-Parallel" else
+               args.sylvan_workers if target in SYLVAN_TARGETS else
+               args.workers if target.startswith("OxiDD-") else 1)
     memory_mib = args.memory_mib
     if memory_mib is None:
         memory_mib = default_memory(args.profile, case.benchmark, target)
@@ -159,9 +164,9 @@ def run_case(case, target, repeat, executable, env, args, output, timeout):
     row = dict(benchmark=case.benchmark, instance=case.id, implementation=target, repeat=repeat,
                workers=workers, manager_memory_mib=memory_mib, process_group_limit_mib=cgroup_limit(),
                input_sha256=json.dumps(digest) if digest else None,
-               field_width=case.field_width if target in {"NDD", "NDD-Origin"} else None,
+               field_width=case.field_width if target in NDD_TARGETS else None,
                stdout=str(stdout.relative_to(output)), stderr=str(stderr.relative_to(output)))
-    original_ndd = case.benchmark == "nqueens" and target in {"NDD", "NDD-Origin"}
+    original_ndd = case.benchmark == "nqueens" and target in NDD_TARGETS
     original_jsylvan = case.benchmark == "nqueens" and target == "JSylvan"
     original_javabdd = case.benchmark == "nqueens" and target == "JavaBDD"
     original_queens = original_ndd or original_jsylvan or original_javabdd
@@ -172,7 +177,9 @@ def run_case(case, target, repeat, executable, env, args, output, timeout):
     scratch_root.mkdir(parents=True, exist_ok=True)
     scratch = tempfile.TemporaryDirectory(prefix="run-", dir=scratch_root)
     cmd += ["-T", scratch.name, *case.args]
-    if original_ndd:
+    if original_ndd and target == "NDD-Parallel":
+        cmd = [env["NDD_BENCH_PARALLEL_QUEENS"], case.id, str(workers), str(memory_mib)]
+    elif original_ndd:
         cmd = ["java", f"-Xmx{memory_mib}m", "-Xss16m", "-XX:ActiveProcessorCount=1",
                "-cp", env["NDD_BENCH_CLASSPATH"], "application.nqueen.NDDSolution", case.id]
     if original_jsylvan:
@@ -184,6 +191,13 @@ def run_case(case, target, repeat, executable, env, args, output, timeout):
     environment = {**os.environ, **env, "LC_ALL": "C", "NDD_BENCH_WORKERS": str(workers),
                    "NDD_BENCH_FIELD_WIDTH": str(case.field_width), "NDD_BENCH_WORKLOAD": case.benchmark}
     invocation = {"command": cmd, "inputs": digest, "instance": case.id}
+    if target == "NDD-Parallel" and not original_ndd:
+        gc_interval = getattr(args, "ndd_parallel_gc_interval", None)
+        if gc_interval is None:
+            gc_interval = (SCALE_PARALLEL_GC_INTERVALS.get(case.benchmark, 128)
+                           if args.profile == "scale" else 128)
+        environment["NDD_BENCH_PARALLEL_GC_INTERVAL"] = str(gc_interval)
+        invocation["ndd_parallel_gc_interval"] = gc_interval
     if case.benchmark == "game-of-life" and getattr(args, "life_projection", "native") == "memoized":
         invocation["workload_variant"] = "memoized projection"
     metadata.write_text(json.dumps(invocation, indent=2) + "\n")
@@ -232,6 +246,9 @@ def run_case(case, target, repeat, executable, env, args, output, timeout):
             manager = re.search(r"^NDD_BDD_NODES_ALIVE (\d+)$", err, re.M)
             if manager:
                 row["bdd_nodes_alive"] = int(manager[1])
+            for phase in ("init_sec", "count_sec"):
+                if phase in fields:
+                    row[phase] = float(fields[phase])
             row.update(time_sec=fields["seconds"] if original_ndd else row["wall_sec"], result=fields["solutions"],
                        result_precision="exact")
             return dict(row, status="ok") if fields["solutions"] == case.expected else dict(
@@ -253,7 +270,7 @@ def run_case(case, target, repeat, executable, env, args, output, timeout):
     expected_negative = case.benchmark == "picotrav" and case.expected == "false" and row.get("result") == "false"
     if (proc.returncode != 0 and not expected_negative) or payload is None:
         oom = re.search(
-            r"out of memory|outofmemoryerror|bad_alloc|cannot allocate memory|node limit|"
+            r"out of memory|outofmemoryerror|bad_alloc|cannot allocate memory|native memory budget|node limit|"
             r"\bunique table full\b",
             out + err,
             re.I,
@@ -316,10 +333,13 @@ def main():
     p.add_argument("--knights-field-steps", type=int, choices=(1, 2), default=1,
                    help="Number of consecutive knight positions encoded in each NDD field")
     p.add_argument("--life-projection", choices=("native", "memoized"), default="native",
-                   help="Use per-call quantification memoization in both NDD engines for Game of Life")
+                   help="Use memoized single-field quantification in NDD-Origin for Game of Life")
     p.add_argument("--picotrav-carry-first", action="store_true", help="Place the carry input first in scale BLIF files")
     p.add_argument("--workers", type=int, default=1, help="Worker count for parallel backends")
     p.add_argument("--sylvan-workers", type=int, help="Override Sylvan and JSylvan workers (scale default: 6)")
+    p.add_argument("--ndd-parallel-workers", type=int, help="Override NDD-Parallel workers (scale default: 6)")
+    p.add_argument("--ndd-parallel-gc-interval", type=int,
+                   help="Override the NDD-Parallel collection interval; 0 uses memory pressure only")
     p.add_argument("--timeout", type=int)
     p.add_argument("--repeats", type=int)
     p.add_argument("--memory-mib", type=int)
@@ -341,7 +361,12 @@ def main():
     args.repeats = args.repeats if args.repeats is not None else (5 if args.profile == "paper" else 1)
     if args.sylvan_workers is None:
         args.sylvan_workers = SCALE_SYLVAN_WORKERS if args.profile == "scale" else args.workers
-    if min(args.timeout, args.repeats, args.workers, args.sylvan_workers, args.jobs) <= 0 or (
+    if args.ndd_parallel_workers is None:
+        args.ndd_parallel_workers = SCALE_SYLVAN_WORKERS if args.profile == "scale" else args.workers
+    if not 1 <= args.ndd_parallel_workers <= 256 or (args.ndd_parallel_gc_interval is not None
+                                                      and args.ndd_parallel_gc_interval < 0):
+        p.error("NDD-Parallel takes 1–256 workers and a nonnegative GC interval")
+    if min(args.timeout, args.repeats, args.workers, args.sylvan_workers, args.ndd_parallel_workers, args.jobs) <= 0 or (
             args.memory_mib is not None and args.memory_mib <= 0):
         p.error("Resource settings must be positive")
     if any(v is not None and v <= 0 for v in (args.budget_sec, args.case_budget_sec)):
@@ -415,7 +440,7 @@ def main():
         for target in dict.fromkeys(args.targets):
             try:
                 if target in JAVA_TARGETS:
-                    environments[target] = build_java(target)
+                    environments[target] = build_java(target, jobs=args.jobs)
                 if target == "NDD-Origin" and args.life_projection == "memoized":
                     origin_memoized = build_java(target, memoized_origin=True)
                 binaries[target] = build_native({c.benchmark for c in plan}, [target], args.jobs,
@@ -434,6 +459,8 @@ def main():
     metadata = {"args": vars(args), "kernel": os.uname().release, "revisions": revisions,
                 "cpu": cpu.group(1) if cpu else None, "cpu_affinity": sorted(os.sched_getaffinity(0)),
                 "process_group_limit_mib": limit}
+    if "NDD-Parallel" in args.targets and args.profile == "scale" and args.ndd_parallel_gc_interval is None:
+        metadata["ndd_parallel_gc_intervals"] = SCALE_PARALLEL_GC_INTERVALS
     versions = {}
     for tool, flag in (("cmake", "--version"), ("c++", "--version"), ("javac", "-version"),
                        ("rustc", "--version"), ("dotnet", "--version")):

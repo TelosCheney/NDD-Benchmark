@@ -41,7 +41,7 @@ def comparisons(rows):
                        finishers=len(backends), registered=len(MAIN_TARGETS),
                        fastest=min(backends, key=lambda name: backends[name][0]),
                        lowest_rss=min(backends, key=lambda name: backends[name][1]))
-            for baseline, prefix in (("JDD", "jdd"), ("NDD-Origin", "origin")):
+            for baseline, prefix in (("JDD", "jdd"), ("NDD-Origin", "origin"), ("NDD-Parallel", "parallel")):
                 shared = [p for p in points if baseline in points[p]]
                 if not shared:
                     row.update({f"{prefix}_instance": "", f"{prefix}_time_ratio": "", f"{prefix}_rss_ratio": ""})
@@ -49,8 +49,12 @@ def comparisons(rows):
                 point = max(shared)
                 ndd_time, ndd_rss = points[point]["NDD"]
                 baseline_time, baseline_rss = points[point][baseline]
-                row.update({f"{prefix}_instance": point[1], f"{prefix}_time_ratio": baseline_time / ndd_time,
-                            f"{prefix}_rss_ratio": baseline_rss / ndd_rss})
+                if prefix == "parallel":
+                    row.update(parallel_instance=point[1], parallel_time_ratio=ndd_time / baseline_time,
+                               parallel_rss_ratio=ndd_rss / baseline_rss)
+                else:
+                    row.update({f"{prefix}_instance": point[1], f"{prefix}_time_ratio": baseline_time / ndd_time,
+                                f"{prefix}_rss_ratio": baseline_rss / ndd_rss})
             yield row
 
 
@@ -71,27 +75,30 @@ def table(rows, chinese):
         lines = [
             "每行取 NDD 成功的最大规模。用时和峰值 RSS 排名均以 1 为最佳，只比较该档成功的后端。"
             "JDD 和 NDD-Origin 两列按基线值除以 NDD 值，顺序为**时间 / 内存**，大于 1 表示 NDD 用时更少或更省内存。"
+            "最后一列用 NDD 除以 NDD-Parallel，大于 1 表示并行版用时更少或更省内存。"
             "`@` 指两者都成功的最大档与该行最大档不同。`—` 表示没有可比较的成功档位。"
             "Game of Life 的 Origin 使用下文说明的量化记忆化变体。",
-            "", "| 任务 | 最大档 | NDD 用时 / RSS | 用时 / RSS 排名 | 最快 / 最省内存 | JDD / NDD | NDD-Origin / NDD |",
+            "", "| 任务 | 最大档 | NDD 用时 / RSS | 用时 / RSS 排名 | 最快 / 最省内存 | JDD / NDD | NDD-Origin / NDD | NDD / NDD-Parallel |",
         ]
     else:
         lines = [
             "Each row uses the largest instance completed by NDD. Runtime and RSS ranks are among the backends "
             "that completed that instance, with rank 1 best. The JDD and NDD-Origin columns give the baseline "
-            "divided by NDD as **time / memory**. Values above 1 favor NDD. An `@` marks the largest shared "
+            "divided by NDD as **time / memory**. Values above 1 favor NDD. The last column divides NDD by "
+            "NDD-Parallel, with values above 1 favoring NDD-Parallel. An `@` marks the largest shared "
             "successful instance when it differs from the row's instance. A dash means the two engines have "
             "no successful instance in common. Game of Life uses the memoized Origin variant described below.",
-            "", "| Workload | Largest instance | NDD time / RSS | Time / RSS rank | Fastest / lowest RSS | JDD / NDD | NDD-Origin / NDD |",
+            "", "| Workload | Largest instance | NDD time / RSS | Time / RSS rank | Fastest / lowest RSS | JDD / NDD | NDD-Origin / NDD | NDD / NDD-Parallel |",
         ]
-    lines.append("| --- | --- | ---: | ---: | --- | ---: | ---: |")
+    lines.append("| --- | --- | ---: | ---: | --- | ---: | ---: | ---: |")
     for row in rows:
         title = TITLES[row["workload"]] + (f" {row['series']}" if row["series"] else "")
         ranks = f"{row['time_rank']}/{row['finishers']} · {row['rss_rank']}/{row['finishers']}"
         seconds = row['ndd_seconds']
         runtime = f"{seconds * 1000:.3g} ms" if seconds < 1 else f"{seconds:.3g} s"
         lines.append(f"| {title} | {row['instance'].replace('x', '×')} | {runtime} / {ratio(row['ndd_rss_mib'])} MiB | "
-                     f"{ranks} | {row['fastest']} / {row['lowest_rss']} | {relative(row, 'jdd')} | {relative(row, 'origin')} |")
+                     f"{ranks} | {row['fastest']} / {row['lowest_rss']} | {relative(row, 'jdd')} | "
+                     f"{relative(row, 'origin')} | {relative(row, 'parallel')} |")
     lines.extend(["", "[可下载的比较数据](results/comparison.csv)" if chinese else "[Download the comparison data](results/comparison.csv)"])
     return "\n".join(lines)
 

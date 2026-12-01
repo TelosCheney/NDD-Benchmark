@@ -3,6 +3,7 @@
 | 参测名称 | 实现目录 |
 | --- | --- |
 | NDD（NDD-SoA） | [ndd](ndd/src/main/java/org/ants/jndd/) |
+| NDD-Parallel | [ndd-parallel](ndd-parallel/native/) 的 C 核心和 [JNI 绑定](ndd-parallel/src/main/java/org/ants/jndd/parallel/) |
 | NDD-Origin | [ndd-origin](ndd-origin/src/main/java/org/ants/jndd/) |
 | JDD | [jdd](jdd/src/jdd/) |
 | JavaBDD、JavaBDD-C | [javabdd](javabdd/net/sf/javabdd/)，C 模式用该树内的 BuDDy JNI |
