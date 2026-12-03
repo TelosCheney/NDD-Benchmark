@@ -8,7 +8,7 @@ The `ndd-performance` branch compares three NDD implementations across 11 worklo
 
 The gallery shows runtime and peak host RSS in linear and logarithmic scales. The memory plots overlay the GPU's device memory reservation. Download and open `explorer.html` in a browser to select implementations and inspect measurements offline.
 
-The GPU-only scaling campaign follows N-Queens and Game of Life to the 500-second or device-memory limit. [GPU NDD scaling limits](results/gpu-limits/README.md)
+The GPU-only scaling campaign reaches N=18 on N-Queens and the device-memory limit on Game of Life. [GPU NDD scaling limits](results/README.md#gpu-ndd-scaling-limits)
 
 [Implementations](#implementations) · [Workloads](#workloads-and-inputs) · [Results](#results) · [Measurement protocol](#measurement-protocol) · [Limitations and future work](#limitations-and-future-work) · [Reproduce](#reproduce)
 

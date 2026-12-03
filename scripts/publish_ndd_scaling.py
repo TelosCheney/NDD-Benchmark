@@ -92,6 +92,11 @@ def main():
     titles = [gallery.TITLES[task] for task in tasks]
     links = ' · '.join('[{}](#{})'.format(title, title.lower().replace("'", "").replace(' ', '-'))
                        for title in titles)
+    readme_path = out / 'README.md'
+    limits_section = ''
+    if readme_path.is_file():
+        _, heading, body = readme_path.read_text().partition('\n## GPU NDD scaling limits\n')
+        limits_section = (heading + body).strip()
     readme = ['# Benchmark figures', '',
               '[Interactive explorer](explorer.html) · [Raw measurements](metrics.csv) · '
               '[Run configuration](run.json) · [English README](../README.md) · [中文说明](../README.zh-CN.md)', '',
@@ -105,8 +110,8 @@ def main():
                  if (out/'diagnostics/extended-scales/README.md').is_file() else '')
               + (' · [Upper-scale campaign](diagnostics/upper-scales/README.md)'
                  if (out/'diagnostics/upper-scales/README.md').is_file() else ''), '',
-              *(['[GPU-only scaling limits for N-Queens and Game of Life](gpu-limits/README.md)', '']
-                if (out/'gpu-limits/README.md').is_file() else []),
+              *(['[GPU-only scaling limits for N-Queens and Game of Life](#gpu-ndd-scaling-limits)', '']
+                if limits_section else []),
               links, '', '| Workload | Axis | Instances | NDD at first and last instance |',
               '| --- | --- | --- | --- |']
     explorer, comparison, sections = {}, [], []
@@ -154,7 +159,10 @@ def main():
     dump(out / 'comparison.csv', comparison, list(comparison[0]))
     gallery.write_explorer(out, explorer, {VRAM: dict(color=VM_STYLE['color'], marker=VM_STYLE['marker'],
                            alpha=VM_STYLE['alpha'], focus=False, dash=[4, 2], metric='max_rss_kb')})
-    (out / 'README.md').write_text('\n'.join(readme + sections).rstrip() + '\n')
+    publication = '\n'.join(readme + sections).rstrip() + '\n'
+    if limits_section:
+        publication += '\n' + limits_section + '\n'
+    readme_path.write_text(publication)
 
 
 if __name__ == '__main__':

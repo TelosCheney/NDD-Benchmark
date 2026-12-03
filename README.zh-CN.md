@@ -8,7 +8,7 @@
 
 图集提供用时和主机峰值 RSS 的线性图与对数图，内存图叠加 GPU 显存预留曲线。下载 `explorer.html` 后可在浏览器中离线选择实现并查看具体测量值。
 
-GPU 单后端实验从小规模逐档扩大 N-Queens 和 Game of Life，测试 500 秒时限或显存边界。 [GPU NDD 极限测试](results/gpu-limits/README.md)
+GPU 单后端实验将 N-Queens 扩至 N=18，并测出 Game of Life 的显存边界。 [GPU NDD 极限测试](results/README.md#gpu-ndd-scaling-limits)
 
 [参测实现](#参测实现) · [测试项目和输入](#测试项目和输入) · [结果](#结果) · [测量口径](#测量口径) · [局限与后续方向](#局限与后续方向) · [运行方法](#运行方法)
 

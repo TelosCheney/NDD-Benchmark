@@ -59,8 +59,10 @@ def cold_process(command, stdout, stderr, seconds):
                 return
             expired.set()
 
-        watchdog = Timer(max(0, seconds - (monotonic() - start)), stop)
-        watchdog.start()
+        watchdog = None
+        if seconds:
+            watchdog = Timer(max(0, seconds - (monotonic() - start)), stop)
+            watchdog.start()
         try:
             _, status, resource = os.wait4(process.pid, 0)
             wall = monotonic() - start
@@ -69,8 +71,9 @@ def cold_process(command, stdout, stderr, seconds):
             _, status, _ = os.wait4(process.pid, 0)
             raise
         finally:
-            watchdog.cancel()
-            watchdog.join()
+            if watchdog is not None:
+                watchdog.cancel()
+                watchdog.join()
             process.returncode = os.waitstatus_to_exitcode(status)
     return process.returncode, wall, resource.ru_maxrss, expired.is_set()
 
@@ -224,11 +227,11 @@ def main():
     parser.add_argument("--plan", type=Path, default=ROOT / "suite/ndd-gpu-limit-configs.json")
     parser.add_argument("--benchmark", nargs="+", choices=TASKS, default=TASKS)
     parser.add_argument("--size", type=int, nargs="+")
-    parser.add_argument("--timeout", type=int, default=500)
+    parser.add_argument("--timeout", type=int, default=500, help="per-attempt limit in seconds (0 disables it)")
     parser.add_argument("--figures-only", action="store_true")
     args = parser.parse_args()
-    if args.timeout < 1:
-        parser.error("--timeout must be positive")
+    if args.timeout < 0:
+        parser.error("--timeout must be nonnegative")
     if not args.figures_only:
         run(args)
     draw_figures(args.output)

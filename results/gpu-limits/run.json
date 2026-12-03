@@ -401,6 +401,39 @@
         "domain16.cubin": "c2d44b03aa9940343de5e279144639f9a9d4842b1b1115b63b3ce0b9dfa6237b",
         "domain32.cubin": "155b549d04a2839a0473f1ff5de1699f259f4d0b52784a9276a4fc878d657438"
       }
+    },
+    {
+      "samples": [
+        {
+          "benchmark": "nqueens",
+          "instance": "18",
+          "profile": "stars-4-uncapped"
+        }
+      ],
+      "gpu": "NVIDIA GeForce RTX 4070, 610.88, 12282",
+      "timeout_sec": 0,
+      "mem_total_kib": 26671172,
+      "cuda_build": [
+        "--gpu-architecture=sm_89 12.4 -DDOMAIN=2 -DPROJECTION_GRID=1",
+        "--gpu-architecture=sm_89 12.4 -DDOMAIN=2 compact-binary -DPROJECTION_GRID=1",
+        "--gpu-architecture=sm_89 12.4 -DDOMAIN=8 -DPROJECTION_GRID=1",
+        "--gpu-architecture=sm_89 12.4 -DDOMAIN=16 -DPROJECTION_GRID=1",
+        "--gpu-architecture=sm_89 12.4 -DDOMAIN=32 -DPROJECTION_GRID=1",
+        "--gpu-architecture=sm_89 12.4 -DDOMAIN=16 packed -DPROJECTION_GRID=1",
+        "--gpu-architecture=sm_89 12.4 -DDOMAIN=16 collide -DPROJECTION_GRID=1",
+        "--gpu-architecture=sm_89 12.4 -DDOMAIN=256 -DPROJECTION_GRID=1",
+        "--gpu-architecture=sm_89 12.4 -DDOMAIN=256 shared -DPROJECTION_GRID=1",
+        "--gpu-architecture=sm_89 12.4 -DDOMAIN=256 sparse -DPROJECTION_GRID=1",
+        "--gpu-architecture=sm_89 12.4 -DDOMAIN=2 scale -DPROJECTION_GRID=1"
+      ],
+      "sha256": {
+        "bench": "667cbd156d6c0f38e7ac0ee024e7370cfca91a67275454b94a58f77e94cb32f5",
+        "domain2.cubin": "476e844ba1e2b47df9707e4d719582b76fbb370246508dd736029e45e5549760",
+        "life2.cubin": "d76b4d2d127404a54cb5bb127bcff67bf37cc4edef53839ef1b9c6686ddb691e",
+        "domain8.cubin": "00e6d36782c7b67e4eece94705fd9dd89176b1042bf02d201dcd74e697ea7693",
+        "domain16.cubin": "6de5b4b5a46f3421508e42bd95048d61fdbfda9344d92126a9e91f04e13a34bb",
+        "domain32.cubin": "84d2197c26ac5b6f05e76b6cbafb2429ee1c60c7bb65043a3598a7cb93c84f16"
+      }
     }
   ]
 }
