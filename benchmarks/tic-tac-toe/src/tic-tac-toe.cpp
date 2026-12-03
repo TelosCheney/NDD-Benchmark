@@ -24,19 +24,21 @@ int N = 20;
 std::vector<int> fixed_o;
 std::array<bool, 64> pinned{};
 tictactoe_layout layout = tictactoe_layout::original;
-int field_width = 16;
+int order_width = 16;
+int repetitions = 1;
 
 class parsing_policy
 {
 public:
   static constexpr std::string_view name = "Tic-Tac-Toe";
-  static constexpr std::string_view args = "n:p:l:g:";
+  static constexpr std::string_view args = "n:p:l:g:r:";
 
   static constexpr std::string_view help_text =
     "        -n n         [20]     Number of crosses in cube\n"
     "        -p index              Fix a cell to O (0–63, repeatable)\n"
     "        -l layout             localized or octants\n"
-    "        -g width              Field width for ordering constraints";
+    "        -g width              Field width for ordering constraints\n"
+    "        -r repetitions [1]   Repeat within one decision diagram manager";
 
   static inline bool
   parse_input(const int c, const char* arg)
@@ -62,8 +64,11 @@ public:
       else return true;
       return false;
     case 'g':
-      field_width = std::stoi(arg);
-      return field_width < 1 || field_width > 64;
+      order_width = std::stoi(arg);
+      return order_width < 1 || order_width > 64;
+    case 'r':
+      repetitions = std::stoi(arg);
+      return repetitions < 1;
     default: return true;
     }
   }
@@ -321,7 +326,7 @@ run_tictactoe(int argc, char** argv)
   // =========================================================================
   construct_lines();
   if (layout != tictactoe_layout::original) {
-    order_lines(lines, layout, field_width);
+    order_lines(lines, layout, order_width);
     for (int position : fixed_o) {
       pinned[layout == tictactoe_layout::octants ? octant_position(position) : position] = true;
     }
@@ -329,6 +334,18 @@ run_tictactoe(int argc, char** argv)
 
   return run<Adapter>("tic-tac-toe", 64, [&](Adapter& adapter) {
     uint64_t solutions;
+    const bool trace = std::getenv("NDD_TTT_TRACE") != nullptr;
+    const auto initial_root = [&]() {
+      auto root = construct_init(adapter);
+      if (layout == tictactoe_layout::original) {
+        for (int position : fixed_o) { root &= adapter.nithvar(position); }
+      }
+      return root;
+    };
+    const auto constraint = [&](std::array<int, 4>& line) {
+      return layout == tictactoe_layout::original ? construct_is_not_winning(adapter, line)
+                                                  : compact_not_winning(adapter, line, pinned);
+    };
 
     std::cout << json::field("N") << json::value(N) << json::comma << json::endl;
     std::cout << json::endl << json::flush;
@@ -338,10 +355,7 @@ run_tictactoe(int argc, char** argv)
     std::cout << json::field("initial") << json::brace_open << json::endl;
 
     time_point t1              = now();
-    typename Adapter::dd_t res = construct_init(adapter);
-    if (layout == tictactoe_layout::original) {
-      for (int position : fixed_o) { res &= adapter.nithvar(position); }
-    }
+    typename Adapter::dd_t res = initial_root();
     time_point t2              = now();
 
     const size_t initial_bdd         = adapter.nodecount(res);
@@ -366,8 +380,13 @@ run_tictactoe(int argc, char** argv)
     time_point t3 = now();
 
     for (auto& line : lines) {
-      res &= layout == tictactoe_layout::original ? construct_is_not_winning(adapter, line)
-                                               : compact_not_winning(adapter, line, pinned);
+      const auto start = trace ? now() : time_point{};
+      res &= constraint(line);
+      if (trace) {
+        const auto ms = duration_ms(start, now());
+        std::cerr << "NDD_TTT_LINE " << line[0] << ' ' << line[1] << ' ' << line[2] << ' '
+                  << line[3] << ' ' << ms << ' ' << adapter.nodecount(res) << '\n';
+      }
 
 #ifdef BDD_BENCHMARK_STATS
       const size_t nodecount = adapter.nodecount(res);
@@ -423,6 +442,19 @@ run_tictactoe(int argc, char** argv)
     std::cout << json::endl << json::flush;
 
     if (fixed_o.empty() && N < size(expected) && solutions != expected[N]) { return -1; }
+    for (int repeat = 2; repeat <= repetitions; ++repeat) {
+      const auto start = now();
+      res = initial_root();
+      const auto built = now();
+      for (auto& line : lines) res &= constraint(line);
+      const auto applied = now();
+      const uint64_t count = adapter.satcount(res);
+      const auto end = now();
+      std::cerr << "NDD_TTT_REPEAT " << repeat << ' ' << count << ' ' << duration_ms(start, built)
+                << ' ' << duration_ms(built, applied) << ' ' << duration_ms(applied, end) << ' '
+                << duration_ms(start, end) << '\n';
+      if (count != solutions) return -1;
+    }
     return 0;
   });
 }

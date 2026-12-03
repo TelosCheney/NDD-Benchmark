@@ -1,0 +1,62 @@
+{
+  "queens12": {
+    "width4": {
+      "reachable_edges_peak": 490055,
+      "reachable_edges_final": 47418,
+      "reachable_nodes_final": 33549,
+      "warm_execution_ms": 62.763999999999996,
+      "process_wall_ms": 280.18906699981017,
+      "build_ms": 1.41085,
+      "execution_wall_ms": 95.4561,
+      "apply_ms": 61.8158,
+      "device_bytes": 1937772712.0,
+      "nodes": 3913109.0,
+      "allocated_edges": 5544640.0,
+      "peak_scratch_edges": 542836.0
+    },
+    "width8": {
+      "reachable_edges_peak": 317874,
+      "reachable_edges_final": 30494,
+      "reachable_nodes_final": 16649,
+      "warm_execution_ms": 78.11834999999999,
+      "process_wall_ms": 360.598206999839,
+      "build_ms": 2.04266,
+      "execution_wall_ms": 160.505,
+      "apply_ms": 78.3309,
+      "device_bytes": 4731179176.0,
+      "nodes": 1957050.0,
+      "allocated_edges": 3539327.0,
+      "peak_scratch_edges": 351058.0
+    }
+  },
+  "ttt62": {
+    "width4": {
+      "reachable_edges_peak": 3433261,
+      "reachable_edges_final": 85568,
+      "reachable_nodes_final": 52913,
+      "warm_execution_ms": 146.539,
+      "process_wall_ms": 393.43324900028165,
+      "build_ms": 2.38592,
+      "execution_wall_ms": 200.287,
+      "apply_ms": 151.509,
+      "device_bytes": 2701136004.0,
+      "nodes": 4648299.0,
+      "allocated_edges": 20719672.0,
+      "peak_scratch_edges": 2469944.0
+    },
+    "width8": {
+      "reachable_edges_peak": 4451514,
+      "reachable_edges_final": 55837,
+      "reachable_nodes_final": 25496,
+      "warm_execution_ms": 504.03,
+      "process_wall_ms": 796.6950439999891,
+      "build_ms": 2.47584,
+      "execution_wall_ms": 588.745,
+      "apply_ms": 496.707,
+      "device_bytes": 5452599428.0,
+      "nodes": 2151421.0,
+      "allocated_edges": 24707614.0,
+      "peak_scratch_edges": 3320120.0
+    }
+  }
+}

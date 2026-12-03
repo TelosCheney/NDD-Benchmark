@@ -1,0 +1,33 @@
+{
+  "blocks": 32,
+  "cutoff": 0,
+  "threads": 128,
+  "selection_n": 10,
+  "criterion": "minimum five-run execution-wall median, excluding CUDA context setup",
+  "execution_medians_ms": {
+    "gpu-32-0": 19.5224,
+    "gpu-32-128": 20.6851,
+    "gpu-32-512": 20.5953,
+    "gpu-64-0": 22.8454,
+    "gpu-64-128": 21.6334,
+    "gpu-64-512": 21.3563,
+    "gpu-128-0": 23.3554,
+    "gpu-128-128": 22.3465,
+    "gpu-128-512": 22.5487,
+    "gpu-256-0": 22.8644,
+    "gpu-256-128": 21.565,
+    "gpu-256-512": 22.6739
+  },
+  "cubin_sha256": {
+    "domain8.cubin": "b7d5b43571114b99038e3fd2a4141a9581bd729097b99a7f7c1685308ceac56d",
+    "domain16.cubin": "03426d8af704559d10daf21c8be64dc541833a88db68885fdac686fa0542a0f6"
+  },
+  "device": "NVIDIA GeForce RTX 4070, 610.88, 12282 MiB",
+  "compiler": "c++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+  "native_rev": "1370463980afcfa021edad43671d22b0499da4a5",
+  "nvrtc_build": [
+    "--gpu-architecture=sm_89 12.4 -DDOMAIN=8",
+    "--gpu-architecture=sm_89 12.4 -DDOMAIN=16",
+    "--gpu-architecture=sm_89 12.4 -DDOMAIN=8"
+  ]
+}

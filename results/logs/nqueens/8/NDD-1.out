@@ -1,0 +1,1 @@
+NQUEENS_METRICS n=8 solutions=92 nodes_created=10797 nodes_alive=474 ndd_nodes_created=9877 ndd_nodes_alive=415 bdd_nodes_created=920 bdd_nodes_alive=59 seconds=0.034675 mode=BDD implementation=BDD

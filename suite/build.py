@@ -98,7 +98,8 @@ def build_native(workloads, targets, jobs, configure=True, *, node_statistics=Fa
     stats_options = ["-DNDD_NODE_STATS=ON"] if node_statistics else []
     if node_statistics and "OXIDD" in libs:
         stats_options.append(f"-DNDD_OXIDD_SOURCE={oxidd_statistics_source()}")
-    run(["cmake", "-S", NATIVE_BUILD, "-B", output, "-G", "Ninja", "-DCMAKE_BUILD_TYPE=Release",
+    generator = os.environ.get("CMAKE_GENERATOR", "Ninja")
+    run(["cmake", "-S", NATIVE_BUILD, "-B", output, "-G", generator, "-DCMAKE_BUILD_TYPE=Release",
          "-DNDD_WORKLOADS=" + ";".join(workloads), f"-DNDD_JAVA={'ON' if java else 'OFF'}",
          *stats_options,
          *[f"-D{flag}={'ON' if flag in libs else 'OFF'}" for flag in flag_names]], env=env)
@@ -218,7 +219,8 @@ def build_java(target, *, memoized_origin=False, jobs=6):
 def build_parallel_ndd(jobs):
     output = BUILD / "ndd-parallel"
     java_home = Path(shutil.which("javac")).resolve().parents[1]
-    run(["cmake", "-S", ROOT / "backends/native/ndd-parallel", "-B", output, "-G", "Ninja",
+    generator = os.environ.get("CMAKE_GENERATOR", "Ninja")
+    run(["cmake", "-S", ROOT / "backends/native/ndd-parallel", "-B", output, "-G", generator,
          "-DCMAKE_BUILD_TYPE=Release", "-DBUILD_TESTING=OFF", f"-DJAVA_HOME={java_home}"])
     run(["cmake", "--build", output, "-j", jobs, "--target", "pnddjni", "ndd_parallel_queens"])
     return {"NDD_BENCH_JAVA_LIB": str(output / "pndd"),

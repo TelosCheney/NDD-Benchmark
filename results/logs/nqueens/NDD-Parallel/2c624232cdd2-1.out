@@ -1,1 +1,0 @@
-NQUEENS_METRICS n=8 solutions=92 seconds=0.007935113 init_sec=0.002429363 count_sec=0.000010611 ndd_nodes_created=9879 bdd_nodes_created=913 ndd_nodes_alive=130 bdd_nodes_alive=16 nodes_created=10792 nodes_alive=146

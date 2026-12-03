@@ -1,0 +1,17 @@
+{
+  "device": "NVIDIA GeForce RTX 4070, 610.88",
+  "build": [
+    "--gpu-architecture=sm_89 12.4 -DDOMAIN=2 -DPROJECTION_GRID=1",
+    "--gpu-architecture=sm_89 12.4 -DDOMAIN=8 -DPROJECTION_GRID=1",
+    "--gpu-architecture=sm_89 12.4 -DDOMAIN=16 -DPROJECTION_GRID=1",
+    "--gpu-architecture=sm_89 12.4 -DDOMAIN=16 -DPROJECTION_GRID=1",
+    "--gpu-architecture=sm_89 12.4 -DDOMAIN=256 -DPROJECTION_GRID=1"
+  ],
+  "sha256": {
+    "bench": "5f839433c5f6fcafee8b2e41781df7902b2af8ca67c3d0dfeadb9e8790af6781",
+    "bench-wide-reference": "fab6469e58cc18d0003643dc465bb6f9db0e5a001d5e8aa0469c2050096fd898",
+    "domain2.cubin": "65632f0c9cdf98c4ff6b3691f6de06acb2654ef52220e398f2458113ee0b7991",
+    "domain16.cubin": "7e287ed8d7df955c907c680bf8959a2be3c68673f316c76c3b1bac53546ddc16",
+    "domain256.cubin": "0e90b84de72b1a7c25aa66b4c6fe14b11232fe8e2ca6d727f3ea1aee28fabda2"
+  }
+}

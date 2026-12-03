@@ -1,0 +1,44 @@
+{
+  "debug_mode": false,
+  "statistics": false,
+
+  "bdd package": {
+    "name": "Java",
+    "type": "BDD/NDD",
+    "init time (ms)": 23.1277,
+    "memory (MiB)": 4096,
+    "variables": 64
+  },
+
+  "benchmark": {
+    "name": "tic-tac-toe",
+    "N": 21,
+
+    "initial": {
+      "size (nodes)": 120,
+      "time (ms)": 40.0784
+    },
+    "apply": {
+      "final sizse (nodes)": 51390,
+      "time (ms)": 6136.25
+    },
+    "satcount": {
+      "result": 136288,
+      "time (ms)": 4.78343
+    },
+    "total time (ms)": 6181.11
+  },
+
+  "resource usage": {
+    "stime (ms)": 474,
+    "utime (ms)": 19819,
+    "CPU (%)": 327,
+    "maximum resident set size (MiB)": 856,
+    "minor page faults": 207949,
+    "major page faults": 0,
+    "block input operations": 0,
+    "block output operations": 8,
+    "voluntary context switches": 56901,
+    "involuntary context switches": 43
+  }
+}

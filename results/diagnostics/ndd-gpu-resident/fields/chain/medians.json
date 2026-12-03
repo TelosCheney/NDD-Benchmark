@@ -1,0 +1,96 @@
+{
+  "life6": {
+    "command": {
+      "process_wall_ms": 402.5253349996092,
+      "execution_wall_ms": 220.7,
+      "submit_ms": 27.7865,
+      "apply_ms": 189.251,
+      "dispatch_ms": 1.11384,
+      "warm_execution_ms": 188.9355
+    },
+    "chain16": {
+      "process_wall_ms": 393.5396690003472,
+      "execution_wall_ms": 221.314,
+      "submit_ms": 26.6037,
+      "apply_ms": 190.099,
+      "dispatch_ms": 0.109904,
+      "warm_execution_ms": 185.78750000000002
+    },
+    "chain348": {
+      "process_wall_ms": 393.70802399980676,
+      "execution_wall_ms": 221.536,
+      "submit_ms": 26.998,
+      "apply_ms": 189.843,
+      "dispatch_ms": 0.046252,
+      "warm_execution_ms": 190.488
+    }
+  },
+  "queens12": {
+    "staged": {
+      "process_wall_ms": 286.0962469999322,
+      "execution_wall_ms": 115.252,
+      "submit_ms": 59.2055,
+      "apply_ms": 79.1962,
+      "dispatch_ms": 26.7827,
+      "warm_execution_ms": 83.89410000000001
+    },
+    "command": {
+      "process_wall_ms": 272.58976700022686,
+      "execution_wall_ms": 103.123,
+      "submit_ms": 31.0409,
+      "apply_ms": 65.7213,
+      "dispatch_ms": 0.285607,
+      "warm_execution_ms": 72.2026
+    },
+    "chain16": {
+      "process_wall_ms": 273.4104890000708,
+      "execution_wall_ms": 101.003,
+      "submit_ms": 31.0734,
+      "apply_ms": 62.8521,
+      "dispatch_ms": 0.053209,
+      "warm_execution_ms": 73.13235
+    },
+    "chain78": {
+      "process_wall_ms": 281.7505689999962,
+      "execution_wall_ms": 102.363,
+      "submit_ms": 31.0977,
+      "apply_ms": 65.8063,
+      "dispatch_ms": 0.04071,
+      "warm_execution_ms": 71.0113
+    }
+  },
+  "ttt62": {
+    "staged": {
+      "process_wall_ms": 761.0756229996696,
+      "execution_wall_ms": 574.213,
+      "submit_ms": 142.434,
+      "apply_ms": 508.613,
+      "dispatch_ms": 81.1634,
+      "warm_execution_ms": 478.19100000000003
+    },
+    "command": {
+      "process_wall_ms": 767.9453499999909,
+      "execution_wall_ms": 579.958,
+      "submit_ms": 63.4167,
+      "apply_ms": 507.405,
+      "dispatch_ms": 0.292529,
+      "warm_execution_ms": 465.944
+    },
+    "chain16": {
+      "process_wall_ms": 764.6143980000488,
+      "execution_wall_ms": 564.455,
+      "submit_ms": 63.607,
+      "apply_ms": 496.361,
+      "dispatch_ms": 0.057915,
+      "warm_execution_ms": 472.7605
+    },
+    "chain77": {
+      "process_wall_ms": 751.4840570001979,
+      "execution_wall_ms": 561.229,
+      "submit_ms": 62.5389,
+      "apply_ms": 495.041,
+      "dispatch_ms": 0.045825,
+      "warm_execution_ms": 464.5545
+    }
+  }
+}

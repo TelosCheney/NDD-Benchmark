@@ -1,8 +1,0 @@
-Garbage collection #1: 100003 nodes / 2180 free / 0.007s / 0.007s total
-Garbage collection #2: 200003 nodes / 0 free / 0.007s / 0.014s total
-Garbage collection #3: 399989 nodes / 16978 free / 0.016s / 0.03s total
-Garbage collection #4: 799961 nodes / 18426 free / 0.018s / 0.048s total
-Garbage collection #5: 1599919 nodes / 341710 free / 0.037s / 0.085s total
-Garbage collection #6: 1599919 nodes / 30797 free / 0.043s / 0.128s total
-Garbage collection #7: 2599907 nodes / 319482 free / 0.078s / 0.206s total
-NDD_COUNTERS -1 -1 -1 3261247

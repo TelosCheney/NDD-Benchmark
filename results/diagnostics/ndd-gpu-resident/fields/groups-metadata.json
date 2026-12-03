@@ -1,0 +1,14 @@
+{
+  "revision": "40d6caac315d8b04702b3f450d775fa540abfeff",
+  "device": "NVIDIA GeForce RTX 4070, 610.88, 12282 MiB",
+  "repeats": 5,
+  "blocks": 32,
+  "threads": 128,
+  "cutoff": 0,
+  "ttt_order_width": 8,
+  "sha256": {
+    "bench": "6b863feadfae30b278a4b8ddc3258db8d8a291cd026a950f90de8364fa9cf767",
+    "packed16.cubin": "5c4b04256bf459bea2da6b7454f436204a0aca360fc1362b784900a1825767a3",
+    "domain256.cubin": "5d2ddcbb431e0f7c975baaf64ce8f4560dc2769d9ec13415482873c2d92d58c2"
+  }
+}

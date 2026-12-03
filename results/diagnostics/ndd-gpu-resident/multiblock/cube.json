@@ -1,0 +1,41 @@
+{
+  "blocks": 32,
+  "cutoff": 0,
+  "threads": 128,
+  "line_order": "localized",
+  "order_width": 8,
+  "free_cells": [
+    54,
+    62,
+    64
+  ],
+  "cpu_gc_interval": 1024,
+  "gpu_image_sha256": "a1e8bfefbf48e33530ceae7a7d1fc4c60cc4949982ebeb60e29a332af2608c00",
+  "cpu_env": {
+    "cube-bdd": {
+      "NDD_BENCH_BACKEND": "ParallelNddBackend",
+      "NDD_BENCH_CLASSPATH": "/home/cheney/NDD-Benchmark/.build/ndd-gpu/java/NDD-Parallel",
+      "NDD_BENCH_JAVA_LIB": "/home/cheney/NDD-Benchmark/.build/ndd-gpu/engine-native/pndd",
+      "NDD_BENCH_FIELD_WIDTH": "8",
+      "NDD_BENCH_PARALLEL_LABELS": "BDD",
+      "NDD_BENCH_WORKERS": "6",
+      "NDD_BENCH_PARALLEL_GC_INTERVAL": "1024",
+      "NDD_BENCH_PARALLEL_ITE": "scalar",
+      "NDD_BENCH_WORKLOAD": "tic-tac-toe"
+    },
+    "cube-bitset": {
+      "NDD_BENCH_BACKEND": "ParallelNddBackend",
+      "NDD_BENCH_CLASSPATH": "/home/cheney/NDD-Benchmark/.build/ndd-gpu/java/NDD-Parallel-wide",
+      "NDD_BENCH_JAVA_LIB": "/home/cheney/NDD-Benchmark/.build/ndd-gpu/engine-wide/pndd",
+      "NDD_BENCH_FIELD_WIDTH": "8",
+      "NDD_BENCH_PARALLEL_LABELS": "BITSET",
+      "NDD_BENCH_WORKERS": "6",
+      "NDD_BENCH_PARALLEL_GC_INTERVAL": "1024",
+      "NDD_BENCH_PARALLEL_ITE": "scalar",
+      "NDD_BENCH_WORKLOAD": "tic-tac-toe"
+    }
+  },
+  "line_order_verified_against": ".build/ndd-gpu/pilot/logs/tic-tac-toe/62/published-1.err",
+  "verification_image_sha256": "0c2db129223bc43d123ad23282f718c796d64e00357ea6d6c405696a11279a95",
+  "verification_image_addition": "Untimed device witness generation and prefix membership kernels"
+}

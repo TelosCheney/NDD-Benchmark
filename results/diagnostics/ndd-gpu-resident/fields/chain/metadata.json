@@ -1,0 +1,20 @@
+{
+  "device": "NVIDIA GeForce RTX 4070, 610.88",
+  "build": [
+    "--gpu-architecture=sm_89 12.4 -DDOMAIN=2 -DPROJECTION_GRID=1",
+    "--gpu-architecture=sm_89 12.4 -DDOMAIN=8 -DPROJECTION_GRID=1",
+    "--gpu-architecture=sm_89 12.4 -DDOMAIN=16 -DPROJECTION_GRID=1",
+    "--gpu-architecture=sm_89 12.4 -DDOMAIN=16 packed -DPROJECTION_GRID=1",
+    "--gpu-architecture=sm_89 12.4 -DDOMAIN=16 collide -DPROJECTION_GRID=1",
+    "--gpu-architecture=sm_89 12.4 -DDOMAIN=256 -DPROJECTION_GRID=1",
+    "--gpu-architecture=sm_89 12.4 -DDOMAIN=256 shared -DPROJECTION_GRID=1",
+    "--gpu-architecture=sm_89 12.4 -DDOMAIN=256 sparse -DPROJECTION_GRID=1"
+  ],
+  "sha256": {
+    "bench": "6b863feadfae30b278a4b8ddc3258db8d8a291cd026a950f90de8364fa9cf767",
+    "bench-wide-reference": "f6c15314d8be047b17ea4ea09701bbb256263e8acc0afda4f7957ba0ec4f9433",
+    "domain2.cubin": "715d21b141c08a8f5b7634ef9122dc56769cf22bdc660dbc8dbbbdcdb27e198d",
+    "domain16.cubin": "435f0e814089103ff807cdf7475978f1756ca6191379c282f4d755a3311df11a",
+    "domain256.cubin": "5d2ddcbb431e0f7c975baaf64ce8f4560dc2769d9ec13415482873c2d92d58c2"
+  }
+}

@@ -1,0 +1,2 @@
+*.csv text eol=lf
+experiments/ndd-gpu/wide-bitset.patch whitespace=-blank-at-eol

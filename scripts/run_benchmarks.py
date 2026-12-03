@@ -315,11 +315,11 @@ def skip_reason(case, earlier):
     return None
 
 
-def configure_tictactoe(case, layout, field_width):
+def configure_tictactoe(case, layout, field_width, order_width=None):
     if case.benchmark != "tic-tac-toe":
         return case
     width = field_width or (case.field_width if layout == "original" else 8)
-    options = ("-l", layout, "-g", str(width)) if layout != "original" else ()
+    options = ("-l", layout, "-g", str(order_width or width)) if layout != "original" else ()
     return replace(case, field_width=width, args=case.args + options)
 
 
@@ -332,6 +332,8 @@ def main():
     p.add_argument("--scale-config", type=Path, help="JSON file giving the scale family sizes per workload")
     p.add_argument("--ttt-layout", choices=("original", "localized", "octants"), default="original")
     p.add_argument("--ttt-field-width", type=int, choices=range(1, 65), metavar="1–64")
+    p.add_argument("--ttt-order-width", type=int, choices=range(1, 65), metavar="1–64",
+                   help="Width used to sort Tic-Tac-Toe lines, independently of the adapter")
     p.add_argument("--cnf-field-width", type=int, choices=range(1, 65), metavar="1–64",
                    help="Override the number of adjacent variables in each NDD field for CNF")
     p.add_argument("--knights-field-steps", type=int, choices=(1, 2), default=1,
@@ -376,9 +378,12 @@ def main():
     if any(v is not None and v <= 0 for v in (args.budget_sec, args.case_budget_sec)):
         p.error("Time budgets must be positive")
     results_root = Path(os.environ.get("NDD_BENCH_RESULTS_ROOT", ROOT / "results"))
-    variant = args.ttt_layout != "original" or args.ttt_field_width is not None
+    variant = (args.ttt_layout != "original" or args.ttt_field_width is not None or
+               args.ttt_order_width is not None)
     if variant and "tic-tac-toe" not in args.benchmark:
         p.error("Tic-Tac-Toe options require that workload")
+    if args.ttt_order_width is not None and args.ttt_layout == "original":
+        p.error("--ttt-order-width requires a layout that sorts lines")
     if args.cnf_field_width is not None and "cnf" not in args.benchmark:
         p.error("The CNF field width option requires that workload")
     if args.knights_field_steps != 1 and "knights-tour" not in args.benchmark:
@@ -390,6 +395,8 @@ def main():
     default_output = args.profile
     if variant:
         default_output += f"-ttt-{args.ttt_layout}-{args.ttt_field_width or 'default'}"
+        if args.ttt_order_width is not None:
+            default_output += f"-order{args.ttt_order_width}"
     if args.cnf_field_width is not None:
         default_output += f"-cnf-field{args.cnf_field_width}"
     if args.knights_field_steps != 1:
@@ -413,7 +420,8 @@ def main():
                          if workload in scale_config else cases(workload, args.profile, args.data_dir.resolve()))
             if not args.instance or case.id in args.instance]
     if variant:
-        plan = [configure_tictactoe(case, args.ttt_layout, args.ttt_field_width) for case in plan]
+        plan = [configure_tictactoe(case, args.ttt_layout, args.ttt_field_width, args.ttt_order_width)
+                for case in plan]
     if args.cnf_field_width is not None:
         plan = [replace(case, field_width=args.cnf_field_width) if case.benchmark == "cnf" else case
                 for case in plan]

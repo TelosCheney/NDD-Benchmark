@@ -1,0 +1,29 @@
+{
+  "device": "NVIDIA GeForce RTX 4070, 610.88, 12282 MiB",
+  "repo": "40d6caac315d8b04702b3f450d775fa540abfeff",
+  "native": "1370463980afcfa021edad43671d22b0499da4a5",
+  "nvrtc": [
+    "--gpu-architecture=sm_89 12.4 -DDOMAIN=2 -DPROJECTION_GRID=1",
+    "--gpu-architecture=sm_89 12.4 -DDOMAIN=8",
+    "--gpu-architecture=sm_89 12.4 -DDOMAIN=16",
+    "--gpu-architecture=sm_89 12.4 -DDOMAIN=16",
+    "--gpu-architecture=sm_89 12.4 -DDOMAIN=256"
+  ],
+  "digests": {
+    ".build/ndd-gpu/multiblock/bench": "a3625db86df9927de16c85583d84b5eab13c90837f465ab4ebc0c30e58a2154b",
+    ".build/ndd-gpu/multiblock/domain2.cubin": "2cdbddb1a4acdffe445b7be8bd6685f917fb800034df15b637d822bac56c389b",
+    ".build/ndd-gpu/multiblock/domain16.cubin": "a813f8ec2f246f7645ada84be3cd62a38b4ec0faa25d9fba8c89abf7dde0678a",
+    ".build/ndd-gpu/multiblock/domain256.cubin": "531812e6f8143ee56f4c5a01399998c56efb187f3ad77bdced57f15bbd9365a2"
+  },
+  "acceptance": {
+    "cold_gpu_speedup": 1.2,
+    "explicit_arena_reduction": 0.5,
+    "minimum_speedup_over_fastest_cpu": 1.2,
+    "repeats": 5
+  },
+  "options": {
+    "symmetry": "none",
+    "projection_cutoff": 128,
+    "all_cutoff": 128
+  }
+}

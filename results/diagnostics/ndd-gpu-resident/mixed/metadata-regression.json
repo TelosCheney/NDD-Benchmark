@@ -1,0 +1,36 @@
+{
+  "driver_device": "NVIDIA GeForce RTX 4070, 610.88, 12282 MiB",
+  "cpu": "Intel(R) Core(TM) i7-14700KF",
+  "repository": "40d6caac315d8b04702b3f450d775fa540abfeff",
+  "native_revision": "1370463980afcfa021edad43671d22b0499da4a5",
+  "parameters": {
+    "blocks": 32,
+    "threads": 128,
+    "cutoff": 0,
+    "order": "native default",
+    "life_symmetry": "none",
+    "cold_repeats": 5
+  },
+  "transfers": "Synchronous copy API calls during workload; excludes diagnostic verification and the separate 16-byte CUDA module layout readback at setup.",
+  "digests": {
+    "data/local/scale-v2/apply/64-alternating.bdd": "f25b1d2565f27230214c6cac3eccd8cb5fe3da078579f958559527cbcd1280a1",
+    "data/local/scale-v2/apply/64-pairs.bdd": "c65bfc33898256229260fee167b8cbaf8f509db51d05f841f1b9c5a079099450",
+    "data/local/scale-v2/relprod/44-increment.bdd": "336059a7aa318ff1666c6e498562f1e39e636067df1752e3aeff2cfee7516dcd",
+    "data/local/scale-v2/relprod/44-states.bdd": "785080c2945cf7dd20fd6531de10406c7a75cba9b986ae4d67e1696e0440847c",
+    ".build/ndd-gpu/multiblock/bench": "6b402bd6862e2fb4bec2a421421bf76ccd5aa9131ae859975a1d370821298839",
+    ".build/ndd-gpu/multiblock/bench-wide-reference": "a48776d0146cdb9d408dff1404676482f021d03ed8e1f5cc62c09025271ac648",
+    ".build/ndd-gpu/multiblock/collide.cubin": "b2339433f840775aca9a8a6f5f2b6275790dee2f18e6c74ceca7e6338a59fa1c",
+    ".build/ndd-gpu/multiblock/collide16.cubin": "5dae0e1046d2832b5ded3fca89b802a568a2a51723bdbac2b9af6b78446a4fab",
+    ".build/ndd-gpu/multiblock/domain16.cubin": "a813f8ec2f246f7645ada84be3cd62a38b4ec0faa25d9fba8c89abf7dde0678a",
+    ".build/ndd-gpu/multiblock/domain2.cubin": "308ee5ad2e624fdc25bd6ed0b16231846f3383a343368ec51f73a0d673bc201d",
+    ".build/ndd-gpu/multiblock/domain256.cubin": "531812e6f8143ee56f4c5a01399998c56efb187f3ad77bdced57f15bbd9365a2",
+    ".build/ndd-gpu/multiblock/domain8.cubin": "bd8fdf93466f95c98f637365dbc9a14c9f5786d17b16131a3c249ed138298e22"
+  },
+  "nvrtc": [
+    "--gpu-architecture=sm_89 12.4 -DDOMAIN=2",
+    "--gpu-architecture=sm_89 12.4 -DDOMAIN=8",
+    "--gpu-architecture=sm_89 12.4 -DDOMAIN=16",
+    "--gpu-architecture=sm_89 12.4 -DDOMAIN=16",
+    "--gpu-architecture=sm_89 12.4 -DDOMAIN=256"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "n": 8,
+  "repeats": 5,
+  "scenarios": [
+    "1",
+    "8",
+    "32",
+    "64",
+    "reuse"
+  ],
+  "compiler": "c++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+  "commit": "40d6caac315d8b04702b3f450d775fa540abfeff",
+  "native_engine_commit": "1370463980afcfa021edad43671d22b0499da4a5",
+  "device": "NVIDIA GeForce RTX 4070, 610.88, 12282 MiB",
+  "note": "Queries include host packet upload, synchronous result readback and all GPU phases. Whole process includes the independent graph oracle, session_wall_ms excludes verification."
+}

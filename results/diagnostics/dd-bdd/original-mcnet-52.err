@@ -1,5 +1,0 @@
-Unhandled exception. System.IndexOutOfRangeException: Index was outside the bounds of the array.
-   at DecisionDiagrams.DDManager`1.SatCount(DDIndex x) in /work/libraries/decisiondiagrams/DecisionDiagrams/DDManager.cs:line 1576
-   at DecisionDiagrams.DDManager`1.SatCount(DD x) in /work/libraries/decisiondiagrams/DecisionDiagrams/DDManager.cs:line 523
-   at Exports.Manager`1.Count(DD value) in /work/backends/dotnet/Exports.cs:line 37
-   at Exports.Count(IntPtr a) in /work/backends/dotnet/Exports.cs:line 67

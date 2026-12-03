@@ -1,0 +1,26 @@
+{
+  "queens12": {
+    "step": 69,
+    "field": 3,
+    "edges": 120267,
+    "parents": 45358,
+    "requests": 45358,
+    "candidates": 1563302,
+    "sampled": 131072,
+    "seed": 20261202,
+    "trace": ".build/ndd-gpu/multiblock/queens12-real-operands.bin",
+    "sha256": "b755c1d5d1e175bb028ce7cc9d3cb575bece447c411ce050932470c6155afcc3"
+  },
+  "ttt62": {
+    "step": 58,
+    "field": 4,
+    "edges": 2526005,
+    "parents": 93190,
+    "requests": 93190,
+    "candidates": 5052006,
+    "sampled": 131072,
+    "seed": 20261202,
+    "trace": ".build/ndd-gpu/multiblock/ttt62-real-operands.bin",
+    "sha256": "9f380c02ba796c9614469578d81a635b7b08a0fb69a6c3c4393260934e67a282"
+  }
+}

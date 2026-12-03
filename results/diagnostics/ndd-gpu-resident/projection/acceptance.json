@@ -1,0 +1,24 @@
+{
+  "wall_medians_ms": {
+    "gpu-staged": 598.9901739994821,
+    "gpu-compact": 563.5290099999111,
+    "gpu-exist-grid": 487.27619599958416,
+    "gpu-all-grid": 370.1733600009902,
+    "gpu-all-grid-tight": 403.21884600052726,
+    "cpu-bdd": 12365.479084999606,
+    "cpu-bitset": 13620.171430999108,
+    "cpu-serial": 11233.606628999041
+  },
+  "fastest_cpu": "cpu-serial",
+  "speedup_over_staged": 1.6181342006833765,
+  "paired_speedups": [
+    1.6298003481156418,
+    1.6171548646146667,
+    1.6678911791554785,
+    1.5795903442728398,
+    1.6105785083988968
+  ],
+  "speedup_over_cpu": 30.34688025353578,
+  "arena_reduction": 0.6098381796161245,
+  "passed": true
+}

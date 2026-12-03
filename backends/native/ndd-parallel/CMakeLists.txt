@@ -7,3 +7,9 @@ add_subdirectory("${NDD_PARALLEL_SOURCE}/native" pndd)
 
 add_executable(ndd_parallel_queens "${SUITE_ROOT}/benchmarks/nqueens/src/ndd-parallel/nqueens.c")
 target_link_libraries(ndd_parallel_queens PRIVATE pndd)
+
+option(NDD_GPU_EXPERIMENT "Build the experimental CPU/CUDA BITSET AND" OFF)
+option(NDD_GPU_NODE_PEAK "Record the peak number of live NDD nodes" OFF)
+if(NDD_GPU_EXPERIMENT OR NDD_GPU_NODE_PEAK)
+  add_subdirectory("${SUITE_ROOT}/experiments/ndd-gpu" ndd-gpu)
+endif()

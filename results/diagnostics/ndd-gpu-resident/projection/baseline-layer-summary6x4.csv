@@ -1,0 +1,5 @@
+operation,commands,submitted_layers,empty_layers,active_1_to_128,active_above_128,pairs,launches
+AND,71,1871,986,683,202,1287824,7626
+DIFF,97,2356,1636,720,0,1896,9618
+EXIST,84,5280,3227,572,1481,20642009,21288
+OR,96,2284,1636,648,0,1968,9328

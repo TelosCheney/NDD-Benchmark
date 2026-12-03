@@ -1,0 +1,32 @@
+{
+  "selection_grid": "4x4",
+  "blocks": 32,
+  "threads": 128,
+  "repetitions": 5,
+  "criterion": "minimum execution-wall median per cooperative mode",
+  "timings_ms": {
+    "staged": 199.996,
+    "compact": 195.948,
+    "projection-0": 144.896,
+    "projection-32": 143.42,
+    "projection-128": 141.307,
+    "projection-512": 147.59,
+    "all-0": 71.3012,
+    "all-32": 67.2637,
+    "all-128": 67.2108,
+    "all-512": 70.9175
+  },
+  "projection_cutoff": 128,
+  "all_cutoff": 128,
+  "digests": {
+    ".build/ndd-gpu/multiblock/bench": "a3625db86df9927de16c85583d84b5eab13c90837f465ab4ebc0c30e58a2154b",
+    ".build/ndd-gpu/multiblock/domain2.cubin": "2cdbddb1a4acdffe445b7be8bd6685f917fb800034df15b637d822bac56c389b",
+    ".build/ndd-gpu/multiblock/domain16.cubin": "a813f8ec2f246f7645ada84be3cd62a38b4ec0faa25d9fba8c89abf7dde0678a",
+    ".build/ndd-gpu/multiblock/domain256.cubin": "531812e6f8143ee56f4c5a01399998c56efb187f3ad77bdced57f15bbd9365a2"
+  },
+  "compact_arena": {
+    "4x4_cache_log2": 23,
+    "6x4_primary_cache_log2": 26,
+    "6x4_tight_cache_log2": 25
+  }
+}

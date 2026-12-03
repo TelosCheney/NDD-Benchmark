@@ -1,0 +1,102 @@
+{
+  "queens12": {
+    "inline": {
+      "reachable_edges_peak": 317874,
+      "reachable_edges_final": 30494,
+      "reachable_nodes_final": 16649,
+      "warm_execution_ms": 76.5885,
+      "process_wall_ms": 355.5825459998232,
+      "build_ms": 1.57046,
+      "execution_wall_ms": 152.232,
+      "apply_ms": 70.784,
+      "device_bytes": 4731179176.0,
+      "nodes": 1957050.0,
+      "allocated_edges": 3539327.0,
+      "peak_scratch_edges": 351058.0,
+      "distinct_labels": 0.0,
+      "value_bytes": 0.0
+    },
+    "shared": {
+      "reachable_edges_peak": 317874,
+      "reachable_edges_final": 30494,
+      "reachable_nodes_final": 16649,
+      "warm_execution_ms": 91.5209,
+      "process_wall_ms": 315.1731899997685,
+      "build_ms": 2.63539,
+      "execution_wall_ms": 129.096,
+      "apply_ms": 82.0746,
+      "device_bytes": 2621444264.0,
+      "nodes": 1957050.0,
+      "allocated_edges": 3539327.0,
+      "peak_scratch_edges": 351058.0,
+      "distinct_labels": 290037.0,
+      "value_bytes": 0.0
+    },
+    "sparse": {
+      "reachable_edges_peak": 317874,
+      "reachable_edges_final": 30494,
+      "reachable_nodes_final": 16649,
+      "warm_execution_ms": 172.614,
+      "process_wall_ms": 384.6554480001032,
+      "build_ms": 8.7767,
+      "execution_wall_ms": 211.687,
+      "apply_ms": 153.826,
+      "device_bytes": 2629832872.0,
+      "nodes": 1957050.0,
+      "allocated_edges": 3539327.0,
+      "peak_scratch_edges": 351058.0,
+      "distinct_labels": 290037.0,
+      "value_bytes": 4778526.0
+    }
+  },
+  "ttt62": {
+    "inline": {
+      "reachable_edges_peak": 4451514,
+      "reachable_edges_final": 55837,
+      "reachable_nodes_final": 25496,
+      "warm_execution_ms": 478.678,
+      "process_wall_ms": 800.0480570003674,
+      "build_ms": 3.08941,
+      "execution_wall_ms": 590.599,
+      "apply_ms": 488.101,
+      "device_bytes": 5452599428.0,
+      "nodes": 2151421.0,
+      "allocated_edges": 24707614.0,
+      "peak_scratch_edges": 3320120.0,
+      "distinct_labels": 0.0,
+      "value_bytes": 0.0
+    },
+    "shared": {
+      "reachable_edges_peak": 4451514,
+      "reachable_edges_final": 55837,
+      "reachable_nodes_final": 25496,
+      "warm_execution_ms": 504.35,
+      "process_wall_ms": 780.6946679997964,
+      "build_ms": 4.71405,
+      "execution_wall_ms": 595.415,
+      "apply_ms": 508.749,
+      "device_bytes": 3342864516.0,
+      "nodes": 2151421.0,
+      "allocated_edges": 24707614.0,
+      "peak_scratch_edges": 3320120.0,
+      "distinct_labels": 27482.0,
+      "value_bytes": 0.0
+    },
+    "sparse": {
+      "reachable_edges_peak": 4451514,
+      "reachable_edges_final": 55837,
+      "reachable_nodes_final": 25496,
+      "warm_execution_ms": 1545.845,
+      "process_wall_ms": 1747.1460290003051,
+      "build_ms": 10.5144,
+      "execution_wall_ms": 1551.46,
+      "apply_ms": 1481.57,
+      "device_bytes": 3351253124.0,
+      "nodes": 2151421.0,
+      "allocated_edges": 24707614.0,
+      "peak_scratch_edges": 3320120.0,
+      "distinct_labels": 27482.0,
+      "value_bytes": 235498.0
+    }
+  }
+}
