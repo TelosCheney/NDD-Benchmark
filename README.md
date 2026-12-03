@@ -18,7 +18,7 @@ The GPU-only scaling campaign reaches N=18 on N-Queens and the device-memory lim
 | --- | --- | --- |
 | **NDD** | **BDD** | Serial Java NDD on the CPU with structure-of-arrays storage and one worker. N-Queens uses the library's Java solver. [Pinned library](libraries/ndd) |
 | **NDD-Parallel** | **BDD** | Native CPU NDD with six Lace workers. N-Queens uses the native solver, and the other workloads call the native engine through JNI. [Pinned library](libraries/ndd-parallel) |
-| **NDD-GPU** | **Bitset** | CUDA implementation. The resident engine stores labels as inline bit masks and uses cooperative command scheduling. The published GPU series also includes workload-specific frontier and decomposition paths. [Engine and experiments](experiments/ndd-gpu/resident/multiblock/) |
+| **NDD-GPU** | **Bitset** | WarpDD's CUDA NDD implementation. The resident engine uses inline bit masks and cooperative command scheduling. The published GPU series also includes workload-specific frontier and decomposition paths. [Pinned WarpDD library](libraries/warpdd/) · [Design notes](libraries/warpdd/DESIGN_NOTES.md) |
 
 ## Workloads and inputs
 
@@ -90,5 +90,5 @@ Use `--repeats 5` for repeated measurements, `--benchmark nqueens --instance 8 1
 
 - [suite/ndd_scaling.py](suite/ndd_scaling.py) defines the scale matrix and backend configurations.
 - [scripts/run_ndd_scaling.py](scripts/run_ndd_scaling.py) measures the matrix. [scripts/publish_ndd_scaling.py](scripts/publish_ndd_scaling.py) produces the static plots and standalone explorer.
-- [benchmarks/](benchmarks/) and [backends/](backends/) provide the workload inputs and CPU adapters. [experiments/ndd-gpu/](experiments/ndd-gpu/) contains the CUDA implementation and development harnesses.
+- [benchmarks/](benchmarks/) and [backends/](backends/) provide the workload inputs and CPU adapters. [libraries/warpdd/](libraries/warpdd/) pins the `ndd` branch of WarpDD. GPU decision diagram development takes place in [WarpDD](https://github.com/TelosCheney/WarpDD).
 - [results/](results/) contains this branch’s comparison. [GPU development diagnostics](results/diagnostics/ndd-gpu-resident/) preserve the measurements behind the tuning choices.

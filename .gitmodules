@@ -26,3 +26,7 @@
 	path = libraries/ndd-parallel
 	url = https://github.com/XJTU-NetVerify/NDD.git
 	branch = parallel
+[submodule "libraries/warpdd"]
+	path = libraries/warpdd
+	url = https://github.com/TelosCheney/WarpDD.git
+	branch = ndd

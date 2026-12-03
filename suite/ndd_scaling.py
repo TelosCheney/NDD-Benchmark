@@ -6,7 +6,10 @@ from pathlib import Path
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "experiments/ndd-gpu/resident/multiblock"))
+WARPDD_NDD = ROOT / "libraries/warpdd/ndd-gpu"
+if not (WARPDD_NDD / "resident/multiblock/experiment.py").is_file():
+    raise RuntimeError("Initialize the pinned WarpDD checkout with git submodule update --init libraries/warpdd")
+sys.path.insert(0, str(WARPDD_NDD / "resident/multiblock"))
 from experiment import BUILD, GPU_KEYS, NATIVE, run
 from mixed_experiment import DEFAULT_JAVA, PER_OP, cpu
 from scripts.run_benchmarks import document, normalized

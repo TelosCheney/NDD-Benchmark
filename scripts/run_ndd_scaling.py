@@ -14,7 +14,7 @@ import subprocess
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from suite.ndd_scaling import BUILD, CASES, DEFAULT_JAVA, TARGETS, cpu_config, gpu_config, run
+from suite.ndd_scaling import BUILD, CASES, DEFAULT_JAVA, TARGETS, WARPDD_NDD, cpu_config, gpu_config, run
 from suite.ndd_extended import SIZES, extended_case
 
 CPU_BUILD = ROOT / '.build/ndd-performance'
@@ -44,8 +44,9 @@ def prepare(home, cuda, cpu_build, workloads):
     build.build_native([task for task in workloads if task != 'nqueens'], TARGETS[:2], 6)
     if not cuda:
         return
-    env = {**os.environ, "PNDD_NATIVE_LIBDIR": str(build.BUILD / "ndd-parallel/pndd")}
-    subprocess.run(["bash", ROOT / "experiments/ndd-gpu/resident/multiblock/build.sh"],
+    env = {**os.environ, "NDD_BENCHMARK_ROOT": str(ROOT),
+           "PNDD_NATIVE_LIBDIR": str(build.BUILD / "ndd-parallel/pndd")}
+    subprocess.run(["bash", WARPDD_NDD / "resident/multiblock/build.sh"],
                    cwd=ROOT, env=env, check=True)
 
 
@@ -111,6 +112,8 @@ def main():
                     gpu=subprocess.getoutput('nvidia-smi --query-gpu=name,driver_version,memory.total --format=csv,noheader'),
                     cpu=next(s.split(':',1)[1].strip() for s in Path('/proc/cpuinfo').read_text().splitlines() if s.startswith('model name')))
     if 'NDD-GPU' in args.targets:
+        metadata['warpdd_checkout_git'] = subprocess.check_output(
+            ['git', '-C', str(WARPDD_NDD.parent), 'rev-parse', 'HEAD'], text=True).strip()
         metadata['cuda_build'] = (BUILD/'build-versions.txt').read_text().splitlines()
         metadata['gpu_sha256'] = {name: sha256((BUILD/name).read_bytes()).hexdigest()
                                   for name in ('bench','domain2.cubin','domain8.cubin','domain16.cubin',

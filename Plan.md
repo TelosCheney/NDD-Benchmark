@@ -46,9 +46,9 @@
 
 ### 已完成的架构验证
 
-第一阶段的八位井字棋 62 将约 1,892 万个候选边对交给 GPU，kernel 约 6.53 ms，上传、执行等待和回读合计约 225 ms，分层 CUDA 整体仍比最快 CPU 慢。第二阶段把图的所有权放进 GPU 会话。设备产生的根可以直接作为下一次 Apply 的输入。要分别回答两个问题：有依赖的约束链能否缩短单次求解时间，同一根上的独立请求能否提高吞吐量。[第一阶段实测](progress.md) · [原回读路径](experiments/ndd-gpu/cuda_batch.c)
+第一阶段的八位井字棋 62 将约 1,892 万个候选边对交给 GPU，kernel 约 6.53 ms，上传、执行等待和回读合计约 225 ms，分层 CUDA 整体仍比最快 CPU 慢。第二阶段把图的所有权放进 GPU 会话。设备产生的根可以直接作为下一次 Apply 的输入。要分别回答两个问题：有依赖的约束链能否缩短单次求解时间，同一根上的独立请求能否提高吞吐量。[第一阶段实测](progress.md) · [原回读路径](libraries/warpdd/ndd-gpu/cuda_batch.c)
 
-**先导实现。** 使用 3 位固定字段，掩码的 8 个有效位表示域值。CPU 一次上传指令序列。第一个 kernel 在设备上构造 N-Queens 紧凑行域和行对约束，按顺序合取。AND 按字段自顶向下展开未解节点对，处理跳层并去重，随后自底向上合并同目标标签、消除冗余字段、查唯一表；节点保存精确后缀计数。第二个 kernel 在同一 stream 读取保留的根、节点和缓存，求出在每个指定格放皇后时的解数。两个提交之间无需主机读取结果。最后一次性回读计数和诊断。当前输入图由设备根据指令生成；导入已有 CPU 图是下一阶段的单独成本项。[设备实现](experiments/ndd-gpu/resident/and_chain.cu) · [提交与独立校验](experiments/ndd-gpu/resident/pilot.cpp)
+**先导实现。** 使用 3 位固定字段，掩码的 8 个有效位表示域值。CPU 一次上传指令序列。第一个 kernel 在设备上构造 N-Queens 紧凑行域和行对约束，按顺序合取。AND 按字段自顶向下展开未解节点对，处理跳层并去重，随后自底向上合并同目标标签、消除冗余字段、查唯一表；节点保存精确后缀计数。第二个 kernel 在同一 stream 读取保留的根、节点和缓存，求出在每个指定格放皇后时的解数。两个提交之间无需主机读取结果。最后一次性回读计数和诊断。当前输入图由设备根据指令生成；导入已有 CPU 图是下一阶段的单独成本项。[设备实现](libraries/warpdd/ndd-gpu/resident/and_chain.cu) · [提交与独立校验](libraries/warpdd/ndd-gpu/resident/pilot.cpp)
 
 | RTX 4070，N=8 | 实测 |
 |---|---|
@@ -57,7 +57,7 @@
 | 五个独立进程的中位数 | 上下文、NVRTC、模块和缓冲准备 281.53 ms。准备完成后，从上传到回读的主机墙钟为 18.73 ms（范围 18.09–27.14）。两个设备阶段的中位数分别为约束链 11.83 ms、驻留根上的 64 个查询 5.88 ms。 |
 | 已建图后的 CPU 对照 | 原生 `pndd_apply_batch` 一批处理同样 64 个查询，每个结果均做 satcount，计时包含查询谓词构造。BDD 1/6 worker 的中位数为 0.907/2.174 ms，BITSET 1/6 worker 为 0.919/1.274 ms。GPU 查询阶段只计设备时间，已高于最快 CPU 墙钟约 6.5 倍。两端使用各自的缓存和计数实现。 |
 
-首轮先导实现使用一个 128 线程的线程块，查询逐个执行，节点规范化由一个线程提交。节点和节点对缓存按固定容量分配，只增不回收；这个版本验证了跨操作复用及两次提交间的设备所有权。N=8 的绝对时间和批量均不足以推断 N=13 或八位井字棋的性能。[GPU 原始测量](results/diagnostics/ndd-gpu-resident/gpu-pilot.csv) · [CPU 原始测量](results/diagnostics/ndd-gpu-resident/cpu-query.csv) · [原生对照](experiments/ndd-gpu/resident/cpu_control.cpp)
+首轮先导实现使用一个 128 线程的线程块，查询逐个执行，节点规范化由一个线程提交。节点和节点对缓存按固定容量分配，只增不回收；这个版本验证了跨操作复用及两次提交间的设备所有权。N=8 的绝对时间和批量均不足以推断 N=13 或八位井字棋的性能。[GPU 原始测量](results/diagnostics/ndd-gpu-resident/gpu-pilot.csv) · [CPU 原始测量](results/diagnostics/ndd-gpu-resident/cpu-query.csv) · [原生对照](libraries/warpdd/ndd-gpu/resident/cpu_control.cpp)
 
 ### 同根查询阶段的原定实验顺序
 
@@ -72,8 +72,8 @@
 从仓库根目录可复现首轮。GPU 脚本读取原实验的 CMake 缓存，也支持显式设置 CUDA 和 NVRTC 的头文件、库路径。CPU 脚本使用已构建的原生库，可通过 `PNDD_NATIVE_LIBDIR` 指定目录。GPU 输出的准备、整链墙钟与设备阶段分别计时，独立枚举在计时后运行。
 
 ```sh
-bash experiments/ndd-gpu/resident/run.sh 4 5 6 7 8 8 8 8 8
-bash experiments/ndd-gpu/resident/cpu.sh
+bash libraries/warpdd/ndd-gpu/resident/run.sh 4 5 6 7 8 8 8 8 8
+bash libraries/warpdd/ndd-gpu/resident/cpu.sh
 ```
 
 <a id="multiblock-and"></a>
@@ -95,7 +95,7 @@ bash experiments/ndd-gpu/resident/cpu.sh
 
 ### 实施顺序
 
-1. **建立通用算子的对照。** 从驻留单块 AND 提取相同输入、节点布局和缓存策略的单块及多块入口。先在小域上生成两侧均为非平凡子图的输入，逐赋值与原生 CPU 核对。再将节点区从先导的 8 个字段、每域 8 个值扩至 N=12 的 12 个字段、每域 16 个值；用显式行域约束排除列号 12–15，沿用原生 compact 的行对约束和从左到右合取顺序。[单块设备实现](experiments/ndd-gpu/resident/and_chain.cu) · [原生约束构造](libraries/ndd-parallel/native/src/pndd.c)
+1. **建立通用算子的对照。** 从驻留单块 AND 提取相同输入、节点布局和缓存策略的单块及多块入口。先在小域上生成两侧均为非平凡子图的输入，逐赋值与原生 CPU 核对。再将节点区从先导的 8 个字段、每域 8 个值扩至 N=12 的 12 个字段、每域 16 个值；用显式行域约束排除列号 12–15，沿用原生 compact 的行对约束和从左到右合取顺序。[单块设备实现](libraries/warpdd/ndd-gpu/resident/and_chain.cu) · [原生约束构造](libraries/ndd-parallel/native/src/pndd.c)
 2. **在设备端自顶向下展开。** 按字段将未解节点对写入连续队列。宽层划分给多个 block，计算非空标签交集，以规范化后的两个子节点 ID 为键去重；每条父边保留掩码和子问题引用。跳层沿用较早字段的出边。窄层走设备侧轻量路径，借 N=10 对照确定分界。用同一 stream 的 kernel 边界保证跨块可见性，队列长度与工作分配留在设备，记录每次主机同步和传输字节。
 3. **在设备端自底向上归约。** 子结果就绪后，并行合并同一父节点下指向相同目标的掩码，处理空节点及覆盖全域的单一目标。按字段与完整边序列进行批内去重，再与驻留唯一表核对；内容写完后才发布全局 ID 和缓存结果。对临时边、节点对队列和唯一表分别计量峰值；分块时保留跨块去重和依赖。容量不足须报告失败且保全此前的根，任何 CPU 回退单列次数与重算耗时。
 4. **验证与诊断。** N=8 验证每步真值、计数和结果根的再次 AND；强制哈希碰撞，并覆盖恒真恒假、左右操作数交换、跳层、跨块重复和容量边界。随后跑 N=10 和 N=12，检查已知解数 724、14,200，并对中间根做固定种子成员关系差分。独立诊断运行按层记录未解对、候选边、非空边、实际 block 数、去重命中、归约及唯一表耗时、显存峰值；同时测量窄层调度与同步在整链中的墙钟占比。
@@ -113,7 +113,7 @@ bash experiments/ndd-gpu/resident/cpu.sh
 
 ### 实现顺序
 
-1. **通用二元 Apply。** 复用现有的字段队列、子节点对去重、自底向上归约及唯一表。AND 展开两侧标签的交集；OR 还保留两侧分别独有的标签区域，DIFF 保留左侧独有区域。对未覆盖的字段值按 FALSE 处理，对跳过该字段的操作数沿用其原根。缓存键纳入算子，交换律只用于适用的运算，DIFF 保留方向。先覆盖一位及四位字段，再用八位四字掩码跑发布版 Apply OR，用数据决定是否为宽域增加另一种展开方式。[原生 Apply 语义](libraries/ndd-parallel/native/src/pndd.c) · [现有设备实现](experiments/ndd-gpu/resident/multiblock/and.cu) · [八位设备实现](experiments/ndd-gpu/resident/multiblock/and_wide.cu)
+1. **通用二元 Apply。** 复用现有的字段队列、子节点对去重、自底向上归约及唯一表。AND 展开两侧标签的交集；OR 还保留两侧分别独有的标签区域，DIFF 保留左侧独有区域。对未覆盖的字段值按 FALSE 处理，对跳过该字段的操作数沿用其原根。缓存键纳入算子，交换律只用于适用的运算，DIFF 保留方向。先覆盖一位及四位字段，再用八位四字掩码跑发布版 Apply OR，用数据决定是否为宽域增加另一种展开方式。[原生 Apply 语义](libraries/ndd-parallel/native/src/pndd.c) · [现有设备实现](libraries/warpdd/ndd-gpu/resident/multiblock/and.cu) · [八位设备实现](libraries/warpdd/ndd-gpu/resident/multiblock/and_wide.cu)
 2. **组合算子。** 用驻留的 AND、OR、DIFF 实现 NOT、XOR、IMP、EQUIV、NAND、NOR 和 ITE。批量 Apply 与 AND/OR 归约可直接提交具有输入依赖的命令。保持现有 ITE 对简单字段选择的直接构造路径。记录组合 ITE 的内存与时间，若中间图明显膨胀，再对照三输入直接 ITE。[原生接口](libraries/ndd-parallel/native/include/pndd.h)
 3. **实现整字段 EXIST。** 沿原图按层遍历，对被消去字段上可达的非空分支作 OR 归约，并缓存投影结果。先实现一位字段，沿用 Game of Life 的变量顺序和量化顺序；同一投影的多个 OR 请求留在设备执行，复用规范节点发布。多位字段内的单比特投影另做余因子合并测试，覆盖只消去选定位、保留同字段其他位的语义。验证计数时区分整个输入域的赋值数与去掉被量化变量后的计数。[原生投影](libraries/ndd-parallel/native/src/pndd.c) · [现有基准适配器](backends/native/java_adapter.h)
 4. **验证长期驻留。** 在批次边界从保留根标记可达图，回收不可达节点和边，清除可能引用被回收 ID 的缓存；若复用对外可见的 ID，校验句柄代际。复用现有会话缓存并逐步降低容量上限，用重复但内容不同的混合批次验证显存高水位。覆盖保留根、根释放、回收后再次 Apply、容量失败后使用已发布根与继续提交。分别记录显存预留量、活跃节点与边、临时空间峰值、回收耗时及回退。
@@ -144,3 +144,7 @@ bash experiments/ndd-gpu/resident/cpu.sh
 - 将容量失败和设备物理限制分别记录。固定表满时调整表容量或换用更紧凑的等价实现。保存首次无法在 500 秒内完成或触及可用物理内存的档位及实际错误。
 - 在 `results/README.md` 末尾汇总图表和说明。曲线、原始状态、配置和日志保存在 `results/gpu-limits/`。内存图以同一 MiB 刻度显示主机 RSS 和显存预留，成功解数按已知答案或等价实现交叉检查。
 - 对 N-Queens 18 沿用四行前缀配置再次运行，关闭该次运行的 500 秒限时，核对整档墙钟和精确解数。
+
+## GPU 决策图库研发迁移
+
+GPU 实现、架构设计和后续研究在 WarpDD 维护。当前驻留式 Bitset NDD 位于 WarpDD 的 `ndd` 分支。本仓库的 `ndd-performance` 分支通过 `libraries/warpdd` 固定参测提交，继续维护输入、CPU 参照、基准运行和结果。 [WarpDD](https://github.com/TelosCheney/WarpDD) · [NDD 架构设计](libraries/warpdd/DESIGN_NOTES.md)

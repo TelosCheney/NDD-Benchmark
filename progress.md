@@ -29,10 +29,10 @@
 
 | 已有证据 | 对决策的影响 |
 |---|---|
-| N-Queens 13 前四轮配对冷进程均得到 73,712。墙钟中位数为发布版原生 CPU 6.40 s、紧凑原生 BITSET 六线程 7.36 s、分层 CPU 11.11 s、分层 CUDA 11.35 s。分层 CPU 中子节点对处理和归约各约 2.71 s，已计时的边展开约 0.093 s。四轮都在 90 次分层调用中回退 11 次。 | 单独优化边求交的空间不足。N-Queens 后续若重开原型，先单独计量回退前已做的工作与递归重算耗时，再评估分块去重及归约。[逐次记录](.build/ndd-gpu/formal/runs.csv) · [分层计时与回退实现](experiments/ndd-gpu/frontier.inc) |
+| N-Queens 13 前四轮配对冷进程均得到 73,712。墙钟中位数为发布版原生 CPU 6.40 s、紧凑原生 BITSET 六线程 7.36 s、分层 CPU 11.11 s、分层 CUDA 11.35 s。分层 CPU 中子节点对处理和归约各约 2.71 s，已计时的边展开约 0.093 s。四轮都在 90 次分层调用中回退 11 次。 | 单独优化边求交的空间不足。N-Queens 后续若重开原型，先单独计量回退前已做的工作与递归重算耗时，再评估分块去重及归约。[逐次记录](.build/ndd-gpu/formal/runs.csv) · [分层计时与回退实现](libraries/warpdd/ndd-gpu/frontier.inc) |
 | 四位井字棋 62 的 merge 先导有两轮。分层 CPU 墙钟中位数 4.07 s，CUDA 4.26 s。CPU 的子节点对处理约 2.14 s，归约约 1.24 s，边展开约 0.054 s。 | 先测八位分组能省下多少中间节点及 CPU 处理时间。若仍需 GPU，再选择能覆盖子节点对去重和归约的更大任务。[配对记录](.build/ndd-gpu/reduce-merge/runs.csv) |
 
-1. **验证八位入口。** 单独构建四字掩码版本，配套实验 Java 类放行八位字段。现有 Java 构造器会拒绝超过七位的 BITSET。对 CPU 与强制 CUDA 分别穷举 32,768 个小域赋值，覆盖高两字、跳层和 GC 后 Apply，并核实 CUDA 层计数大于零。[Java 字段检查](libraries/ndd-parallel/src/main/java/org/ants/jndd/parallel/ParallelNDD.java) · [穷举测试](experiments/ndd-gpu/test_frontier.c)
+1. **验证八位入口。** 单独构建四字掩码版本，配套实验 Java 类放行八位字段。现有 Java 构造器会拒绝超过七位的 BITSET。对 CPU 与强制 CUDA 分别穷举 32,768 个小域赋值，覆盖高两字、跳层和 GC 后 Apply，并核实 CUDA 层计数大于零。[Java 字段检查](libraries/ndd-parallel/src/main/java/org/ants/jndd/parallel/ParallelNDD.java) · [穷举测试](libraries/warpdd/ndd-gpu/test_frontier.c)
 2. **只做一个有判别力的成对实验。** 井字棋 62 固定 localized 顺序、排序宽度 8、六 worker 和相同 GC 参数。交错跑发布版 BDD、八位原生 BITSET、八位分层 CPU、八位分层 CUDA，各五个冷进程；四位结果取既有矩阵。要求解数 56,321，记录峰值节点、墙钟、实际 CUDA 层数、回退和各阶段耗时。
 3. **据结果选路线。** 若八位原生 BITSET 最快，将该项收益记为 CPU 表示优化。若八位 CUDA 快于同算法 CPU，且相对最快 CPU 有接近或达到 1.20× 的端到端收益，再在 64 格做五次配对验收。若仍落后，用 CPU 分阶段时间估算覆盖“子节点对处理＋归约”所需的最低节省量：目标墙钟为最快 CPU 中位数除以 1.20。只有可覆盖时间足够且能给搬运与剩余 CPU 工作留出余量，才投入跨层驻留原型；否则保留最快 CPU 路径，记录本机的适用边界。
 
@@ -42,7 +42,7 @@
 
 ### 正确性与测量
 
-- 独立构建了四字掩码 JNI 库与放行八位字段的实验 Java 类。CPU 与强制 CUDA 各对每个测试中间根穷举了 32,768 个赋值，覆盖高两字交集、跳层、出边互斥和 GC 后 Apply。强制 CUDA 实际执行 123 层，回退 0 次。 [构建脚本](experiments/ndd-gpu/prepare-wide.sh) · [CPU 测试](.build/ndd-gpu/wide-test-cpu.log) · [CUDA 测试](.build/ndd-gpu/wide-test-cuda.log)
+- 独立构建了四字掩码 JNI 库与放行八位字段的实验 Java 类。CPU 与强制 CUDA 各对每个测试中间根穷举了 32,768 个赋值，覆盖高两字交集、跳层、出边互斥和 GC 后 Apply。强制 CUDA 实际执行 123 层，回退 0 次。 [构建脚本](libraries/warpdd/ndd-gpu/prepare-wide.sh) · [CPU 测试](.build/ndd-gpu/wide-test-cpu.log) · [CUDA 测试](.build/ndd-gpu/wide-test-cuda.log)
 - 62 格使用相同的 localized 胜线序列、8 位排序参数、6 worker 和 1,024 次入口操作的 GC 间隔。四种配置各跑五个交错冷进程，20 次解数均为 **56,321**。阈值保持 500,000 个候选边对。峰值活节点来自每次 GC 回收前和管理器关闭时的计数。发布版 BDD 对照沿用固定版本的算法和配置，并使用同一峰值计数方式。 [运行参数](.build/ndd-gpu/wide-62/run.json) · [逐次日志](.build/ndd-gpu/wide-62/logs/tic-tac-toe/62)
 
 | 62 格八位配置 | 进程墙钟中位数 / IQR（秒） | 逐线合取中位数（秒） | 管理器峰值活节点 | 进程峰值 RSS 中位数（MiB） | 每次 CUDA 层数 | 分层回退中位数（范围） |
@@ -67,8 +67,8 @@
 构建脚本接受 `JAVA_HOME`、`NDD_CUDA_INCLUDE` 和 `NDD_NVRTC_INCLUDE`。运行时可通过 `NDD_GPU_NVRTC` 指定 NVRTC 动态库。 [本机参数和工具链](.build/ndd-gpu/wide-62/run.json)
 
 ```sh
-bash experiments/ndd-gpu/prepare-wide.sh .build/ndd-gpu
-python3 experiments/ndd-gpu/run.py --java "$JAVA_HOME/bin/java" \
+bash libraries/warpdd/ndd-gpu/prepare-wide.sh .build/ndd-gpu
+python3 libraries/warpdd/ndd-gpu/run.py --java "$JAVA_HOME/bin/java" \
   --output .build/ndd-gpu/wide-62-repro --workloads tic-tac-toe --instances 62 \
   --ttt-field-width 8 --node-peak --variants published bitset6 batch-cpu batch-cuda \
   --repeats 5 --threshold 500000 --reduction merge
@@ -80,7 +80,7 @@ python3 experiments/ndd-gpu/run.py --java "$JAVA_HOME/bin/java" \
 
 ### 独立查询与全局归并
 
-RTX 4070 上顺序执行 215 个独立进程，每配置五次，奇偶轮反转配置顺序。共记录 365 个批次。N=8 基础根均为 92 解。GPU 和 CPU 逐项对照独立枚举的精确计数及 92 种合法棋局的成员关系。归并后的根还作为原有通用 AND 的输入进行第二次限制和检查。CPU 比较包含原生紧凑 BDD、BITSET 的 1/6 worker。GPU 查询墙钟包含主机提交、上传请求和同步回读。 [运行参数](results/diagnostics/ndd-gpu-resident/query-grid.json) · [GPU 实现](experiments/ndd-gpu/resident/query_grid.cu) · [CPU 对照](experiments/ndd-gpu/resident/cpu_control.cpp)
+RTX 4070 上顺序执行 215 个独立进程，每配置五次，奇偶轮反转配置顺序。共记录 365 个批次。N=8 基础根均为 92 解。GPU 和 CPU 逐项对照独立枚举的精确计数及 92 种合法棋局的成员关系。归并后的根还作为原有通用 AND 的输入进行第二次限制和检查。CPU 比较包含原生紧凑 BDD、BITSET 的 1/6 worker。GPU 查询墙钟包含主机提交、上传请求和同步回读。 [运行参数](results/diagnostics/ndd-gpu-resident/query-grid.json) · [GPU 实现](libraries/warpdd/ndd-gpu/resident/query_grid.cu) · [CPU 对照](libraries/warpdd/ndd-gpu/resident/cpu_control.cpp)
 
 | 独立请求数 | 最快 CPU（ms） | GPU 单块局部（ms） | GPU 多块局部（ms） | GPU 多块＋串行归并（ms） | GPU 多块＋并行归并（ms） |
 |---:|---:|---:|---:|---:|---:|
@@ -90,7 +90,7 @@ RTX 4070 上顺序执行 215 个独立进程，每配置五次，奇偶轮反转
 | 64 | 0.946 | 1.819 | 0.389 | 1.414 | 0.557 |
 
 - 表中为墙钟中位数。64 请求时，最快 CPU、多块局部和并行归并的 IQR 分别为 0.014、0.036 和 0.028 ms。多块局部的设备 Apply 从单块的 1.380 ms 降至 0.058 ms。含归并时的不同请求吞吐约为 **11.5 万条/秒**，CPU 约 **6.8 万条/秒**。 [逐次 CSV](results/diagnostics/ndd-gpu-resident/query-grid.csv)
-- 287 个可达基础节点跨请求只读共享。局部根以查询私有引用表示。发布前沿结果根裁掉不可达节点，逐字段用完整目标与掩码序列去重，再分配全局 ID。64 条请求产生 930 个待发布的局部节点，新增 494 个会话节点。归并设备时间由 0.902 ms 降至 0.111 ms，裁剪阶段单独约 0.015 ms。强制哈希碰撞时，64 条查询的计数、成员关系和再次 AND 仍通过。 [归并实现](experiments/ndd-gpu/resident/query_grid.cu) · [强制碰撞验证](.build/ndd-gpu/resident/collision-64.log)
+- 287 个可达基础节点跨请求只读共享。局部根以查询私有引用表示。发布前沿结果根裁掉不可达节点，逐字段用完整目标与掩码序列去重，再分配全局 ID。64 条请求产生 930 个待发布的局部节点，新增 494 个会话节点。归并设备时间由 0.902 ms 降至 0.111 ms，裁剪阶段单独约 0.015 ms。强制哈希碰撞时，64 条查询的计数、成员关系和再次 AND 仍通过。 [归并实现](libraries/warpdd/ndd-gpu/resident/query_grid.cu) · [强制碰撞验证](.build/ndd-gpu/resident/collision-64.log)
 - 对照把同一张设备生成的基础节点已分配区重传 735,840 B，多块局部路径墙钟从 0.389 ms 升至 0.504 ms。该对照保留设备侧索引。静态区和显式缓冲合计约 20.88 MiB，局部缓存使用预分配内存。 [逐次 CSV](results/diagnostics/ndd-gpu-resident/query-grid.csv)
 - 给原先导的通用 AND 单独开启了分字段诊断。依赖链累计 12,954 个未解对，单次最大宽层有 498 对，位于字段索引 5。诊断分别记录展开、节点对去重、同目标掩码归并、唯一表和计数的设备时钟周期。展开与去重栏是各线程的累计周期，适合定位工作量。 [单块分字段诊断](results/diagnostics/ndd-gpu-resident/chain-profile.csv)
 
@@ -107,18 +107,18 @@ RTX 4070 上顺序执行 215 个独立进程，每配置五次，奇偶轮反转
 
 64 条请求的冷进程墙钟含独立校验，CPU 为 22.0 ms，GPU 并行发布为 538.0 ms。剔除独立校验后，整场仍为 10.95 ms 对 531.0 ms。GPU 的初始化、建图和清理阶段中位数分别为 496.1、13.0 和 19.8 ms。 [冷进程原始值](results/diagnostics/ndd-gpu-resident/query-grid.csv)
 
-追踪现有 JNI 一热 N-Queens 的 N=8/10/12，三次求解分别核对 92、724、14,200。93 个批次共 20,408 条请求，峰值批量为 572。11,624 条请求使用了曾由先前批次返回的非终端句柄。三个规模中，整批共享同一个非终端左根或右根的次数均为 0。通过源码也可核对发布的原生 N-Queens 入口走依赖链，井字棋逐线合取连续改写根。局部吞吐结果支持继续观察真实同根多请求的使用场景，CPU 图导入、代际句柄和 GC，以及更大的两个工作负载仍在扩展门槛之后。 [追踪脚本](experiments/ndd-gpu/resident/trace_native_batches.py) · [追踪结果](results/diagnostics/ndd-gpu-resident/native-batch-trace.csv)
+追踪现有 JNI 一热 N-Queens 的 N=8/10/12，三次求解分别核对 92、724、14,200。93 个批次共 20,408 条请求，峰值批量为 572。11,624 条请求使用了曾由先前批次返回的非终端句柄。三个规模中，整批共享同一个非终端左根或右根的次数均为 0。通过源码也可核对发布的原生 N-Queens 入口走依赖链，井字棋逐线合取连续改写根。局部吞吐结果支持继续观察真实同根多请求的使用场景，CPU 图导入、代际句柄和 GC，以及更大的两个工作负载仍在扩展门槛之后。 [追踪脚本](libraries/warpdd/ndd-gpu/resident/trace_native_batches.py) · [追踪结果](results/diagnostics/ndd-gpu-resident/native-batch-trace.csv)
 
 ### 复现
 
 ```sh
-bash experiments/ndd-gpu/resident/run.sh --build-queries
-bash experiments/ndd-gpu/resident/cpu.sh --build-queries
-python3 experiments/ndd-gpu/resident/measure_queries.py \
+bash libraries/warpdd/ndd-gpu/resident/run.sh --build-queries
+bash libraries/warpdd/ndd-gpu/resident/cpu.sh --build-queries
+python3 libraries/warpdd/ndd-gpu/resident/measure_queries.py \
   --output .build/ndd-gpu/resident/query-grid-repro.csv
-python3 experiments/ndd-gpu/resident/trace_native_batches.py \
+python3 libraries/warpdd/ndd-gpu/resident/trace_native_batches.py \
   --output .build/ndd-gpu/resident/native-batch-trace-repro.csv 8 10 12
-NDD_RESIDENT_PROFILE=1 bash experiments/ndd-gpu/resident/run.sh 8 \
+NDD_RESIDENT_PROFILE=1 bash libraries/warpdd/ndd-gpu/resident/run.sh 8 \
   2> .build/ndd-gpu/resident/chain-profile-repro.csv
 ```
 
@@ -128,10 +128,10 @@ NDD_RESIDENT_PROFILE=1 bash experiments/ndd-gpu/resident/run.sh 8 \
 
 ### 实现与正确性
 
-- 单块和多块使用相同的节点布局、驻留节点对缓存和通用 AND。字段队列在先后相接的 kernel 间保持驻留。展开记录非空掩码与子问题引用；归约合并同目标掩码，按字段及完整边键去重，写完节点后发布全局 ID。主机预提交整条链，算完后一次回读结果。失败的 Apply 停在最后成功的前缀根，原型使用固定容量追加，回退次数为 0。 [通用算子](experiments/ndd-gpu/resident/multiblock/and.cu) · [提交和计时](experiments/ndd-gpu/resident/multiblock/bench.cpp)
+- 单块和多块使用相同的节点布局、驻留节点对缓存和通用 AND。字段队列在先后相接的 kernel 间保持驻留。展开记录非空掩码与子问题引用；归约合并同目标掩码，按字段及完整边键去重，写完节点后发布全局 ID。主机预提交整条链，算完后一次回读结果。失败的 Apply 停在最后成功的前缀根，原型使用固定容量追加，回退次数为 0。 [通用算子](libraries/warpdd/ndd-gpu/resident/multiblock/and.cu) · [提交和计时](libraries/warpdd/ndd-gpu/resident/multiblock/bench.cpp)
 - 两侧非平凡图通过了 512 个赋值的原生 BITSET 差分，覆盖恒真、恒假、交换、跳层、再次 AND 和强制碰撞。构造的跨块用例在 8 个活跃块间命中 7 次重复子问题和 7 次批内规范键去重。压低临时容量后，第二次 Apply 报容量错误，首个已发布根仍通过全赋值检查。 [小域日志](results/diagnostics/ndd-gpu-resident/multiblock/validation-small.csv) · [跨块层记录](results/diagnostics/ndd-gpu-resident/multiblock/truth-layers.csv)
-- N=8 的单块和多块均对 36 个前缀检查了全部 16,777,216 个赋值与精确计数。N=10/12/13 用原生 BITSET 检查每个输入根和中间根上的固定种子赋值，并核对每个前缀的计数。N=10 编码排除 10–15，N=12 排除 12–15。 [验证实现](experiments/ndd-gpu/resident/multiblock/verify.h) · [N=12 差分](results/diagnostics/ndd-gpu-resident/multiblock/validation12.csv) · [N=13 差分](results/diagnostics/ndd-gpu-resident/multiblock/validation13.csv)
-- 八位井字棋以四个 64 位字保存标签，节点和临时边使用变长连续存储。主机按发布版的固定 O 和 21 个 X 构造初始基数 NDD 与 76 个胜线谓词，按拓扑序一次上传。生成的 localized 次序逐条与发布版日志对齐。54/62/64 每个规模的 77 个前缀均通过 768 个赋值的直接棋盘规则差分，其中包含 GPU 生成并由 CPU 核实的合法见证。 [四字掩码算子](experiments/ndd-gpu/resident/multiblock/and_wide.cu) · [输入构造](experiments/ndd-gpu/resident/multiblock/board.h) · [54 校验](results/diagnostics/ndd-gpu-resident/multiblock/cube-validation54.csv) · [62 校验](results/diagnostics/ndd-gpu-resident/multiblock/cube-validation62.csv) · [64 校验](results/diagnostics/ndd-gpu-resident/multiblock/cube-validation64.csv)
+- N=8 的单块和多块均对 36 个前缀检查了全部 16,777,216 个赋值与精确计数。N=10/12/13 用原生 BITSET 检查每个输入根和中间根上的固定种子赋值，并核对每个前缀的计数。N=10 编码排除 10–15，N=12 排除 12–15。 [验证实现](libraries/warpdd/ndd-gpu/resident/multiblock/verify.h) · [N=12 差分](results/diagnostics/ndd-gpu-resident/multiblock/validation12.csv) · [N=13 差分](results/diagnostics/ndd-gpu-resident/multiblock/validation13.csv)
+- 八位井字棋以四个 64 位字保存标签，节点和临时边使用变长连续存储。主机按发布版的固定 O 和 21 个 X 构造初始基数 NDD 与 76 个胜线谓词，按拓扑序一次上传。生成的 localized 次序逐条与发布版日志对齐。54/62/64 每个规模的 77 个前缀均通过 768 个赋值的直接棋盘规则差分，其中包含 GPU 生成并由 CPU 核实的合法见证。 [四字掩码算子](libraries/warpdd/ndd-gpu/resident/multiblock/and_wide.cu) · [输入构造](libraries/warpdd/ndd-gpu/resident/multiblock/board.h) · [54 校验](results/diagnostics/ndd-gpu-resident/multiblock/cube-validation54.csv) · [62 校验](results/diagnostics/ndd-gpu-resident/multiblock/cube-validation62.csv) · [64 校验](results/diagnostics/ndd-gpu-resident/multiblock/cube-validation64.csv)
 
 ### 冷进程与热上下文
 
@@ -159,7 +159,7 @@ NDD_RESIDENT_PROFILE=1 bash experiments/ndd-gpu/resident/run.sh 8 \
 已安装本机 CUDA 驱动、NVRTC 及原生 CPU/Java 对照时，可从仓库根目录执行。较大规模的显存预算按实例预分配，执行中保持此前成功的根。
 
 ```sh
-src=experiments/ndd-gpu/resident/multiblock
+src=libraries/warpdd/ndd-gpu/resident/multiblock
 out=.build/ndd-gpu/multiblock/repro
 bash "$src/build.sh"
 python3 "$src/experiment.py" --output "$out"
@@ -170,7 +170,7 @@ python3 "$src/experiment.py" --output "$out" --stage cube-verify
 
 ## GPU 驻留混合 NDD 运算（2026-12-02）
 
-执行 `Plan.md` 第七节。在同一 CUDA 上下文中按依赖提交 AND、OR、DIFF 和 EXIST，缓存区分算子、保留 DIFF 方向。定长掩码沿用原字段顺序和规范节点唯一表。NOT、XOR、IMP、EQUIV、NAND、NOR 和 ITE 可分解为驻留命令，选择字段严格位于两条静态分支之前时直接构造 ITE 节点。多位字段内的单比特 EXIST 合并两个余因子，整字段投影依次消去该字段的各位。 [命令生成](experiments/ndd-gpu/resident/multiblock/mixed.h) · [窄域内核](experiments/ndd-gpu/resident/multiblock/and.cu) · [八位内核](experiments/ndd-gpu/resident/multiblock/and_wide.cu)
+执行 `Plan.md` 第七节。在同一 CUDA 上下文中按依赖提交 AND、OR、DIFF 和 EXIST，缓存区分算子、保留 DIFF 方向。定长掩码沿用原字段顺序和规范节点唯一表。NOT、XOR、IMP、EQUIV、NAND、NOR 和 ITE 可分解为驻留命令，选择字段严格位于两条静态分支之前时直接构造 ITE 节点。多位字段内的单比特 EXIST 合并两个余因子，整字段投影依次消去该字段的各位。 [命令生成](libraries/warpdd/ndd-gpu/resident/multiblock/mixed.h) · [窄域内核](libraries/warpdd/ndd-gpu/resident/multiblock/and.cu) · [八位内核](libraries/warpdd/ndd-gpu/resident/multiblock/and_wide.cu)
 
 ### 正确性
 
@@ -210,7 +210,7 @@ python3 "$src/experiment.py" --output "$out" --stage cube-verify
 
 ### 长会话、释放与容量失败
 
-128 个内容不同的混合批次共 1,667 条命令。每次 GC 从保留根标记，原地压紧节点与内联边，刷新唯一表和引用旧 ID 的缓存。根注册槽位单调递增，已经释放的槽位置为失效值。收集验证期间，仍有效的根和最终计数均与 CPU BITSET 一致。 [回收内核](experiments/ndd-gpu/resident/multiblock/and.cu) · [固定预算结果](results/diagnostics/ndd-gpu-resident/mixed/session-256.csv)
+128 个内容不同的混合批次共 1,667 条命令。每次 GC 从保留根标记，原地压紧节点与内联边，刷新唯一表和引用旧 ID 的缓存。根注册槽位单调递增，已经释放的槽位置为失效值。收集验证期间，仍有效的根和最终计数均与 CPU BITSET 一致。 [回收内核](libraries/warpdd/ndd-gpu/resident/multiblock/and.cu) · [固定预算结果](results/diagnostics/ndd-gpu-resident/mixed/session-256.csv)
 
 | 节点上限 | 回收间隔 | 显式预留 | 最大收集后节点 / 边 | 回收总时长 |
 |---|---:|---:|---:|---:|
@@ -223,23 +223,23 @@ python3 "$src/experiment.py" --output "$out" --stage cube-verify
 
 ### 复现
 
-从仓库根目录运行。沿用前一节的原生 NDD、串行 NDD Java 类与宽域 CPU 构建。若三个 Java 基准入口尚未构建，先在 `suite/native` 中启用 `NDD_JAVA`，将 `NDD_WORKLOADS` 设为 `game-of-life;apply;relprod`，输出到 `.build/native-benchmarks-java`。八位 CPU 对照可用 [宽域构建脚本](experiments/ndd-gpu/prepare-wide.sh) 生成。
+从仓库根目录运行。沿用前一节的原生 NDD、串行 NDD Java 类与宽域 CPU 构建。若三个 Java 基准入口尚未构建，先在 `suite/native` 中启用 `NDD_JAVA`，将 `NDD_WORKLOADS` 设为 `game-of-life;apply;relprod`，输出到 `.build/native-benchmarks-java`。八位 CPU 对照可用 [宽域构建脚本](libraries/warpdd/ndd-gpu/prepare-wide.sh) 生成。
 
 ```sh
-src=experiments/ndd-gpu/resident/multiblock
+src=libraries/warpdd/ndd-gpu/resident/multiblock
 out=.build/ndd-gpu/multiblock/mixed-repro
 bash "$src/build.sh"
 python3 "$src/mixed_experiment.py" --java-home "$JAVA_HOME" --output "$out" --stage all
 ```
 
-CSV 保存独立进程墙钟、逐算子和执行区间计时、显存、传输及失败状态。元数据记录设备、驱动、NVRTC、输入文件和可执行文件 SHA-256。传输列统计性能运行段。冷性能计时关闭抽样验证和逐命令诊断。 [执行器](experiments/ndd-gpu/resident/multiblock/mixed_experiment.py) · [验证元数据](results/diagnostics/ndd-gpu-resident/mixed/metadata-validate.json)
+CSV 保存独立进程墙钟、逐算子和执行区间计时、显存、传输及失败状态。元数据记录设备、驱动、NVRTC、输入文件和可执行文件 SHA-256。传输列统计性能运行段。冷性能计时关闭抽样验证和逐命令诊断。 [执行器](libraries/warpdd/ndd-gpu/resident/multiblock/mixed_experiment.py) · [验证元数据](results/diagnostics/ndd-gpu-resident/mixed/metadata-validate.json)
 
 ## 一位字段投影调度与显存优化（2026-12-02）
 
 沿用上轮 Life 的输入、字段顺序、命令依赖和逐字段量化顺序。此次验收要求 6×4 的冷进程墙钟中位数相对同批分阶段 GPU 至少加速 1.20×、显式显存预留至少减少 50%，并保持相对最快 CPU NDD 的 1.20× 门槛。参数在 4×4 选定。 [本轮参数与门槛](results/diagnostics/ndd-gpu-resident/projection/metadata-all.json)
 
 - 6×4 的 84 条 EXIST 提交了 5,280 个字段层，其中 3,227 层为空。EXIST 展开的 20,642,009 个未缓存子问题占全链的 94.1%。另外，193 条单独的 OR 和 DIFF 的所有非空层都在 128 个请求以内。 [汇总](results/diagnostics/ndd-gpu-resident/projection/baseline-layer-summary6x4.csv) · [分层原始数据](results/diagnostics/ndd-gpu-resident/projection/baseline-layers6x4.csv.gz)
-- 一位字段的协作内核把一次命令的展开与归约留在同一个网格内。活跃宽层用网格屏障保序，窄层由一个线程块完成三个归约阶段，空层在设备上跳过。显存配置单独缩小节点、缓存和逐字段临时缓冲区，保留命令级复用。用分阶段紧凑配置、仅 EXIST 用协作网格、全命令用协作网格和更小缓存分离各项影响。仅 EXIST 用协作网格时，命令启动数从 47,860 减至 26,656。全命令协作需要 348 次启动。 [设备内核](experiments/ndd-gpu/resident/multiblock/and.cu) · [执行与显存配置](experiments/ndd-gpu/resident/multiblock/bench.cpp)
+- 一位字段的协作内核把一次命令的展开与归约留在同一个网格内。活跃宽层用网格屏障保序，窄层由一个线程块完成三个归约阶段，空层在设备上跳过。显存配置单独缩小节点、缓存和逐字段临时缓冲区，保留命令级复用。用分阶段紧凑配置、仅 EXIST 用协作网格、全命令用协作网格和更小缓存分离各项影响。仅 EXIST 用协作网格时，命令启动数从 47,860 减至 26,656。全命令协作需要 348 次启动。 [设备内核](libraries/warpdd/ndd-gpu/resident/multiblock/and.cu) · [执行与显存配置](libraries/warpdd/ndd-gpu/resident/multiblock/bench.cpp)
 - 4×4 每个组合五次交错冷进程，以执行墙钟中位数选窄层阈值。两种协作范围均选中 128。32 块、每块 128 线程的分阶段、仅 EXIST 协作和全命令协作分别为 200.0、141.3、67.2 ms。6×4 主配置锁定 2²⁶ 个缓存槽，另测 2²⁵ 个缓存槽。 [4×4 原始数据](results/diagnostics/ndd-gpu-resident/projection/projection-tuning4x4.csv) · [锁定参数](results/diagnostics/ndd-gpu-resident/projection/selection.json)
 
 ### 正确性与容量边界
@@ -272,7 +272,7 @@ CSV 保存独立进程墙钟、逐算子和执行区间计时、显存、传输�
 沿用前一轮的原生 CPU 与 Java 对照构建。构建协作内核需要含 `crt` 和 `cooperative_groups.h` 的 CUDA 设备头文件，运行时检查设备的协作启动能力及线程块驻留上限。直接运行 `bench` 时，Life 可用 `32 128 --compact-life --all-grid` 启用本轮优化，附加 `--cache-log2 25` 选择低显存配置。
 
 ```sh
-src=experiments/ndd-gpu/resident/multiblock
+src=libraries/warpdd/ndd-gpu/resident/multiblock
 out=.build/ndd-gpu/multiblock/projection-repro
 NDD_CUDA_DEVICE_INCLUDE=/path/to/cuda/include bash "$src/build.sh"
 python3 "$src/projection_experiment.py" --java-home "$JAVA_HOME" --output "$out"
@@ -280,17 +280,17 @@ python3 "$src/projection_experiment.py" --java-home "$JAVA_HOME" --output "$out"
 
 ## 整条命令链、字段重分组与 GPU BDD 判空
 
-RTX 4070 上的 cooperative kernel 可直接读取显存指令并依次发布结果根。Life 6×4 从 348 次启动减到一次，七轮冷进程中位数从 391.24 到 386.17 ms，主机命令提交从 0.988 到 0.046 ms，暖执行从 192.79 到 200.01 ms。构图、最后计数和回读独立计时。4×4 和 6×4 逐根计数与旧路径相同。N 皇后 12 和井字棋 62 也通过分批及整链验证。 [各配置中位数](results/diagnostics/ndd-gpu-resident/chain/medians.json) · [实验脚本](experiments/ndd-gpu/resident/multiblock/chain_experiment.py)
+RTX 4070 上的 cooperative kernel 可直接读取显存指令并依次发布结果根。Life 6×4 从 348 次启动减到一次，七轮冷进程中位数从 391.24 到 386.17 ms，主机命令提交从 0.988 到 0.046 ms，暖执行从 192.79 到 200.01 ms。构图、最后计数和回读独立计时。4×4 和 6×4 逐根计数与旧路径相同。N 皇后 12 和井字棋 62 也通过分批及整链验证。 [各配置中位数](results/diagnostics/ndd-gpu-resident/chain/medians.json) · [实验脚本](libraries/warpdd/ndd-gpu/resident/multiblock/chain_experiment.py)
 
 保持 48 位布尔顺序，重建 N 皇后 12 的 14,200 个解。字段从四位增至八位，最终可达外层节点从 33,549 降到 16,649，边从 47,418 降到 30,494。逐边内联掩码从 94,836 增到 975,808 字节。此处只统计最终根。 [结构计数](results/diagnostics/ndd-gpu-resident/chain/queens12-fields.csv)
 
-GPU 对原生四位 N 皇后 Apply 批次的 47,866 对标签做交集判空，中位数 bitset 4.10 µs、共享 BDD 5.62 µs。对最终图的真实十二位标签，按边出现次数独立抽取 131,072 对，warp bitset、BDD 和有序稀疏值表分别为 74.75、14.34、6.14 µs。全部结果逐项对照 CPU 掩码。每种内核预热一次、轮换测十二次；计时仅含判空，宽字段样本的配对分布来自抽样。 [原始记录](results/diagnostics/ndd-gpu-resident/chain/label-probe.csv) · [设备实现](experiments/ndd-gpu/resident/multiblock/label_probe.cpp)
+GPU 对原生四位 N 皇后 Apply 批次的 47,866 对标签做交集判空，中位数 bitset 4.10 µs、共享 BDD 5.62 µs。对最终图的真实十二位标签，按边出现次数独立抽取 131,072 对，warp bitset、BDD 和有序稀疏值表分别为 74.75、14.34、6.14 µs。全部结果逐项对照 CPU 掩码。每种内核预热一次、轮换测十二次；计时仅含判空，宽字段样本的配对分布来自抽样。 [原始记录](results/diagnostics/ndd-gpu-resident/chain/label-probe.csv) · [设备实现](libraries/warpdd/ndd-gpu/resident/multiblock/label_probe.cpp)
 
 ## 字段划分、真实宽层与驻留标签后端（2026-12-03）
 
-执行 `Plan.md` 第八节。三种调度沿用逐命令、16 条一批和整链。字段实验把 N 皇后 12 的每行一字段四位布局与相邻两行一字段八位布局放在同一变长边存储和协作调度下比较。行约束、行对约束和非法列语义一致。井字棋 62 固定 `localized` 的八位胜线排序及两个固定格，分别把相同布尔变量分组为四位和八位。 [字段构造](experiments/ndd-gpu/resident/multiblock/board.h) · [实验脚本](experiments/ndd-gpu/resident/multiblock/field_experiment.py)
+执行 `Plan.md` 第八节。三种调度沿用逐命令、16 条一批和整链。字段实验把 N 皇后 12 的每行一字段四位布局与相邻两行一字段八位布局放在同一变长边存储和协作调度下比较。行约束、行对约束和非法列语义一致。井字棋 62 固定 `localized` 的八位胜线排序及两个固定格，分别把相同布尔变量分组为四位和八位。 [字段构造](libraries/warpdd/ndd-gpu/resident/multiblock/board.h) · [实验脚本](libraries/warpdd/ndd-gpu/resident/multiblock/field_experiment.py)
 
-八位标签用相同外层布局比较三种存储。内联边直接保存四字掩码。共享掩码和有序稀疏值表把持久边缩为标签 ID 与子节点 ID，归约的临时边承载交集和合并后的掩码，发布时检查完整标签等价性。回收保留原输入根与最后发布根，压紧可达节点和边，重新构造规范表及标签池，再对保留根执行一次完整 AND。 [标签池](experiments/ndd-gpu/resident/multiblock/label_pool.cuh) · [设备 Apply 和回收](experiments/ndd-gpu/resident/multiblock/and_wide.cu)
+八位标签用相同外层布局比较三种存储。内联边直接保存四字掩码。共享掩码和有序稀疏值表把持久边缩为标签 ID 与子节点 ID，归约的临时边承载交集和合并后的掩码，发布时检查完整标签等价性。回收保留原输入根与最后发布根，压紧可达节点和边，重新构造规范表及标签池，再对保留根执行一次完整 AND。 [标签池](libraries/warpdd/ndd-gpu/resident/multiblock/label_pool.cuh) · [设备 Apply 和回收](libraries/warpdd/ndd-gpu/resident/multiblock/and_wide.cu)
 
 ### 字段对照
 
@@ -336,7 +336,7 @@ GPU 对原生四位 N 皇后 Apply 批次的 47,866 对标签做交集判空，�
 从仓库根目录运行。设备头文件和 CPU 参考构建沿用投影轮。宽层原始操作数生成到 `.build/ndd-gpu/multiblock`，采样种子、命令编号、字段编号和文件摘要记录在操作数清单中。命令和字段编号从零起始。
 
 ```sh
-src=experiments/ndd-gpu/resident/multiblock
+src=libraries/warpdd/ndd-gpu/resident/multiblock
 out=.build/ndd-gpu/multiblock/fields-repro
 NDD_CUDA_DEVICE_INCLUDE=/path/to/cuda/include bash "$src/build.sh"
 python3 "$src/chain_experiment.py" "$out/chain"
@@ -387,3 +387,9 @@ GPU 配置按前期数据为每个工作负载选择。N-Queens 使用紧凑二�
 - Life 11×4 的共享队列在预留 11,018.4 MiB 的配置下耗尽。回收、正向投影和逐行投影重试均触及容量。进一步扩容所需的 12,397.6 MiB 超过 RTX 4070 的 12,282 MiB 总显存，分配前终止。N-Queens 18 超时前最后一次进度上报为 9,024 / 18,132 个前缀。
 - 两项均发布时间和内存的线性与对数图。内存图用虚线叠加 GPU 显存预留，CSV 保留各次失败、资源预算和日志。 [图表与测量口径](results/README.md#gpu-ndd-scaling-limits) · [逐次数据](results/gpu-limits/metrics.csv)
 - N-Queens 18 以同一构建和四行前缀配置无时限复测。18,132 个前缀在 1,085.151 秒内全部完成，得到 666,090,624 解，显存预留 3,744.0 MiB，主机峰值 RSS 127.8 MiB。图中使用完整实测点，原 500 秒超时留在 CSV。 [完整运行日志](results/gpu-limits/logs/nqueens/18/stars-4-uncapped.err)
+
+## GPU 决策图库研发迁移至 WarpDD
+
+驻留式 NDD、早期 CUDA 卸载和查询实验已移入 WarpDD 的 `ndd` 分支。本仓库以 `libraries/warpdd` 固定参测版本 `c9ac8a3`，继续管理任务输入、CPU 适配器、测量和图表。WarpDD 支持独立 CUDA 构建，也可通过 `NDD_BENCHMARK_ROOT` 接入完整任务集和 CPU 参照。 [WarpDD](https://github.com/TelosCheney/WarpDD) · [架构设计](libraries/warpdd/DESIGN_NOTES.md)
+
+独立构建通过 N=8 穷举、真值表、强制碰撞和会话回收校验。四位真值表递归导入显式设置 CUDA 栈后通过校验。基准库使用子模块构建后，11 项 GPU 任务各通过一个实例，N-Queens 8 的串行 CPU、六 worker CPU 和 GPU 均得到 92 解。早期四字掩码 CUDA 卸载的冒烟测试和 32,768 赋值校验也通过。

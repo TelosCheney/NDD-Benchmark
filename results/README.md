@@ -220,7 +220,8 @@ At 11×4, a shared queue ran out of space after the process had reserved 11,018.
 Run these commands from the repository root with the CUDA build prerequisites. [Top-level README](../README.md#reproduce)
 
 ```sh
-bash experiments/ndd-gpu/resident/multiblock/build.sh
+python3 scripts/run_ndd_scaling.py --build --targets NDD-GPU --benchmark nqueens --instance 8 \
+  --output .build/ndd-gpu-limits/build-smoke
 python3 scripts/run_ndd_gpu_limits.py --output .build/ndd-gpu-limits/reproduction
 python3 scripts/run_ndd_gpu_limits.py --benchmark nqueens --size 18 --timeout 0 \
   --output .build/ndd-gpu-limits/reproduction-n18

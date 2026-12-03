@@ -18,7 +18,7 @@ GPU 单后端实验将 N-Queens 扩至 N=18，并测出 Game of Life 的显存�
 | --- | --- | --- |
 | **NDD** | **BDD** | CPU 上的串行 Java NDD，使用结构分离数组（SoA）存储和 1 个 worker。N-Queens 使用库自带的 Java 求解器。 [子模块](libraries/ndd) |
 | **NDD-Parallel** | **BDD** | 原生 CPU 并行 NDD，固定 6 个 Lace worker。N-Queens 使用原生求解器，其余任务通过 JNI 调用原生引擎。 [子模块](libraries/ndd-parallel) |
-| **NDD-GPU** | **Bitset** | CUDA 实现。驻留式引擎用内联位掩码存储标签，并采用协作调度。发布的 GPU 系列也包含针对具体任务的前沿或分解路径。 [源码与实验](experiments/ndd-gpu/resident/multiblock/) |
+| **NDD-GPU** | **Bitset** | WarpDD 的 CUDA NDD 实现。驻留式引擎用内联位掩码存储标签，并采用协作调度。发布的 GPU 系列也包含针对具体任务的前沿或分解路径。 [固定版本子模块](libraries/warpdd/) · [架构设计](libraries/warpdd/DESIGN_NOTES.md) |
 
 ## 测试项目和输入
 
@@ -90,5 +90,5 @@ python3 scripts/publish_ndd_scaling.py .build/ndd-scaling/reproduction --output 
 
 - [suite/ndd_scaling.py](suite/ndd_scaling.py) 保存规模矩阵与后端配置。
 - [scripts/run_ndd_scaling.py](scripts/run_ndd_scaling.py) 执行测量。[scripts/publish_ndd_scaling.py](scripts/publish_ndd_scaling.py) 生成图表和离线浏览器。
-- [benchmarks/](benchmarks/) 与 [backends/](backends/) 保存共享题目及 CPU 适配器，[experiments/ndd-gpu/](experiments/ndd-gpu/) 保存 CUDA 实现和诊断程序。
+- [benchmarks/](benchmarks/) 与 [backends/](backends/) 保存共享题目及 CPU 适配器，[libraries/warpdd/](libraries/warpdd/) 固定 WarpDD `ndd` 分支的参测提交。后续 GPU 决策图库研发在 [WarpDD](https://github.com/TelosCheney/WarpDD) 进行。
 - [results/](results/) 保存本分支数据和图表。[GPU 研发诊断](results/diagnostics/ndd-gpu-resident/) 保留配置选择依据。
