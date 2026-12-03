@@ -7,6 +7,7 @@
 #include <algorithm>
 #include <array>
 #include <chrono>
+#include <cstddef>
 #include <cstdlib>
 #include <fstream>
 #include <iostream>
@@ -45,7 +46,8 @@ static double ms(Clock::time_point start)
 
 static void compile(const std::string& source, const char* output, unsigned domain, const std::string& mode)
 {
-    if (domain != 2 && domain != 8 && domain != 16 && domain != 256) throw std::runtime_error("domain must be 2, 8, 16 or 256");
+    if (domain != 2 && domain != 8 && domain != 16 && domain != 32 && domain != 256)
+        throw std::runtime_error("domain must be 2, 8, 16, 32 or 256");
     checked(cuInit(0));
     CUdevice device;
     checked(cuDeviceGet(&device, 0));
@@ -58,6 +60,7 @@ static void compile(const std::string& source, const char* output, unsigned doma
     if (mode=="collide") options.push_back("-DFORCE_COLLISIONS=1");
     if (mode=="shared") options.push_back("-DLABEL_MODE=1");
     if (mode=="sparse") options.push_back("-DLABEL_MODE=2");
+    if (mode=="compact-binary") options.push_back("-DCOMPACT_BINARY_NODES=1");
     std::string include;
     if (const char* cuda_include=std::getenv("NDD_CUDA_DEVICE_INCLUDE"); cuda_include && *cuda_include) {
         include=std::string("--include-path=")+cuda_include;
@@ -115,6 +118,8 @@ struct Program {
     Id cube_crosses{21};
     bool imported_apply{};
     bool count_large{};
+    bool count_on_demand{};
+    bool compact_binary_nodes{};
 
     bool packed() const { return !initial_roots.empty(); }
     Id input_count() const { return packed() ? initial_roots.size()-2 : !binary.empty()?binary.size()-2:inputs.size(); }
@@ -123,18 +128,64 @@ struct Program {
 #include "board.h"
 #include "mixed.h"
 
-static Program queens(Id n)
+static Program queens(Id n, bool prefix_order=false, Id depth=0, bool row_stars=false)
 {
-    Program p{n, n <= 8 ? 8u : 16u, {}, {}, {}};
-    for (Id row = 0; row < n; ++row) p.inputs.push_back({Row, row, 0});
-    for (Id row = 0; row < n; ++row)
-        for (Id later = row + 1; later < n; ++later) p.inputs.push_back({Pair, row, later});
+    Program p{n, n <= 8 ? 8u : n <= 16 ? 16u : 32u, {}, {}, {}};
+    for (Id row = 0; row < n; ++row) p.inputs.push_back({depth ? RowMask : Row, row, 0});
+    if (row_stars) {
+        for (Id row=depth; row+1<n; ++row) p.inputs.push_back({QueenStar,row,0});
+    } else if (prefix_order) {
+        for (Id later=depth; later<n; ++later)
+            for (Id row=depth; row<later; ++row) p.inputs.push_back({Pair,row,later});
+    } else {
+        for (Id row = 0; row < n; ++row)
+            for (Id later = row + 1; later < n; ++later) p.inputs.push_back({Pair, row, later});
+    }
     Id previous = 1;
     for (Id i = 0; i < p.inputs.size(); ++i) {
         p.commands.push_back({previous, 2+i});
         previous = 2 + p.inputs.size() + i;
     }
     return p;
+}
+
+static std::vector<std::vector<Id>> queens_prefixes(Id n, Id depth)
+{
+    std::vector<std::vector<Id>> prefixes;
+    std::vector<Id> prefix;
+    const Id board=(1u<<n)-1;
+    const Id first_half=(1u<<((n+1)/2))-1;
+    auto visit=[&](auto&& self, Id cols, Id left, Id right) -> void {
+        if (prefix.size()==depth) {
+            prefixes.push_back(prefix);
+            return;
+        }
+        Id available=(prefix.empty()?first_half:board)&~(cols|left|right);
+        for (; available; available &= available-1) {
+            const Id bit=available&-available;
+            prefix.push_back(bit);
+            self(self,cols|bit,(left|bit)<<1,(right|bit)>>1);
+            prefix.pop_back();
+        }
+    };
+    // Reflect prefixes to count all boards from the left half and the odd center.
+    visit(visit,0,0,0);
+    return prefixes;
+}
+
+static Id set_queens_prefix(Program& p, const std::vector<Id>& prefix)
+{
+    Id cols=0, left=0, right=0;
+    Id board=(1u<<p.fields)-1;
+    for (Id row=0; row<p.fields; ++row) {
+        const Id bit=row<prefix.size()?prefix[row]:0;
+        p.inputs[row].second=bit?bit:board&~(cols|left|right);
+        if (!p.inputs[row].second) return 0;
+        cols |= bit;
+        left=(left|bit)<<1;
+        right=(right|bit)>>1;
+    }
+    return prefix.front()==(1u<<(p.fields/2))?1:2;
 }
 
 static Program truth_program()
@@ -152,13 +203,22 @@ static Program truth_program()
 }
 
 struct Options {
-    Id blocks=128, cutoff=256, threads=128, repeat=1, gc_interval=0, node_limit=0;
-    Id cache_log2=0, chain_size=0, group_width=0, capture_step=0, capture_field=0;
+    Id blocks=128, cutoff=256, threads=128, repeat=1, gc_interval=0, gc_trigger=0, node_limit=0;
+    Id unique_log2=0, cache_log2=0, batch_log2=0, queue_capacity=0, pending_capacity=0;
+    Id chain_size=0, group_width=0, capture_step=0, capture_field=0;
+    std::vector<Id> gc_steps;
     std::string diagnostic, verify, pins, files, gc_log, step_log, prefix_log, prefix_report, operand_log, packed_gc;
     bool bounded=false, fused=false, retry=false, compact_life=false;
     bool projection_grid=false, all_grid=false, no_op_events=false, time_dispatch=false;
-    bool label_metrics=false;
+    bool label_metrics=false, limit_diagnostics=false, recycle_cache=false, compact_queues=false;
 };
+
+static Id capacity_power_of_two(Id entries)
+{
+    Id capacity=1;
+    while (capacity<entries) capacity*=2;
+    return capacity;
+}
 
 struct Engine {
     CUdevice device{};
@@ -177,17 +237,19 @@ struct Engine {
     std::vector<std::array<size_t,2>> gc_events;
     bool timed_ops=false;
     bool wide_mode;
+    bool count_on_demand;
     std::vector<CUdeviceptr> allocations;
     std::vector<CUevent> events;
     std::array<Id,7> element_sizes{};
     std::vector<PackedEdge16> packed_inputs16;
+    std::vector<BinaryCompactNode> compact_inputs;
     size_t bytes{}, free_bytes{};
     int driver{};
     const Options& options;
     Id blocks;
 
     Engine(const char* image, const Program& p, const Options& options)
-        : wide_mode(p.packed()), options(options), blocks(options.blocks)
+        : wide_mode(p.packed()), count_on_demand(p.count_on_demand), options(options), blocks(options.blocks)
     {
         checked(cuInit(0));
         checked(cuDeviceGet(&device, 0));
@@ -224,11 +286,21 @@ struct Engine {
         if (!element_sizes[4] && p.domain==256) element_sizes[4]=sizeof(WideEdge);
         if (!element_sizes[5]) element_sizes[5]=element_sizes[4];
         if (wide_mode != bool(element_sizes[4])) throw std::runtime_error("cubin storage layout disagrees with input");
+        if (p.domain==2 && !wide_mode &&
+            element_sizes[0]!=(p.compact_binary_nodes?sizeof(BinaryCompactNode):sizeof(BinaryNode)))
+            throw std::runtime_error("cubin binary node layout disagrees with input");
+        if (p.compact_binary_nodes) {
+            compact_inputs.reserve(p.binary.size());
+            for (const auto& node:p.binary)
+                compact_inputs.push_back({{node.targets[0],node.targets[1]},
+                                          {node.masks[0],node.masks[1]},node.field,node.degree});
+        }
 
         host.fields = p.fields;
         host.inputs = p.input_count();
         host.steps = p.commands.size();
         host.exact_result=p.count_large;
+        host.recycle_cache=options.recycle_cache;
         host.node_cap = 1u << (p.fields <= 8 ? 16 : p.fields <= 10 ? 19 : p.fields <= 12 ? 23 : 25);
         if (wide_mode) host.node_cap = 1u << (options.group_width ? (p.scale==12?23:24) : p.scale <= 54 ? 19 : p.scale <= 62 ? 22 : 23);
         host.unique_cap = host.node_cap * 2;
@@ -283,8 +355,8 @@ struct Engine {
         }
         if (options.node_limit) {
             host.node_cap=options.node_limit;
-            host.unique_cap=host.node_cap*2;
-            host.cache_cap=host.node_cap*8;
+            host.unique_cap=capacity_power_of_two(host.node_cap*2);
+            host.cache_cap=capacity_power_of_two(host.node_cap*8);
         }
         if (options.compact_life) {
             bool small=p.scale==4;
@@ -296,6 +368,34 @@ struct Engine {
             host.pending_cap=1u<<(small?19:large?23:20);
             host.batch_cap=host.queue_cap*2;
         }
+        if (options.node_limit && options.compact_life) {
+            host.node_cap=options.node_limit;
+            host.unique_cap=capacity_power_of_two(host.node_cap*2);
+        }
+        if (options.cache_log2) host.cache_cap=1u<<options.cache_log2;
+        if (options.unique_log2) {
+            host.unique_cap=1u<<options.unique_log2;
+            if (host.unique_cap<=host.node_cap)
+                throw std::runtime_error("unique table must have more slots than the node arena");
+        }
+        if (options.queue_capacity) {
+            host.queue_cap=options.queue_capacity;
+            host.batch_cap=capacity_power_of_two(host.queue_cap*2);
+        }
+        if (options.batch_log2) {
+            host.batch_cap=1u<<options.batch_log2;
+            if (host.batch_cap<=host.queue_cap)
+                throw std::runtime_error("batch table must be larger than a field's queue");
+        }
+        if (options.pending_capacity) host.pending_cap=options.pending_capacity;
+        size_t queue_slots=size_t(host.fields)*host.queue_cap;
+        size_t queue_entries=0;
+        if (options.compact_queues) {
+            host.queue_chunk_stride=(host.queue_cap+QueueChunk-1)/QueueChunk;
+            host.queue_chunk_capacity=(host.pending_cap+QueueChunk-1)/QueueChunk+host.fields;
+            queue_slots=size_t(host.queue_chunk_capacity)*QueueChunk;
+            queue_entries=size_t(host.fields)*host.queue_chunk_stride;
+        }
         if (p.binary.size()>host.node_cap) throw std::runtime_error("input graph exceeds arena");
         host.count_shift=p.count_shift;
         host.imported_nodes=p.binary.size();
@@ -304,7 +404,7 @@ struct Engine {
         host.diagnostic = !options.diagnostic.empty();
         size_t planned = size_t(host.node_cap) * element_sizes[0] + host.unique_cap * sizeof(Id)
             + size_t(host.cache_cap) * (sizeof(Word) + sizeof(Id))
-            + size_t(host.fields) * host.queue_cap * sizeof(Id)
+            + (queue_slots + queue_entries) * sizeof(Id)
             + size_t(host.pending_cap) * element_sizes[1] + size_t(host.queue_cap) * element_sizes[2]
             + host.batch_cap * sizeof(Word);
         if (wide_mode) {
@@ -332,9 +432,17 @@ struct Engine {
                 if (p.initial_edges.size()>host_wide.scratch_capacity) throw std::runtime_error("input edge staging exceeds scratch arena");
             }
         }
-        if (p.count_large)
+        if (p.count_large && !count_on_demand)
             planned+=size_t(host.node_cap)*(sizeof(ModelCount)+sizeof(Id))
                 +(2*host.fields+1)*sizeof(Id)+sizeof(ModelCount);
+        if (options.gc_interval || !options.gc_steps.empty() || options.retry)
+            planned+=size_t(host.node_cap)*sizeof(Id)+host.root_count*sizeof(Id)
+                +(host.steps+1)*sizeof(GcRecord);
+        if (options.limit_diagnostics)
+            std::cerr << "NDD_ARENA planned_bytes=" << planned << " free_bytes=" << free_bytes
+                      << " total_bytes=" << total << " node_capacity=" << host.node_cap
+                      << " cache_capacity=" << host.cache_cap << " queue_capacity=" << host.queue_cap
+                      << " pending_capacity=" << host.pending_cap << '\n';
         if (planned > free_bytes) throw std::runtime_error("device arena exceeds free VRAM");
         state = allocate(wide_mode ? sizeof(WideState) : sizeof(State));
         if (!wide_mode && !p.inputs.empty()) inputs = allocate(p.inputs.size() * sizeof(Input));
@@ -353,7 +461,8 @@ struct Engine {
         host.unique = address_of<Id>(allocate(host.unique_cap * sizeof(Id)));
         host.cache = address_of<Word>(allocate(size_t(host.cache_cap) * sizeof(Word)));
         host.results = address_of<Id>(allocate(host.cache_cap * sizeof(Id)));
-        host.queues = address_of<Id>(allocate(size_t(host.fields) * host.queue_cap * sizeof(Id)));
+        host.queues = address_of<Id>(allocate(queue_slots * sizeof(Id)));
+        if (queue_entries) host.queue_chunks=address_of<Id>(allocate(queue_entries*sizeof(Id)));
         host.pending = address_of<void>(allocate(size_t(host.pending_cap) * element_sizes[1]));
         host.keys = address_of<void>(allocate(size_t(host.queue_cap) * element_sizes[2]));
         host.batch = address_of<Word>(allocate(host.batch_cap * sizeof(Word)));
@@ -363,11 +472,7 @@ struct Engine {
             checked(cuDeviceGetAttribute(&multiprocessors,CU_DEVICE_ATTRIBUTE_MULTIPROCESSOR_COUNT,device));
             checked(cuOccupancyMaxActiveBlocksPerMultiprocessor(&active,recount,options.threads,0));
             count_blocks=std::min(32,active*multiprocessors);
-            count_values=allocate(size_t(host.node_cap)*sizeof(ModelCount));
-            count_order=allocate(size_t(host.node_cap)*sizeof(Id));
-            count_histogram=allocate(host.fields*sizeof(Id));
-            count_offsets=allocate((host.fields+1)*sizeof(Id));
-            count_answer=allocate(sizeof(ModelCount));
+            if (!count_on_demand) allocate_count_buffers(host.node_cap);
         }
         timed_ops=!options.no_op_events && !options.chain_size && (!options.step_log.empty() ||
             std::any_of(p.commands.begin(),p.commands.end(),[](auto op){return op.operation!=And;}));
@@ -375,7 +480,7 @@ struct Engine {
             step_records=allocate(host.steps*sizeof(StepRecord));
             host.trace=address_of<StepRecord>(step_records);
         }
-        if (options.gc_interval || options.retry) {
+        if (options.gc_interval || !options.gc_steps.empty() || options.retry) {
             collect=function("collect_live");
             set_cap=function("set_pending_cap");
             keep.resize(host.root_count);
@@ -412,6 +517,8 @@ struct Engine {
             if (p.domain==16) for (const auto& e:p.initial_edges)
                 packed_inputs16.push_back({{Mask(e.mask.words[0])},e.target});
         }
+        if (options.limit_diagnostics)
+            std::cerr << "NDD_RESERVED device_bytes=" << bytes << '\n';
         if (host.diagnostic) {
             // An event after each field phase measures the whole dispatch window.
             events.reserve(size_t(host.steps) * (host.fields * 4 + 1) + 4);
@@ -452,6 +559,21 @@ struct Engine {
         allocations.push_back(ptr);
         bytes += size;
         return ptr;
+    }
+
+    void allocate_count_buffers(Id nodes)
+    {
+        count_values=allocate(size_t(nodes)*sizeof(ModelCount));
+        count_order=allocate(size_t(nodes)*sizeof(Id));
+        count_histogram=allocate(host.fields*sizeof(Id));
+        count_offsets=allocate((host.fields+1)*sizeof(Id));
+        count_answer=allocate(sizeof(ModelCount));
+    }
+
+    void launch_count()
+    {
+        void* args[]{&state,&count_values,&count_order,&count_histogram,&count_offsets,&count_answer};
+        checked(cuLaunchCooperativeKernel(recount,count_blocks,1,1,options.threads,1,1,0,nullptr,args));
     }
 
     void add_event()
@@ -497,7 +619,10 @@ struct Engine {
         } else {
             checked(cuMemcpyHtoD(state, &host, sizeof(host)));
             if (inputs) checked(cuMemcpyHtoD(inputs,p.inputs.data(),p.inputs.size()*sizeof(Input)));
-            if (!p.binary.empty())
+            if (!compact_inputs.empty())
+                checked(cuMemcpyHtoD(device_ptr(host.node_data),compact_inputs.data(),
+                                      compact_inputs.size()*sizeof(BinaryCompactNode)));
+            else if (!p.binary.empty())
                 checked(cuMemcpyHtoD(device_ptr(host.node_data),p.binary.data(),p.binary.size()*sizeof(BinaryNode)));
         }
         checked(cuMemcpyHtoD(commands, p.commands.data(), p.commands.size() * sizeof(Instruction)));
@@ -548,6 +673,11 @@ struct Engine {
             if (host.diagnostic || timed_ops) mark();
         };
         auto collect_at=[&](Id recover) {
+            if (!recover && options.gc_trigger) {
+                Id allocated;
+                checked(cuMemcpyDtoH(&allocated,state+offsetof(State,nodes),sizeof(allocated)));
+                if (allocated<options.gc_trigger) return;
+            }
             Id slot=gc_events.size();
             size_t begin=clock;
             mark();
@@ -582,16 +712,15 @@ struct Engine {
             }
             submit(step);
             if (timed_ops) op_events.push_back({p.commands[step].operation,previous,clock-1});
-            if (options.gc_interval && (step+1)%options.gc_interval==0) collect_at(0);
+            if ((options.gc_interval && (step+1)%options.gc_interval==0) ||
+                std::binary_search(options.gc_steps.begin(),options.gc_steps.end(),step+1))
+                collect_at(0);
             ++step;
         }
         auto dispatch = options.time_dispatch ? ms(dispatch_start) : 0;
         mark();
         launch(finish, 1, 1, state_only);
-        if (recount) {
-            void* args[]{&state,&count_values,&count_order,&count_histogram,&count_offsets,&count_answer};
-            checked(cuLaunchCooperativeKernel(recount,count_blocks,1,1,options.threads,1,1,0,nullptr,args));
-        }
+        if (recount && !count_on_demand) launch_count();
         mark();
         Run result{};
         result.dispatch = dispatch;
@@ -605,12 +734,29 @@ struct Engine {
             result.distinct_labels=wide_report.labels;
             result.value_bytes=wide_report.value_bytes;
         } else checked(cuMemcpyDtoH(&result.report, report, sizeof(Report)));
-        if (recount && !result.report.error)
+        double extra_count=0;
+        if (count_on_demand && !result.report.error) {
+            // A false root proves the count is zero without a second arena.
+            auto start_count=Clock::now();
+            Id root;
+            checked(cuMemcpyDtoH(&root,device_ptr(host.roots+1+host.inputs+result.report.completed),sizeof(root)));
+            if (root) {
+                if (!count_values) {
+                    allocate_count_buffers(result.report.nodes);
+                    if (options.limit_diagnostics)
+                        std::cerr << "NDD_RESERVED device_bytes=" << bytes << '\n';
+                }
+                launch_count();
+                checked(cuMemcpyDtoH(&result.exact,count_answer,sizeof(result.exact)));
+            }
+            extra_count=ms(start_count);
+        } else if (recount && !result.report.error) {
             checked(cuMemcpyDtoH(&result.exact,count_answer,sizeof(result.exact)));
+        }
         result.wall = ms(started);
         result.build = device_ms(0, 1);
         result.apply = device_ms(1, clock-2);
-        result.count = device_ms(clock-2, clock-1);
+        result.count = device_ms(clock-2, clock-1)+extra_count;
         std::vector<float> step_times;
         for (auto t:op_events) {
             float duration=device_ms(t[1],t[2]);
@@ -709,10 +855,12 @@ int main(int argc, char** argv) try {
     if (argc>=2 && std::string(argv[1])=="scale") return run_scale(argc,argv);
     auto start = Clock::now();
     if (argc >= 2 && std::string(argv[1]) == "compile") {
-        if (argc != 5 && argc != 6) throw std::runtime_error("compile SOURCE OUTPUT DOMAIN [collide|packed|shared|sparse|scale]");
+        if (argc != 5 && argc != 6)
+            throw std::runtime_error("compile SOURCE OUTPUT DOMAIN [collide|packed|shared|sparse|scale|compact-binary]");
         std::string mode=argc==6?argv[5]:"";
         Id domain=std::stoul(argv[4]);
-        if (!mode.empty() && mode!="collide" && (mode!="scale" || domain!=2) && (mode!="packed" || domain!=16) &&
+        if (!mode.empty() && mode!="collide" && ((mode!="scale" && mode!="compact-binary") || domain!=2) &&
+            (mode!="packed" || domain!=16) &&
             (domain!=256 || (mode!="shared" && mode!="sparse")))
             throw std::runtime_error("invalid CUDA layout");
         compile(argv[2], argv[3], domain, mode);
@@ -734,11 +882,13 @@ int main(int argc, char** argv) try {
     bool fixture=workload.rfind("mixed",0)==0;
     bool special=life_run||apply_run||rel||stress||fixture;
     Id n=truth?3:apply_run?std::stoul(workload.substr(5)):stress?128:rel?0:fixture?std::stoul(workload.substr(5)):std::stoul(life_run?workload.substr(4):ttt?workload.substr(3):workload);
-    if ((!truth && !ttt && !special && (n<8 || n>14)) || (ttt && (n<54 || n>64 || n%2)) ||
-        (life_run && (n<4 || n>7)) || (fixture && n!=2 && n!=16 && n!=256))
+    if ((!truth && !ttt && !special && (n<8 || n>27)) || (ttt && (n<54 || n>64 || n%2)) ||
+        (life_run && (n<4 || n>(MaxFields-12)/10)) || (fixture && n!=2 && n!=16 && n!=256))
         throw std::runtime_error("unsupported board size");
     Options options;
-    bool partition = false;
+    bool partition=false, prefix_order=false, row_stars=false;
+    bool stream_life=false, compact_binary_nodes=false, forward_projection=false;
+    Id prefix_depth=0;
     Id crosses = 21;
     Operation apply_op = Or;
     std::string apply_expected = "7447876800896896";
@@ -756,6 +906,14 @@ int main(int argc, char** argv) try {
         if (name == "--label-metrics") { options.label_metrics=true; continue; }
         if (name == "--bounded") { options.bounded = true; continue; }
         if (name == "--partition-first-row") { partition = true; continue; }
+        if (name == "--queens-prefix-order") { prefix_order=true; continue; }
+        if (name == "--queens-row-stars") { row_stars=true; continue; }
+        if (name == "--stream-life") { stream_life=true; continue; }
+        if (name == "--life-forward-projection") { forward_projection=true; continue; }
+        if (name == "--compact-life-nodes") { compact_binary_nodes=true; continue; }
+        if (name == "--limit-diagnostics") { options.limit_diagnostics=true; continue; }
+        if (name == "--recycle-cache") { options.recycle_cache=true; continue; }
+        if (name == "--compact-queues") { options.compact_queues=true; continue; }
         if (++i == argc) throw std::runtime_error("missing option value");
         if (name == "--verify") options.verify = argv[i];
         else if (name == "--diag") options.diagnostic = argv[i];
@@ -798,22 +956,56 @@ int main(int argc, char** argv) try {
         }
         else if (name == "--files") options.files=argv[i];
         else if (name == "--gc") options.gc_interval=std::stoul(argv[i]);
+        else if (name == "--gc-trigger") options.gc_trigger=std::stoul(argv[i]);
+        else if (name == "--gc-at") options.gc_steps.push_back(std::stoul(argv[i]));
         else if (name == "--node-limit") options.node_limit=std::stoul(argv[i]);
+        else if (name == "--unique-log2") options.unique_log2=std::stoul(argv[i]);
         else if (name == "--cache-log2") options.cache_log2=std::stoul(argv[i]);
+        else if (name == "--batch-log2") options.batch_log2=std::stoul(argv[i]);
+        else if (name == "--queue-capacity") options.queue_capacity=std::stoul(argv[i]);
+        else if (name == "--queue-log2") {
+            Id bits=std::stoul(argv[i]);
+            if (bits<8 || bits>27) throw std::runtime_error("queue exponent must be within [8,27]");
+            options.queue_capacity=1u<<bits;
+        }
+        else if (name == "--pending-capacity") options.pending_capacity=std::stoul(argv[i]);
+        else if (name == "--queens-prefix-depth") prefix_depth=std::stoul(argv[i]);
         else if (name == "--gc-log") options.gc_log=argv[i];
         else if (name == "--step-log") options.step_log=argv[i];
         else if (name == "--prefix-log") options.prefix_log=argv[i];
         else throw std::runtime_error("unknown option");
     }
+    const bool queen_run=!truth && !ttt && !special;
+    const bool collect_requested=options.gc_interval || !options.gc_steps.empty();
+    std::sort(options.gc_steps.begin(),options.gc_steps.end());
     if (!options.blocks || !options.repeat || !options.threads || options.threads > 1024 ||
         (options.verify == "all" && n != 8) ||
         (!options.verify.empty() && options.verify != "all" && options.verify != "sample") ||
         (options.bounded && !truth) || (options.repeat > 1 && !options.diagnostic.empty()) ||
+        (life_run && (n>11 || compact_binary_nodes) && options.repeat!=1) ||
         (partition && (truth || ttt || special || options.repeat != 1 || !options.verify.empty() || !options.diagnostic.empty())) ||
         (options.fused && (!rel || !options.diagnostic.empty())) ||
-        ((options.retry||options.gc_interval) && (!stress || !options.diagnostic.empty())) ||
-        (options.compact_life && (!life_run || options.node_limit)) ||
-        (options.cache_log2 && (!options.compact_life || options.cache_log2<18 || options.cache_log2>27)) ||
+        (options.retry && !stress) ||
+        (collect_requested && (!(stress || life_run || (queen_run && !options.group_width)) ||
+            options.chain_size || !options.verify.empty())) ||
+        (options.gc_trigger && (!collect_requested || (options.node_limit && options.gc_trigger>=options.node_limit))) ||
+        ((options.retry || collect_requested) && !options.diagnostic.empty()) ||
+        (options.recycle_cache && (!options.all_grid || !(life_run || (queen_run && !options.group_width)))) ||
+        (options.compact_queues && (!compact_binary_nodes || !options.all_grid)) ||
+        (options.compact_life && !life_run) ||
+        ((stream_life || compact_binary_nodes || forward_projection) && !life_run) ||
+        ((stream_life || forward_projection) && !options.verify.empty()) ||
+        ((prefix_order || row_stars) && (!queen_run || options.group_width || !options.verify.empty())) ||
+        (prefix_order && row_stars) ||
+        (prefix_depth && (!(prefix_order || row_stars) || partition || prefix_depth>4 ||
+            options.repeat!=1 || !options.diagnostic.empty())) ||
+        (row_stars && partition) ||
+        (queen_run && n>16 && !options.verify.empty()) ||
+        (options.cache_log2 && (options.cache_log2<10 || options.cache_log2>29)) ||
+        (options.unique_log2 && (options.unique_log2<10 || options.unique_log2>29)) ||
+        (options.batch_log2 && (options.batch_log2<9 || options.batch_log2>28)) ||
+        (options.queue_capacity && (options.queue_capacity<256 || options.queue_capacity>(1u<<27))) ||
+        (options.pending_capacity && (options.pending_capacity<256 || options.pending_capacity>(1u<<29))) ||
         (options.projection_grid && options.all_grid) ||
         (options.chain_size && !options.all_grid) ||
         (options.group_width && ((!ttt && (special || truth || n!=12)) || partition || options.verify=="all")) ||
@@ -824,13 +1016,16 @@ int main(int argc, char** argv) try {
             (stress || options.bounded || !options.diagnostic.empty() || options.fused)) ||
         (!options.step_log.empty() && (!special || !options.diagnostic.empty() || options.repeat!=1)) ||
         (!options.prefix_log.empty() && ((!life_run && !rel) || options.verify!="sample")) ||
-        (options.node_limit && (options.node_limit<2 || options.node_limit>(1u<<27) ||
-                                (options.node_limit&(options.node_limit-1)))))
+        (options.node_limit && (options.node_limit<2 || options.node_limit>(1u<<28))))
         throw std::runtime_error("invalid run options");
-    auto p=truth?truth_program():ttt?cube(n,options.pins,options.group_width?options.group_width:8,crosses):life_run?life(n):
+    auto p=truth?truth_program():ttt?cube(n,options.pins,options.group_width?options.group_width:8,crosses):
+        life_run?life(n,stream_life,forward_projection):
         apply_run?imported_apply(options.files,n,apply_op):stress?long_session():fixture?mixed_fixture(n):rel?relation(options.files,workload=="next",options.fused):
-        options.group_width?grouped_queens(options.group_width):queens(n);
+        options.group_width?grouped_queens(options.group_width):queens(n,prefix_order,prefix_depth,row_stars);
     if (rel) n=p.fields/2;
+    if (compact_binary_nodes) p.count_large=p.count_on_demand=p.compact_binary_nodes=true;
+    if (!options.gc_steps.empty() && (!options.gc_steps.front() || options.gc_steps.back()>=p.commands.size()))
+        throw std::runtime_error("GC steps must follow a completed nonfinal operation");
     if (p.count_large && (!options.all_grid || !options.verify.empty()))
         throw std::runtime_error("expanded counts require cooperative execution and use the exact reference count for validation");
     if ((!options.operand_log.empty() && (!p.packed() || p.domain!=256 || options.repeat!=1 ||
@@ -841,11 +1036,19 @@ int main(int argc, char** argv) try {
     double setup = ms(start);
     std::vector<Engine::Run> runs;
     Word partition_total = 0;
-    for (Id trial = 0; trial < (partition ? n : options.repeat); ++trial) {
+    auto prefixes=prefix_depth?queens_prefixes(n,prefix_depth):std::vector<std::vector<Id>>{};
+    const Id trials=prefix_depth?prefixes.size():partition?n:options.repeat;
+    for (Id trial = 0; trial < trials; ++trial) {
+        const Id weight=prefix_depth?set_queens_prefix(p,prefixes[trial]):1;
+        if (!weight) continue;
         if (partition) p.inputs.front().second = trial + 1;
         runs.push_back(engine.run(p));
         if (runs.back().report.error) break;
-        partition_total += runs.back().report.solutions;
+        partition_total += weight * runs.back().report.solutions;
+        if (options.limit_diagnostics && (prefix_depth || partition) &&
+            (trial==0 || (trial+1)%32==0 || trial+1==trials))
+            std::cerr << "NDD_PROGRESS completed_prefixes=" << trial+1 << " total_prefixes=" << trials
+                      << " partial_count=" << partition_total << '\n';
     }
     size_t measured_bytes = engine.bytes;
     double checked_ms = 0;
@@ -855,7 +1058,10 @@ int main(int argc, char** argv) try {
         if (runs.back().report.error) throw std::runtime_error("mixed truth operation failed");
         verify_fixture(engine,p);
     } else {
-        constexpr Word answers[]{92,352,724,2680,14200,73712,365596};
+        // OEIS A000170, starting at n=8.
+        constexpr Word answers[]{92,352,724,2680,14200,73712,365596,2279184,14772512,95815104,666090624,
+            4968057848,39029188884,314666222712,2691008701644,24233937684440,227514171973736,
+            2207893435808352,22317699616364044,234907967154122528};
         constexpr Word cube_answers[]{529,957,5293,13926,56321,136288};
         Word expected=life_run||apply_run||rel?0:stress?1024:ttt?
             (crosses==22?9734400:cube_answers[(n-54)/2]):
@@ -872,11 +1078,12 @@ int main(int argc, char** argv) try {
         for (const auto& r : runs) {
             if (r.report.error) continue;
             auto actual=p.count_large?count_decimal(r.exact):std::to_string(r.report.solutions);
-            if (r.report.completed!=p.commands.size() || (!partition && actual!=expected_text))
+            if (r.report.completed!=p.commands.size() ||
+                (!partition && !prefix_depth && !(life_run && n>7) && actual!=expected_text))
                 throw std::runtime_error("incorrect final result at N="+std::to_string(n)+
                                          ": observed "+actual+", expected "+expected_text);
         }
-        if (partition && !runs.back().report.error && partition_total != expected)
+        if ((partition || prefix_depth) && !runs.back().report.error && partition_total != expected)
             throw std::runtime_error("incorrect combined partition result at N=" + std::to_string(n));
         if (!runs.back().report.error && !options.verify.empty()) {
             if (ttt) verify_cube(engine,p);
@@ -909,7 +1116,7 @@ int main(int argc, char** argv) try {
         size_t uploads=p.commands.size()*sizeof(Instruction)+p.truth.size();
         if (p.packed()) uploads+=sizeof(WideState)+p.initial_roots.size()*sizeof(Id)+
             p.initial_nodes.size()*sizeof(WideNode)+p.initial_edges.size()*engine.element_sizes[4];
-        else uploads+=sizeof(State)+p.inputs.size()*sizeof(Input)+p.binary.size()*sizeof(BinaryNode);
+        else uploads+=sizeof(State)+p.inputs.size()*sizeof(Input)+p.binary.size()*engine.element_sizes[0];
         uploads+=engine.keep.size()*sizeof(Id);
         std::cout << uploads << ',' << (p.packed()?sizeof(WideReport):sizeof(Report))
             +(p.count_large&&!r.error?sizeof(ModelCount):0);
@@ -927,6 +1134,9 @@ int main(int argc, char** argv) try {
     }
     if (partition && !runs.back().report.error)
         std::cerr << "NDD_TOTAL n=" << n << " first_row_partitions=" << runs.size()
+                  << " solutions=" << partition_total << '\n';
+    if (prefix_depth && !runs.back().report.error)
+        std::cerr << "NDD_TOTAL n=" << n << " prefix_depth=" << prefix_depth << " partitions=" << runs.size()
                   << " solutions=" << partition_total << '\n';
     return (runs.back().report.error && !options.bounded) ? 1 : 0;
 } catch (const std::exception& error) {

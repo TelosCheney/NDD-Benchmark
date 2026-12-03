@@ -8,6 +8,8 @@ A gap means that no successful sample was available. The CSV preserves the resul
 
 [Comparison CSV](comparison.csv) · [CPU cache diagnosis](diagnostics/life-cpu-cache/README.md) · [Extended workloads](diagnostics/extended-scales/README.md) · [Upper-scale campaign](diagnostics/upper-scales/README.md)
 
+[GPU-only scaling limits for N-Queens and Game of Life](gpu-limits/README.md)
+
 [N-Queens](#n-queens) · [Tic-Tac-Toe](#tic-tac-toe) · [Game of Life](#game-of-life) · [Hamiltonian Cycle](#hamiltonian-cycle) · [Knight's Tour](#knights-tour) · [CNF Compilation](#cnf-compilation) · [Picotrav](#picotrav) · [QBF](#qbf) · [Apply](#apply) · [RelProd](#relprod) · [McNet](#mcnet)
 
 | Workload | Axis | Instances | NDD at first and last instance |

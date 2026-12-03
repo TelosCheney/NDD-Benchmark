@@ -1,0 +1,2 @@
+NDD_ARENA planned_bytes=13056679296 free_bytes=11628707840 total_bytes=12878086144 node_capacity=230000000 cache_capacity=268435456 queue_capacity=50000000 pending_capacity=250000000
+device arena exceeds free VRAM

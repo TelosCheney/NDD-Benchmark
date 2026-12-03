@@ -9,6 +9,20 @@ extern "C" __global__ void end_and(State* s, Id step) { end_apply(s,step); }
 __device__ __forceinline__ void layered_apply(State* s, Id step, Id first, Id last)
 {
     auto grid=cooperative_groups::this_grid();
+#ifdef COMPACT_BINARY_NODES
+    if (s->queue_chunks) {
+        Id entries=s->fields*s->queue_chunk_stride;
+        for (Id i=grid.thread_rank();i<entries;i+=grid.size()) s->queue_chunks[i]=0;
+        if (!grid.thread_rank()) s->queue_chunk_used=0;
+        grid.sync();
+    }
+#endif
+    if (s->recycle_cache && s->cached_pairs >= s->cache_cap/2) {
+        // No pending references cross an Apply boundary.
+        for (Id i=grid.thread_rank();i<s->cache_cap;i+=grid.size()) s->cache[i]=0;
+        grid.sync();
+        if (!grid.thread_rank()) s->cached_pairs=0;
+    }
     if (!grid.thread_rank()) begin_apply(s,step);
     grid.sync();
     for (Id field=first;field<last;++field) {

@@ -105,6 +105,8 @@ def main():
                  if (out/'diagnostics/extended-scales/README.md').is_file() else '')
               + (' · [Upper-scale campaign](diagnostics/upper-scales/README.md)'
                  if (out/'diagnostics/upper-scales/README.md').is_file() else ''), '',
+              *(['[GPU-only scaling limits for N-Queens and Game of Life](gpu-limits/README.md)', '']
+                if (out/'gpu-limits/README.md').is_file() else []),
               links, '', '| Workload | Axis | Instances | NDD at first and last instance |',
               '| --- | --- | --- | --- |']
     explorer, comparison, sections = {}, [], []

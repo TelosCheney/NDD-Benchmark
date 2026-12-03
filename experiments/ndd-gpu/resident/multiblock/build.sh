@@ -2,7 +2,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/../../../.."
 src=experiments/ndd-gpu/resident/multiblock
-out=.build/ndd-gpu/multiblock
+out=${NDD_GPU_MULTIBLOCK_BUILD_DIR:-.build/ndd-gpu/multiblock}
 cache=.build/ndd-gpu/engine/CMakeCache.txt
 cuda_inc=${NDD_CUDA_INCLUDE:-${CUDA_PATH:+$CUDA_PATH/include}}
 rtc_inc=${NDD_NVRTC_INCLUDE:-${CUDA_PATH:+$CUDA_PATH/include}}
@@ -37,8 +37,10 @@ else
     unset NDD_CUDA_DEVICE_INCLUDE
 fi
 "$out/bench" compile "$src" "$out/domain2.cubin" 2 | tee "$out/build-versions.txt"
+"$out/bench" compile "$src" "$out/life2.cubin" 2 compact-binary | tee -a "$out/build-versions.txt"
 "$out/bench" compile "$src" "$out/domain8.cubin" 8 | tee -a "$out/build-versions.txt"
 "$out/bench" compile "$src" "$out/domain16.cubin" 16 | tee -a "$out/build-versions.txt"
+"$out/bench" compile "$src" "$out/domain32.cubin" 32 | tee -a "$out/build-versions.txt"
 "$out/bench" compile "$src" "$out/packed16.cubin" 16 packed | tee -a "$out/build-versions.txt"
 "$out/bench" compile "$src" "$out/collide.cubin" 8 collide
 "$out/bench" compile "$src" "$out/collide16.cubin" 16 collide | tee -a "$out/build-versions.txt"

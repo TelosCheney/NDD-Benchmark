@@ -1,0 +1,5 @@
+NDD_ARENA planned_bytes=2726297600 free_bytes=11628707840 total_bytes=12878086144 node_capacity=16777216 cache_capacity=33554432 queue_capacity=524288 pending_capacity=2097152
+NDD_RESERVED device_bytes=2726304000
+NDD_PROGRESS completed_prefixes=1 total_prefixes=7 partial_count=23784
+NDD_PROGRESS completed_prefixes=7 total_prefixes=7 partial_count=365596
+NDD_TOTAL n=14 prefix_depth=1 partitions=7 solutions=365596

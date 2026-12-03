@@ -5,10 +5,11 @@ using Word = unsigned long long;
 using Mask = unsigned short;
 constexpr Id MaxFields = 256;
 constexpr Id Ref = 1u << 31, Missing = ~0u;
+constexpr Id QueueChunk = 4096;
 
-enum InputKind : Id { Row, Pair, Truth };
+enum InputKind : Id { Row, Pair, Truth, RowMask, QueenStar };
 enum Failure : Id { NoError, NodesFull, UniqueFull, CacheFull, QueueFull, EdgesFull, BatchFull, CountOverflow, BadHandle,
-                    LabelsFull, ValuesFull };
+                    LabelsFull, ValuesFull, QueueStorageFull };
 
 struct Input { Id kind, first, second; };
 enum Operation : Id { And, Or, Diff, Exist, Fused };
@@ -53,6 +54,13 @@ struct BinaryNode {
     unsigned char degree;
 };
 
+struct BinaryCompactNode {
+    Id targets[2];
+    Mask masks[2];
+    unsigned short field;
+    unsigned char degree;
+};
+
 struct Report {
     Word solutions;
     Id error, completed, fail_step, fail_field, nodes, cached_pairs, peak_queue, peak_pending;
@@ -67,7 +75,7 @@ struct Layer {
 struct StepRecord { Id nodes, edges, scratch_edges; };
 struct State {
     Id fields, inputs, steps, node_cap, unique_cap, cache_cap, queue_cap, pending_cap, batch_cap;
-    Id cutoff, diagnostic, count_shift, exact_result;
+    Id cutoff, diagnostic, count_shift, exact_result, recycle_cache;
     Id nodes, cached_pairs, error, fail_step, fail_field, completed, root_ref;
     Id used[MaxFields], offsets[MaxFields], peak_queue, peak_pending;
     const Input* input;
@@ -84,6 +92,8 @@ struct State {
     Word* cache;
     Id* results;
     Id* queues;
+    Id* queue_chunks;
+    Id queue_chunk_stride, queue_chunk_capacity, queue_chunk_used;
     void* pending;
     void* keys;
     Word* batch;

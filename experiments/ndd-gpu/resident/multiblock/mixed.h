@@ -61,7 +61,9 @@ struct Recorder {
     BinaryInputs graph;
     std::vector<Instruction> commands;
     Recorded last_node;
-    explicit Recorder(Id size):graph(size),last_node{this,0,0,0} {}
+    bool forward_projection;
+    explicit Recorder(Id size, bool forward=false)
+        : graph(size), last_node{this,0,0,0}, forward_projection(forward) {}
 
     Recorded top() { return {this,1,0,0}; }
     Recorded bot() { return {this,0,0,0}; }
@@ -113,7 +115,10 @@ struct Recorder {
     Recorded exists(Recorded r, int field) { return submit(Exist,r,{this,Id(field)*8,0,0}); }
     Recorded exists(Recorded r, const std::function<bool(int)>& select)
     {
-        for (int f=graph.fields-1; f>=0; --f) if (select(f)) r=exists(r,f);
+        for (Id offset=0; offset<graph.fields; ++offset) {
+            Id field=forward_projection?offset:graph.fields-1-offset;
+            if (select(field)) r=exists(r,field);
+        }
         return r;
     }
     Program program(Recorded result, Id scale, Id shift)
@@ -139,16 +144,30 @@ Recorded Recorded::operator~() const { return rec->submit(Diff,rec->top(),*this)
 Recorded Recorded::operator&(Recorded b) const { return rec->submit(And,*this,b); }
 Recorded Recorded::operator|(Recorded b) const { return rec->submit(Or,*this,b); }
 
-static Program life(Id nr)
+static Program life(Id nr, bool stream, bool forward_projection)
 {
     N_rows=nr;
     N_cols=4;
     sym=symmetry::none;
     var_map vm(sym);
-    Recorder rec(vm.varcount());
-    auto reached=garden_of_eden(rec,vm);
+    if (Id(vm.varcount())>MaxFields) throw std::runtime_error("Life variable count exceeds the resident field limit");
+    Recorder rec(vm.varcount(),forward_projection);
+    auto reached=rec.top();
+    if (stream) {
+        for (int row=MIN_ROW(prime::post); row<=MAX_ROW(prime::post); ++row) {
+            reached &= acc_rel(rec,vm,row);
+            reached=rec.exists(reached,[&](int x) {
+                return vm[x].prime()==prime::pre && (row==MAX_ROW(prime::post) || vm[x].row()==row-1);
+            });
+        }
+    } else {
+        reached=garden_of_eden(rec,vm);
+    }
     auto scope=construct_post(rec,vm);
-    return rec.program(rec.apply_diff(scope,reached),nr,vm.varcount(prime::pre));
+    auto program=rec.program(rec.apply_diff(scope,reached),nr,vm.varcount(prime::pre));
+    program.count_large=program.fields>128;
+    program.count_on_demand=program.count_large;
+    return program;
 }
 
 static Id reconstruct_binary(BinaryInputs& graph, const lib_bdd::bdd& src, const lib_bdd::var_map& levels)

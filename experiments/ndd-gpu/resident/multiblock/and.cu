@@ -8,24 +8,35 @@
 #ifndef DOMAIN
 #define DOMAIN 16
 #endif
-constexpr Id Full = (1u << DOMAIN) - 1;
+constexpr Id Full = ~Id{0} >> (32 - DOMAIN);
+#if DOMAIN == 32
+using Label = Id;
+#else
+using Label = Mask;
+#endif
 
 #if DOMAIN == 2
+#ifdef COMPACT_BINARY_NODES
+using Node = BinaryCompactNode;
+#else
 using Node = BinaryNode;
+#endif
 constexpr Id Width = 1;
 #else
-constexpr Id Width = DOMAIN == 8 ? 3 : 4;
+constexpr Id Width = DOMAIN == 8 ? 3 : DOMAIN == 16 ? 4 : 5;
 struct Node {
     Word count;
     Id targets[DOMAIN];
-    Mask masks[DOMAIN];
+    Label masks[DOMAIN];
     unsigned char field, degree;
 };
 #endif
 struct Pending {
     Id refs[DOMAIN];
-    Mask masks[DOMAIN];
+#ifndef COMPACT_BINARY_NODES
+    Label masks[DOMAIN];
     unsigned char degree;
+#endif
 };
 struct Candidate {
     Node node;
@@ -66,6 +77,43 @@ __device__ void fail(State* s, Id error, Id field)
     }
 }
 
+__device__ Id& queue_item(State* s, Id field, Id index)
+{
+#ifdef COMPACT_BINARY_NODES
+    if (s->queue_chunks) {
+        Id chunk=s->queue_chunks[size_t(field)*s->queue_chunk_stride+index/QueueChunk];
+        return s->queues[size_t(chunk-1)*QueueChunk+index%QueueChunk];
+    }
+#endif
+    return queue(s,field)[index];
+}
+
+__device__ bool enqueue(State* s, Id field, Id index, Id slot)
+{
+#ifdef COMPACT_BINARY_NODES
+    if (s->queue_chunks) {
+        Id* entry=s->queue_chunks+size_t(field)*s->queue_chunk_stride+index/QueueChunk;
+        Id chunk=atomicAdd(entry,0u);
+        if (!chunk) {
+            chunk=atomicCAS(entry,0u,Missing);
+            if (!chunk) {
+                chunk=atomicAdd(&s->queue_chunk_used,1u)+1;
+                atomicExch(entry,chunk);
+            }
+        }
+        while (chunk==Missing) chunk=atomicAdd(entry,0u);
+        if (chunk>s->queue_chunk_capacity) {
+            fail(s,QueueStorageFull,field);
+            return false;
+        }
+        s->queues[size_t(chunk-1)*QueueChunk+index%QueueChunk]=slot;
+        return true;
+    }
+#endif
+    queue(s,field)[index]=slot;
+    return true;
+}
+
 __device__ bool equal(const Node& a, const Node& b)
 {
     if (a.field != b.field || a.degree != b.degree) return false;
@@ -79,7 +127,7 @@ __device__ Id normalize(State* s, Node& out)
 {
     for (Id i = 1; i < out.degree; ++i) {
         Id child = out.targets[i], j = i;
-        Mask mask = out.masks[i];
+        Label mask = out.masks[i];
         while (j && __ffs(out.masks[j - 1]) > __ffs(mask)) {
             out.targets[j] = out.targets[j - 1];
             out.masks[j] = out.masks[j - 1];
@@ -90,13 +138,17 @@ __device__ Id normalize(State* s, Node& out)
     }
     Word key = out.field + 1;
     for (Id e = 0; e < out.degree; ++e) {
+#if defined(COMPACT_BINARY_NODES)
+        // The Life limit runner only counts the final projected result.
+#elif DOMAIN == 2
         const Node& child = nodes(s)[out.targets[e]];
-#if DOMAIN == 2
         out.count = out.count.plus(child.count.shift(child.field-out.field-1));
 #else
-        out.count += (child.count * __popc(out.masks[e])) << (Width*(child.field-out.field-1));
+        const Node& child = nodes(s)[out.targets[e]];
+        Id gap = Width * (child.field-out.field-1);
+        if (gap < 64) out.count += (child.count * __popc(out.masks[e])) << gap;
 #endif
-        key = (key ^ ((Word(out.targets[e]) << 16) | out.masks[e])) * 1099511628211ULL;
+        key = (key ^ ((Word(out.targets[e]) << (8*sizeof(Label))) | out.masks[e])) * 1099511628211ULL;
     }
     return hash(key);
 }
@@ -167,6 +219,31 @@ __device__ Id truth_root(State* s, Id field, const unsigned char* truth, Id stri
     return s->error ? Missing : intern_input(s, node);
 }
 
+#if DOMAIN != 2
+// A pivot column fixes the forbidden columns in every later row. The
+// resulting suffix is a chain of row masks, shared by the NDD unique table.
+__device__ void queen_star(State* s, Node& pivot)
+{
+    Id board=~Id{0} >> (32-s->fields);
+    bool fixed_prefix=s->input[0].kind==RowMask;
+    Id columns=fixed_prefix?s->input[pivot.field].second:board;
+    for (Id choices=columns; choices && !s->error; choices &= choices-1) {
+        Id bit=choices&-choices;
+        Id child=1;
+        for (Id row=s->fields; row-- >Id(pivot.field)+1 && child && !s->error;) {
+            Id offset=row-pivot.field;
+            Id available=fixed_prefix?s->input[row].second:board;
+            available &= ~(bit | (bit<<offset) | (bit>>offset));
+            Node node{};
+            node.field=row;
+            add_edge(node,child,available);
+            child=intern_input(s,node);
+        }
+        add_edge(pivot,child,bit);
+    }
+}
+#endif
+
 extern "C" __global__ void build_inputs(State* s)
 {
     s->nodes = 2;
@@ -176,7 +253,9 @@ extern "C" __global__ void build_inputs(State* s)
         for (Id id=0; id<s->nodes; ++id) s->roots[id]=id;
         for (Id id=2; id<s->nodes; ++id) {
             Node node = nodes(s)[id];
+#ifndef COMPACT_BINARY_NODES
             node.count = {};
+#endif
             Id key = normalize(s,node);
             Id slot = start_slot(key,s->unique_cap);
             while (s->unique[slot]) slot=(slot+1)&(s->unique_cap-1);
@@ -187,7 +266,8 @@ extern "C" __global__ void build_inputs(State* s)
 #endif
     nodes(s)[0] = nodes(s)[1] = {};
     nodes(s)[0].field = nodes(s)[1].field = s->fields;
-#if DOMAIN == 2
+#if defined(COMPACT_BINARY_NODES)
+#elif DOMAIN == 2
     nodes(s)[1].count = {1,0};
 #else
     nodes(s)[1].count = 1;
@@ -198,8 +278,10 @@ extern "C" __global__ void build_inputs(State* s)
         Input input = s->input[i];
         Node node{};
         node.field = input.first;
-        if (input.kind == Row) {
-            Id mask = input.second ? 1u << (input.second - 1) : (1u << s->fields) - 1;
+        if (input.kind == RowMask) {
+            add_edge(node, 1, input.second);
+        } else if (input.kind == Row) {
+            Id mask = input.second ? 1u << (input.second - 1) : ~Id{0} >> (32 - s->fields);
             add_edge(node, 1, mask);
         } else if (input.kind == Pair) {
             for (Id a = 0; a < DOMAIN && !s->error; ++a) {
@@ -212,6 +294,10 @@ extern "C" __global__ void build_inputs(State* s)
                 }
                 add_edge(node, intern_input(s, lower), 1u << a);
             }
+#if DOMAIN != 2
+        } else if (input.kind == QueenStar) {
+            queen_star(s,node);
+#endif
         } else {
             s->roots[2 + i] = truth_root(s, 0, s->truth + input.first, 1);
             continue;
@@ -254,7 +340,7 @@ __device__ Id pair_ref(State* s, Operation op, Id a, Id b, WorkStats& stats)
             Id field=op==Exist?nodes(s)[a].field:min(nodes(s)[a].field,nodes(s)[b].field);
             Id offset=atomicAdd(s->used+field,1u);
             if (offset>=s->queue_cap) { fail(s,QueueFull,field); return 0; }
-            queue(s,field)[offset]=slot;
+            if (!enqueue(s,field,offset,slot)) return 0;
             s->results[slot]=Missing;
             return Ref|slot;
         }
@@ -280,8 +366,12 @@ __device__ Id at(State* s, Id id, Id f, Id value)
 __device__ void emit(Pending& out, Id& degree, Id mask, Id ref)
 {
     if (mask && ref) {
+#ifdef COMPACT_BINARY_NODES
+        out.refs[degree++]=ref | (mask<<29);
+#else
         out.masks[degree]=mask;
         out.refs[degree++]=ref;
+#endif
     }
 }
 
@@ -327,7 +417,7 @@ __device__ void expand_layer(State* s, Id step, Id field)
     if (index >= stride) return;
     WorkStats stats{};
     for (; index < length; index += stride) {
-        Id slot = queue(s, field)[index];
+        Id slot = queue_item(s,field,index);
         Word key = s->cache[slot];
         auto op=Operation(key>>61);
         Id a=Id(key>>32)&OperandMask, b=Id(key);
@@ -385,7 +475,11 @@ __device__ void expand_layer(State* s, Id step, Id field)
             }
 #endif
         }
+#ifdef COMPACT_BINARY_NODES
+        for (Id e=count;e<DOMAIN;++e) work.refs[e]=0;
+#else
         work.degree = count;
+#endif
         stats.nonempty += count;
     }
     if (s->diagnostic) {
@@ -418,12 +512,20 @@ __device__ void prepare_layer(State* s, Id step, Id field)
     Id index = blockIdx.x * blockDim.x + threadIdx.x, hits = 0;
     if (index >= stride) return;
     for (; index < length; index += stride) {
-        Id slot = queue(s, field)[index];
+        Id slot = queue_item(s,field,index);
         const Pending& work = pending(s)[s->offsets[field] + index];
         Candidate& candidate = keys(s)[index];
         Node node{};
         node.field = field;
+#ifdef COMPACT_BINARY_NODES
+        for (Id e=0; e<DOMAIN && work.refs[e]; ++e) {
+            Id word=work.refs[e];
+            Id mask=(word>>29)&3;
+            add_edge(node,result_of(s,word&(Ref|OperandMask)),mask);
+        }
+#else
         for (Id e = 0; e < work.degree; ++e) add_edge(node, result_of(s, work.refs[e]), work.masks[e]);
+#endif
         Id id = reduced(node);
         if (id == Missing) {
             candidate.hash = normalize(s, node);
@@ -444,7 +546,7 @@ __device__ void deduplicate_layer(State* s, Id step, Id field)
     if (index >= stride) return;
     Word epoch = Word(1 + step * s->fields + field) << 32;
     for (; index < length; index += stride) {
-        Id pair = queue(s, field)[index];
+        Id pair = queue_item(s,field,index);
         if (s->results[pair] != Missing) continue;
         const Candidate& key = keys(s)[index];
         Id slot = start_slot(key.hash, s->batch_cap);
@@ -459,7 +561,7 @@ __device__ void deduplicate_layer(State* s, Id step, Id field)
             Id other = Id(old);
             const Candidate& candidate = keys(s)[other];
             if (candidate.hash == key.hash && equal(candidate.node, key.node)) {
-                s->results[pair] = Ref | queue(s, field)[other];
+                s->results[pair] = Ref | queue_item(s,field,other);
                 ++hits;
                 matched = true;
                 break;
@@ -478,7 +580,7 @@ __device__ void publish_layer(State* s, Id field)
     Id published=0;
     if (index >= stride) return;
     for (; index < length; index += stride) {
-        Id pair = queue(s, field)[index];
+        Id pair = queue_item(s,field,index);
         if (s->results[pair] != Missing) continue;
         const Candidate& candidate = keys(s)[index];
         Id result=insert(s,candidate.node,candidate.hash);
@@ -516,13 +618,17 @@ __device__ ModelCount count_suffix(State* s, Id id, const ModelCount* counts)
 extern "C" __global__ void finish(State* s)
 {
     Id last = s->completed ? s->roots[1 + s->inputs + s->completed] : 1;
+#if defined(COMPACT_BINARY_NODES)
+    Word solutions=0;
+#elif DOMAIN == 2
     const Node& root=nodes(s)[last];
-#if DOMAIN == 2
     Exact count=root.count.shift(root.field).down(s->count_shift);
     if (count.high && !s->error && !s->exact_result) fail(s,CountOverflow,root.field);
     Word solutions=count.low;
 #else
-    Word solutions=root.count<<(Width*root.field);
+    const Node& root=nodes(s)[last];
+    Id shift = Width * root.field;
+    Word solutions = shift < 64 ? root.count << shift : 0;
 #endif
     *s->report = {solutions, s->error, s->completed,
                   s->fail_step, s->fail_field, min(s->nodes, s->node_cap), s->cached_pairs,
@@ -549,6 +655,7 @@ extern "C" __global__ void evaluate_roots(State* s, const Word* values, Id count
         output[index] = evaluate(s, s->roots[indices[index / count]], values[index % count]);
 }
 
+#ifndef COMPACT_BINARY_NODES
 // Validate every truth value in N=8. The host oracle gives the accepted prefix length.
 extern "C" __global__ void verify_prefixes(State* s, const unsigned char* accepted,
                                              Id assignments, Id* errors, Word* counts)
@@ -613,6 +720,7 @@ extern "C" __global__ void evaluate_binary(State* s, const Exact* samples, Id le
     output[i]=id;
 }
 #endif
+#endif
 
 #if DOMAIN == 2
 // Reference fused next/prev: eliminate matching levels before publishing a
@@ -664,7 +772,6 @@ extern "C" __global__ void fused_product(State* s, Id step)
 }
 #endif
 
-#if DOMAIN == 2
 extern "C" __global__ void set_pending_cap(State* s,Id cap) { s->pending_cap=cap; }
 
 extern "C" __global__ void collect_live(State* s,Id recover,GcRecord* records,Id index)
@@ -700,7 +807,9 @@ extern "C" __global__ void collect_live(State* s,Id recover,GcRecord* records,Id
         map[id]=used;
         nodes(s)[used]=node;
         Node key_node=node;
+#ifndef COMPACT_BINARY_NODES
         key_node.count={};
+#endif
         Id k=normalize(s,key_node);
         Id slot=start_slot(k,s->unique_cap);
         while (s->unique[slot]) slot=(slot+1)&(s->unique_cap-1);
@@ -716,4 +825,3 @@ extern "C" __global__ void collect_live(State* s,Id recover,GcRecord* records,Id
     if (recover) s->error=0;
     records[index]=record;
 }
-#endif

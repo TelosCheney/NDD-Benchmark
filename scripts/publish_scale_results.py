@@ -191,7 +191,8 @@ def qualify(rows):
     return plotted, incomplete
 
 
-def draw(task, series, column, title, log, path, *, memoized_origin=False, rss_overlay=None):
+def draw(task, series, column, title, log, path, *, memoized_origin=False, rss_overlay=None,
+         limit_points=(), limit_label=""):
     xlabel, _, geometric_x = AXES[task]
     is_rss = column == "max_rss_kb"
     is_nodes = column in NODE_METRICS
@@ -221,6 +222,9 @@ def draw(task, series, column, title, log, path, *, memoized_origin=False, rss_o
         backend, metric, appearance = rss_overlay
         if any(not math.isnan(sample_value(group[backend], metric)) for group in groups):
             handles[False].append(Line2D([0], [0], **appearance))
+    limit_style = dict(marker="x", color="#8b483b", linestyle="none", markersize=6)
+    if limit_points:
+        handles[False].append(Line2D([0], [0], label=limit_label, **limit_style))
     for focus, y, cols, font in ((True, 0.913, 3, 9.3), (False, 0.858, 5, 8.3)):
         if handles[focus]:
             fig.legend(handles=handles[focus], ncols=cols, loc="upper center", bbox_to_anchor=(0.5, y),
@@ -270,6 +274,9 @@ def draw(task, series, column, title, log, path, *, memoized_origin=False, rss_o
                 backend, metric, appearance = rss_overlay
                 ax.plot(locations, [sample_value(group[backend], metric) / 1024 for _, _, group in points],
                         **appearance)
+            if limit_points:
+                x, y = zip(*limit_points)
+                ax.plot(x, y, **limit_style)
             unit = "s"
             if log:
                 ax.set_yscale("log")
@@ -284,6 +291,8 @@ def draw(task, series, column, title, log, path, *, memoized_origin=False, rss_o
                     maximum = max(float(row[column]) for panel in visible for _, _, group in panel
                                   for repetitions in group.values() for row in repetitions if successful(row))
                     factor = 1
+                    if limit_points:
+                        maximum = max(maximum, *(value for _, value in limit_points))
                     if maximum < 0.001:
                         factor, unit = 1_000_000, "µs"
                     elif maximum < 1:

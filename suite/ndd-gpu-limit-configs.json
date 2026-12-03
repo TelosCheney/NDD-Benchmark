@@ -1,0 +1,192 @@
+{
+  "nqueens": {
+    "8": {
+      "resident": []
+    },
+    "9": {
+      "resident": []
+    },
+    "10": {
+      "resident": []
+    },
+    "11": {
+      "resident": []
+    },
+    "12": {
+      "resident": []
+    },
+    "13": {
+      "resident": []
+    },
+    "14": {
+      "stars-1": [
+        "--queens-row-stars",
+        "--queens-prefix-depth",
+        "1",
+        "--node-limit",
+        "16777216",
+        "--cache-log2",
+        "24",
+        "--queue-log2",
+        "19",
+        "--pending-capacity",
+        "2097152",
+        "--recycle-cache"
+      ]
+    },
+    "15": {
+      "stars-1": [
+        "--queens-row-stars",
+        "--queens-prefix-depth",
+        "1",
+        "--node-limit",
+        "33554432",
+        "--cache-log2",
+        "25",
+        "--queue-log2",
+        "21",
+        "--pending-capacity",
+        "8388608",
+        "--recycle-cache"
+      ]
+    },
+    "16": {
+      "stars-2": [
+        "--queens-row-stars",
+        "--queens-prefix-depth",
+        "2",
+        "--node-limit",
+        "33554432",
+        "--cache-log2",
+        "25",
+        "--queue-log2",
+        "21",
+        "--pending-capacity",
+        "8388608",
+        "--recycle-cache"
+      ]
+    },
+    "17": {
+      "stars-3": [
+        "--queens-row-stars",
+        "--queens-prefix-depth",
+        "3",
+        "--node-limit",
+        "16777216",
+        "--cache-log2",
+        "25",
+        "--queue-log2",
+        "21",
+        "--pending-capacity",
+        "8388608",
+        "--recycle-cache"
+      ]
+    },
+    "18": {
+      "stars-4": [
+        "--queens-row-stars",
+        "--queens-prefix-depth",
+        "4",
+        "--node-limit",
+        "8388608",
+        "--cache-log2",
+        "23",
+        "--queue-log2",
+        "20",
+        "--pending-capacity",
+        "4194304",
+        "--recycle-cache"
+      ]
+    }
+  },
+  "game-of-life": {
+    "4": {
+      "resident": [
+        "--compact-life"
+      ]
+    },
+    "5": {
+      "resident": [
+        "--compact-life"
+      ]
+    },
+    "6": {
+      "resident": [
+        "--compact-life"
+      ]
+    },
+    "7": {
+      "resident": [
+        "--compact-life"
+      ]
+    },
+    "8": {
+      "compact-16m": [
+        "--compact-life",
+        "--compact-life-nodes",
+        "--node-limit",
+        "67108864",
+        "--cache-log2",
+        "27",
+        "--queue-log2",
+        "21",
+        "--pending-capacity",
+        "16777216",
+        "--recycle-cache"
+      ]
+    },
+    "9": {
+      "compact": [
+        "--compact-life",
+        "--compact-life-nodes",
+        "--node-limit",
+        "134217728",
+        "--cache-log2",
+        "27",
+        "--queue-log2",
+        "23",
+        "--pending-capacity",
+        "67108864",
+        "--recycle-cache"
+      ]
+    },
+    "10": {
+      "packed-current": [
+        "--compact-life",
+        "--compact-life-nodes",
+        "--compact-queues",
+        "--unique-log2",
+        "28",
+        "--cache-log2",
+        "28",
+        "--recycle-cache",
+        "--node-limit",
+        "215000000",
+        "--queue-capacity",
+        "22000000",
+        "--pending-capacity",
+        "185000000"
+      ]
+    },
+    "11": {
+      "packed-vram-ceiling": [
+        "--compact-life",
+        "--compact-life-nodes",
+        "--compact-queues",
+        "--unique-log2",
+        "28",
+        "--cache-log2",
+        "28",
+        "--batch-log2",
+        "26",
+        "--recycle-cache",
+        "--node-limit",
+        "230000000",
+        "--queue-capacity",
+        "50000000",
+        "--pending-capacity",
+        "290000000"
+      ]
+    }
+  }
+}

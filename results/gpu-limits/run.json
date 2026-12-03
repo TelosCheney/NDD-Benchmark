@@ -1,0 +1,406 @@
+{
+  "timeout_sec": 500,
+  "batches": [
+    {
+      "samples": [
+        {
+          "benchmark": "game-of-life",
+          "instance": "4x4",
+          "profile": "resident"
+        },
+        {
+          "benchmark": "game-of-life",
+          "instance": "5x4",
+          "profile": "resident"
+        },
+        {
+          "benchmark": "game-of-life",
+          "instance": "6x4",
+          "profile": "resident"
+        },
+        {
+          "benchmark": "game-of-life",
+          "instance": "7x4",
+          "profile": "resident"
+        },
+        {
+          "benchmark": "game-of-life",
+          "instance": "8x4",
+          "profile": "compact"
+        },
+        {
+          "benchmark": "nqueens",
+          "instance": "8",
+          "profile": "resident"
+        },
+        {
+          "benchmark": "nqueens",
+          "instance": "9",
+          "profile": "resident"
+        },
+        {
+          "benchmark": "nqueens",
+          "instance": "10",
+          "profile": "resident"
+        },
+        {
+          "benchmark": "nqueens",
+          "instance": "11",
+          "profile": "resident"
+        },
+        {
+          "benchmark": "nqueens",
+          "instance": "12",
+          "profile": "resident"
+        },
+        {
+          "benchmark": "nqueens",
+          "instance": "13",
+          "profile": "resident"
+        },
+        {
+          "benchmark": "nqueens",
+          "instance": "14",
+          "profile": "prefix-1"
+        },
+        {
+          "benchmark": "game-of-life",
+          "instance": "8x4",
+          "profile": "compact-8m"
+        },
+        {
+          "benchmark": "game-of-life",
+          "instance": "8x4",
+          "profile": "compact-16m"
+        },
+        {
+          "benchmark": "game-of-life",
+          "instance": "9x4",
+          "profile": "compact"
+        },
+        {
+          "benchmark": "game-of-life",
+          "instance": "10x4",
+          "profile": "compact"
+        },
+        {
+          "benchmark": "nqueens",
+          "instance": "14",
+          "profile": "stars-1"
+        },
+        {
+          "benchmark": "nqueens",
+          "instance": "15",
+          "profile": "stars-1"
+        },
+        {
+          "benchmark": "nqueens",
+          "instance": "16",
+          "profile": "stars-2"
+        },
+        {
+          "benchmark": "nqueens",
+          "instance": "17",
+          "profile": "stars-3"
+        },
+        {
+          "benchmark": "nqueens",
+          "instance": "18",
+          "profile": "stars-3"
+        },
+        {
+          "benchmark": "nqueens",
+          "instance": "18",
+          "profile": "stars-4"
+        }
+      ],
+      "gpu": "NVIDIA GeForce RTX 4070, 610.88, 12282",
+      "timeout_sec": 500,
+      "mem_total_kib": 26671152,
+      "cuda_build": [
+        "--gpu-architecture=sm_89 12.4 -DDOMAIN=2 -DPROJECTION_GRID=1",
+        "--gpu-architecture=sm_89 12.4 -DDOMAIN=2 compact-binary -DPROJECTION_GRID=1",
+        "--gpu-architecture=sm_89 12.4 -DDOMAIN=8 -DPROJECTION_GRID=1",
+        "--gpu-architecture=sm_89 12.4 -DDOMAIN=16 -DPROJECTION_GRID=1",
+        "--gpu-architecture=sm_89 12.4 -DDOMAIN=32 -DPROJECTION_GRID=1",
+        "--gpu-architecture=sm_89 12.4 -DDOMAIN=16 packed -DPROJECTION_GRID=1",
+        "--gpu-architecture=sm_89 12.4 -DDOMAIN=16 collide -DPROJECTION_GRID=1",
+        "--gpu-architecture=sm_89 12.4 -DDOMAIN=256 -DPROJECTION_GRID=1",
+        "--gpu-architecture=sm_89 12.4 -DDOMAIN=256 shared -DPROJECTION_GRID=1",
+        "--gpu-architecture=sm_89 12.4 -DDOMAIN=256 sparse -DPROJECTION_GRID=1",
+        "--gpu-architecture=sm_89 12.4 -DDOMAIN=2 scale -DPROJECTION_GRID=1"
+      ],
+      "sha256": {
+        "bench": "667cbd156d6c0f38e7ac0ee024e7370cfca91a67275454b94a58f77e94cb32f5",
+        "domain2.cubin": "476e844ba1e2b47df9707e4d719582b76fbb370246508dd736029e45e5549760",
+        "life2.cubin": "d76b4d2d127404a54cb5bb127bcff67bf37cc4edef53839ef1b9c6686ddb691e",
+        "domain8.cubin": "00e6d36782c7b67e4eece94705fd9dd89176b1042bf02d201dcd74e697ea7693",
+        "domain16.cubin": "6de5b4b5a46f3421508e42bd95048d61fdbfda9344d92126a9e91f04e13a34bb",
+        "domain32.cubin": "84d2197c26ac5b6f05e76b6cbafb2429ee1c60c7bb65043a3598a7cb93c84f16"
+      }
+    },
+    {
+      "samples": [
+        {
+          "benchmark": "game-of-life",
+          "instance": "10x4",
+          "profile": "sparse"
+        },
+        {
+          "benchmark": "game-of-life",
+          "instance": "10x4",
+          "profile": "sparse-more"
+        }
+      ],
+      "gpu": "NVIDIA GeForce RTX 4070, 610.88, 12282",
+      "timeout_sec": 500,
+      "mem_total_kib": 26671152,
+      "cuda_build": [
+        "--gpu-architecture=sm_89 12.4 -DDOMAIN=2 -DPROJECTION_GRID=1",
+        "--gpu-architecture=sm_89 12.4 -DDOMAIN=2 compact-binary -DPROJECTION_GRID=1",
+        "--gpu-architecture=sm_89 12.4 -DDOMAIN=8 -DPROJECTION_GRID=1",
+        "--gpu-architecture=sm_89 12.4 -DDOMAIN=16 -DPROJECTION_GRID=1",
+        "--gpu-architecture=sm_89 12.4 -DDOMAIN=32 -DPROJECTION_GRID=1",
+        "--gpu-architecture=sm_89 12.4 -DDOMAIN=16 packed -DPROJECTION_GRID=1",
+        "--gpu-architecture=sm_89 12.4 -DDOMAIN=16 collide -DPROJECTION_GRID=1",
+        "--gpu-architecture=sm_89 12.4 -DDOMAIN=256 -DPROJECTION_GRID=1",
+        "--gpu-architecture=sm_89 12.4 -DDOMAIN=256 shared -DPROJECTION_GRID=1",
+        "--gpu-architecture=sm_89 12.4 -DDOMAIN=256 sparse -DPROJECTION_GRID=1",
+        "--gpu-architecture=sm_89 12.4 -DDOMAIN=2 scale -DPROJECTION_GRID=1"
+      ],
+      "sha256": {
+        "bench": "7dc6c409723017cba71de9a9a9cc2fcba6f307d190b437c0a97e3e85c130f6b6",
+        "domain2.cubin": "882a9b4448fb9c2818463e6d26f59062401892d8dc9c1ddd2753b53d4134cc41",
+        "life2.cubin": "5f0dd4ffe857fb6f4c77855ef7cb7f95d5fdef4d7541dfae3c15034cd3431001",
+        "domain8.cubin": "44fbc2bc62833e8b480425a5e7647d09573a5db53016693b2a78b5ed2523d23b",
+        "domain16.cubin": "c2d44b03aa9940343de5e279144639f9a9d4842b1b1115b63b3ce0b9dfa6237b",
+        "domain32.cubin": "155b549d04a2839a0473f1ff5de1699f259f4d0b52784a9276a4fc878d657438"
+      }
+    },
+    {
+      "samples": [
+        {
+          "benchmark": "game-of-life",
+          "instance": "10x4",
+          "profile": "sparse-gc-64"
+        },
+        {
+          "benchmark": "game-of-life",
+          "instance": "10x4",
+          "profile": "sparse-gc-16"
+        },
+        {
+          "benchmark": "game-of-life",
+          "instance": "11x4",
+          "profile": "sparse-gc-64"
+        },
+        {
+          "benchmark": "game-of-life",
+          "instance": "11x4",
+          "profile": "sparse-gc-16"
+        }
+      ],
+      "gpu": "NVIDIA GeForce RTX 4070, 610.88, 12282",
+      "timeout_sec": 500,
+      "mem_total_kib": 26671172,
+      "cuda_build": [
+        "--gpu-architecture=sm_89 12.4 -DDOMAIN=2 -DPROJECTION_GRID=1",
+        "--gpu-architecture=sm_89 12.4 -DDOMAIN=2 compact-binary -DPROJECTION_GRID=1",
+        "--gpu-architecture=sm_89 12.4 -DDOMAIN=8 -DPROJECTION_GRID=1",
+        "--gpu-architecture=sm_89 12.4 -DDOMAIN=16 -DPROJECTION_GRID=1",
+        "--gpu-architecture=sm_89 12.4 -DDOMAIN=32 -DPROJECTION_GRID=1",
+        "--gpu-architecture=sm_89 12.4 -DDOMAIN=16 packed -DPROJECTION_GRID=1",
+        "--gpu-architecture=sm_89 12.4 -DDOMAIN=16 collide -DPROJECTION_GRID=1",
+        "--gpu-architecture=sm_89 12.4 -DDOMAIN=256 -DPROJECTION_GRID=1",
+        "--gpu-architecture=sm_89 12.4 -DDOMAIN=256 shared -DPROJECTION_GRID=1",
+        "--gpu-architecture=sm_89 12.4 -DDOMAIN=256 sparse -DPROJECTION_GRID=1",
+        "--gpu-architecture=sm_89 12.4 -DDOMAIN=2 scale -DPROJECTION_GRID=1"
+      ],
+      "sha256": {
+        "bench": "0b83f0dc7c353d16bf925308b5cfa85e69195b8de80694fe16c047d1008a625c",
+        "domain2.cubin": "882a9b4448fb9c2818463e6d26f59062401892d8dc9c1ddd2753b53d4134cc41",
+        "life2.cubin": "5f0dd4ffe857fb6f4c77855ef7cb7f95d5fdef4d7541dfae3c15034cd3431001",
+        "domain8.cubin": "44fbc2bc62833e8b480425a5e7647d09573a5db53016693b2a78b5ed2523d23b",
+        "domain16.cubin": "c2d44b03aa9940343de5e279144639f9a9d4842b1b1115b63b3ce0b9dfa6237b",
+        "domain32.cubin": "155b549d04a2839a0473f1ff5de1699f259f4d0b52784a9276a4fc878d657438"
+      }
+    },
+    {
+      "samples": [
+        {
+          "benchmark": "game-of-life",
+          "instance": "10x4",
+          "profile": "packed"
+        },
+        {
+          "benchmark": "game-of-life",
+          "instance": "11x4",
+          "profile": "packed"
+        },
+        {
+          "benchmark": "game-of-life",
+          "instance": "11x4",
+          "profile": "packed-near-limit"
+        },
+        {
+          "benchmark": "game-of-life",
+          "instance": "11x4",
+          "profile": "packed-gc"
+        }
+      ],
+      "gpu": "NVIDIA GeForce RTX 4070, 610.88, 12282",
+      "timeout_sec": 500,
+      "mem_total_kib": 26671172,
+      "cuda_build": [
+        "--gpu-architecture=sm_89 12.4 -DDOMAIN=2 -DPROJECTION_GRID=1",
+        "--gpu-architecture=sm_89 12.4 -DDOMAIN=2 compact-binary -DPROJECTION_GRID=1",
+        "--gpu-architecture=sm_89 12.4 -DDOMAIN=8 -DPROJECTION_GRID=1",
+        "--gpu-architecture=sm_89 12.4 -DDOMAIN=16 -DPROJECTION_GRID=1",
+        "--gpu-architecture=sm_89 12.4 -DDOMAIN=32 -DPROJECTION_GRID=1",
+        "--gpu-architecture=sm_89 12.4 -DDOMAIN=16 packed -DPROJECTION_GRID=1",
+        "--gpu-architecture=sm_89 12.4 -DDOMAIN=16 collide -DPROJECTION_GRID=1",
+        "--gpu-architecture=sm_89 12.4 -DDOMAIN=256 -DPROJECTION_GRID=1",
+        "--gpu-architecture=sm_89 12.4 -DDOMAIN=256 shared -DPROJECTION_GRID=1",
+        "--gpu-architecture=sm_89 12.4 -DDOMAIN=256 sparse -DPROJECTION_GRID=1",
+        "--gpu-architecture=sm_89 12.4 -DDOMAIN=2 scale -DPROJECTION_GRID=1"
+      ],
+      "sha256": {
+        "bench": "c052ecbf25ff14355749adf9d8a3139c757e2a6ca1a5734bfcc8f264df07b2fb",
+        "domain2.cubin": "882a9b4448fb9c2818463e6d26f59062401892d8dc9c1ddd2753b53d4134cc41",
+        "life2.cubin": "503832f17c7b5301a42bf1a1c3f74f6518b6621689c037b5d568844f9778c14b",
+        "domain8.cubin": "44fbc2bc62833e8b480425a5e7647d09573a5db53016693b2a78b5ed2523d23b",
+        "domain16.cubin": "c2d44b03aa9940343de5e279144639f9a9d4842b1b1115b63b3ce0b9dfa6237b",
+        "domain32.cubin": "155b549d04a2839a0473f1ff5de1699f259f4d0b52784a9276a4fc878d657438"
+      }
+    },
+    {
+      "samples": [
+        {
+          "benchmark": "game-of-life",
+          "instance": "11x4",
+          "profile": "packed-wide-queue"
+        },
+        {
+          "benchmark": "game-of-life",
+          "instance": "11x4",
+          "profile": "packed-pressure-gc"
+        },
+        {
+          "benchmark": "game-of-life",
+          "instance": "11x4",
+          "profile": "packed-stream"
+        },
+        {
+          "benchmark": "game-of-life",
+          "instance": "11x4",
+          "profile": "packed-full-q"
+        }
+      ],
+      "gpu": "NVIDIA GeForce RTX 4070, 610.88, 12282",
+      "timeout_sec": 500,
+      "mem_total_kib": 26671172,
+      "cuda_build": [
+        "--gpu-architecture=sm_89 12.4 -DDOMAIN=2 -DPROJECTION_GRID=1",
+        "--gpu-architecture=sm_89 12.4 -DDOMAIN=2 compact-binary -DPROJECTION_GRID=1",
+        "--gpu-architecture=sm_89 12.4 -DDOMAIN=8 -DPROJECTION_GRID=1",
+        "--gpu-architecture=sm_89 12.4 -DDOMAIN=16 -DPROJECTION_GRID=1",
+        "--gpu-architecture=sm_89 12.4 -DDOMAIN=32 -DPROJECTION_GRID=1",
+        "--gpu-architecture=sm_89 12.4 -DDOMAIN=16 packed -DPROJECTION_GRID=1",
+        "--gpu-architecture=sm_89 12.4 -DDOMAIN=16 collide -DPROJECTION_GRID=1",
+        "--gpu-architecture=sm_89 12.4 -DDOMAIN=256 -DPROJECTION_GRID=1",
+        "--gpu-architecture=sm_89 12.4 -DDOMAIN=256 shared -DPROJECTION_GRID=1",
+        "--gpu-architecture=sm_89 12.4 -DDOMAIN=256 sparse -DPROJECTION_GRID=1",
+        "--gpu-architecture=sm_89 12.4 -DDOMAIN=2 scale -DPROJECTION_GRID=1"
+      ],
+      "sha256": {
+        "bench": "1e501e57ddb7edac2cf0ba7a894b28687193b0865914b990840b7d085c70489d",
+        "domain2.cubin": "882a9b4448fb9c2818463e6d26f59062401892d8dc9c1ddd2753b53d4134cc41",
+        "life2.cubin": "503832f17c7b5301a42bf1a1c3f74f6518b6621689c037b5d568844f9778c14b",
+        "domain8.cubin": "44fbc2bc62833e8b480425a5e7647d09573a5db53016693b2a78b5ed2523d23b",
+        "domain16.cubin": "c2d44b03aa9940343de5e279144639f9a9d4842b1b1115b63b3ce0b9dfa6237b",
+        "domain32.cubin": "155b549d04a2839a0473f1ff5de1699f259f4d0b52784a9276a4fc878d657438"
+      }
+    },
+    {
+      "samples": [
+        {
+          "benchmark": "game-of-life",
+          "instance": "11x4",
+          "profile": "packed-forward"
+        },
+        {
+          "benchmark": "game-of-life",
+          "instance": "11x4",
+          "profile": "packed-rebalanced"
+        },
+        {
+          "benchmark": "game-of-life",
+          "instance": "11x4",
+          "profile": "packed-forward-stream"
+        },
+        {
+          "benchmark": "game-of-life",
+          "instance": "11x4",
+          "profile": "packed-vram-ceiling"
+        }
+      ],
+      "gpu": "NVIDIA GeForce RTX 4070, 610.88, 12282",
+      "timeout_sec": 500,
+      "mem_total_kib": 26671172,
+      "cuda_build": [
+        "--gpu-architecture=sm_89 12.4 -DDOMAIN=2 -DPROJECTION_GRID=1",
+        "--gpu-architecture=sm_89 12.4 -DDOMAIN=2 compact-binary -DPROJECTION_GRID=1",
+        "--gpu-architecture=sm_89 12.4 -DDOMAIN=8 -DPROJECTION_GRID=1",
+        "--gpu-architecture=sm_89 12.4 -DDOMAIN=16 -DPROJECTION_GRID=1",
+        "--gpu-architecture=sm_89 12.4 -DDOMAIN=32 -DPROJECTION_GRID=1",
+        "--gpu-architecture=sm_89 12.4 -DDOMAIN=16 packed -DPROJECTION_GRID=1",
+        "--gpu-architecture=sm_89 12.4 -DDOMAIN=16 collide -DPROJECTION_GRID=1",
+        "--gpu-architecture=sm_89 12.4 -DDOMAIN=256 -DPROJECTION_GRID=1",
+        "--gpu-architecture=sm_89 12.4 -DDOMAIN=256 shared -DPROJECTION_GRID=1",
+        "--gpu-architecture=sm_89 12.4 -DDOMAIN=256 sparse -DPROJECTION_GRID=1",
+        "--gpu-architecture=sm_89 12.4 -DDOMAIN=2 scale -DPROJECTION_GRID=1"
+      ],
+      "sha256": {
+        "bench": "f335642d7d2c8d5be6fa5cbcfc302d0cc3273dfa1e21fd6648358100db961f57",
+        "domain2.cubin": "882a9b4448fb9c2818463e6d26f59062401892d8dc9c1ddd2753b53d4134cc41",
+        "life2.cubin": "b0557d44fad31e23996bf070f98e6998ff8e562a860590ff9d0724654663e15f",
+        "domain8.cubin": "44fbc2bc62833e8b480425a5e7647d09573a5db53016693b2a78b5ed2523d23b",
+        "domain16.cubin": "c2d44b03aa9940343de5e279144639f9a9d4842b1b1115b63b3ce0b9dfa6237b",
+        "domain32.cubin": "155b549d04a2839a0473f1ff5de1699f259f4d0b52784a9276a4fc878d657438"
+      }
+    },
+    {
+      "samples": [
+        {
+          "benchmark": "game-of-life",
+          "instance": "10x4",
+          "profile": "packed-current"
+        }
+      ],
+      "gpu": "NVIDIA GeForce RTX 4070, 610.88, 12282",
+      "timeout_sec": 500,
+      "mem_total_kib": 26671172,
+      "cuda_build": [
+        "--gpu-architecture=sm_89 12.4 -DDOMAIN=2 -DPROJECTION_GRID=1",
+        "--gpu-architecture=sm_89 12.4 -DDOMAIN=2 compact-binary -DPROJECTION_GRID=1",
+        "--gpu-architecture=sm_89 12.4 -DDOMAIN=8 -DPROJECTION_GRID=1",
+        "--gpu-architecture=sm_89 12.4 -DDOMAIN=16 -DPROJECTION_GRID=1",
+        "--gpu-architecture=sm_89 12.4 -DDOMAIN=32 -DPROJECTION_GRID=1",
+        "--gpu-architecture=sm_89 12.4 -DDOMAIN=16 packed -DPROJECTION_GRID=1",
+        "--gpu-architecture=sm_89 12.4 -DDOMAIN=16 collide -DPROJECTION_GRID=1",
+        "--gpu-architecture=sm_89 12.4 -DDOMAIN=256 -DPROJECTION_GRID=1",
+        "--gpu-architecture=sm_89 12.4 -DDOMAIN=256 shared -DPROJECTION_GRID=1",
+        "--gpu-architecture=sm_89 12.4 -DDOMAIN=256 sparse -DPROJECTION_GRID=1",
+        "--gpu-architecture=sm_89 12.4 -DDOMAIN=2 scale -DPROJECTION_GRID=1"
+      ],
+      "sha256": {
+        "bench": "f335642d7d2c8d5be6fa5cbcfc302d0cc3273dfa1e21fd6648358100db961f57",
+        "domain2.cubin": "882a9b4448fb9c2818463e6d26f59062401892d8dc9c1ddd2753b53d4134cc41",
+        "life2.cubin": "b0557d44fad31e23996bf070f98e6998ff8e562a860590ff9d0724654663e15f",
+        "domain8.cubin": "44fbc2bc62833e8b480425a5e7647d09573a5db53016693b2a78b5ed2523d23b",
+        "domain16.cubin": "c2d44b03aa9940343de5e279144639f9a9d4842b1b1115b63b3ce0b9dfa6237b",
+        "domain32.cubin": "155b549d04a2839a0473f1ff5de1699f259f4d0b52784a9276a4fc878d657438"
+      }
+    }
+  ]
+}
