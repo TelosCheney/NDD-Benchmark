@@ -155,7 +155,7 @@ run_apply(int argc, char** argv)
                 << json::endl;
       std::cout << json::field("size (nodes)") << json::value(adapter.nodecount(inputs_dd.at(i)))
                 << json::comma << json::endl;
-      std::cout << json::field("satcount") << json::value(adapter.satcount(inputs_dd.at(i)))
+      std::cout << json::field("satcount") << model_count(adapter, inputs_dd.at(i))
                 << json::comma << json::endl;
       std::cout << json::field("time (ms)")
                 << json::value(duration_ms(t_rebuild_before, t_rebuild_after)) << json::endl;
@@ -195,7 +195,7 @@ run_apply(int argc, char** argv)
               << json::endl;
     std::cout << json::field("size (nodes)") << adapter.nodecount(result) << json::comma
               << json::endl;
-    std::cout << json::field("satcount") << adapter.satcount(result) << json::comma << json::endl;
+    std::cout << json::field("satcount") << model_count(adapter, result) << json::comma << json::endl;
     std::cout << json::field("time (ms)") << apply_time << json::endl;
 
     std::cout << json::brace_close << json::comma << json::endl;

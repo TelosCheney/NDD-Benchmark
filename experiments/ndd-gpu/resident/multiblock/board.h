@@ -42,7 +42,8 @@ struct CubeInputs {
             if (edge==grouped.end()) { grouped.push_back({{},target}); edge=grouped.end()-1; }
             edge->mask.words[v/64]|=Word(1)<<(v%64);
             const auto& child=nodes[target];
-            suffix+=child.count<<(width*(child.field-field-1));
+            Id shift=width*(child.field-field-1);
+            if (shift<64) suffix+=child.count<<shift;
             hash=(hash^((Word(v)<<32)|target))*1099511628211ULL;
         }
         auto range=unique.equal_range(hash);

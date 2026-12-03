@@ -266,7 +266,7 @@ static std::vector<SwitchInput> switch_program(unsigned n,const std::string& pat
     }
     std::vector<SwitchInput> inputs;
     std::unordered_set<std::string> used_places;
-    if (places.size()!=2*n || transitions.size()!=n || n>=64)
+    if (places.size()!=2*n || transitions.size()!=n || n>=256)
         throw std::runtime_error("invalid independent-switch dimensions");
     for (const auto& transition:transitions) {
         const auto& from=transition.second.first;

@@ -1,4 +1,5 @@
 #include "layout.h"
+#include "model_count.h"
 
 #include <cuda.h>
 #include <nvrtc.h>
@@ -69,10 +70,13 @@ static void compile(const std::string& source, const char* output, unsigned doma
     auto schedule = read_file(source + "/schedule.cuh");
     auto labels = read_file(source + "/label_pool.cuh");
     const auto scale_types=read_file(source+"/scale_types.h");
-    const char* headers[]{header.c_str(), schedule.c_str(), labels.c_str(), scale_types.c_str()};
-    const char* names[]{"layout.h", "schedule.cuh", "label_pool.cuh", "scale_types.h"};
+    const auto model_count=read_file(source+"/model_count.h"), count_result=read_file(source+"/count_result.cuh");
+    const char* headers[]{header.c_str(), schedule.c_str(), labels.c_str(), scale_types.c_str(),
+                          model_count.c_str(),count_result.c_str()};
+    const char* names[]{"layout.h", "schedule.cuh", "label_pool.cuh", "scale_types.h",
+                        "model_count.h","count_result.cuh"};
     nvrtcProgram program;
-    checked(nvrtcCreateProgram(&program, kernel.c_str(), "and.cu", 4, headers, names));
+    checked(nvrtcCreateProgram(&program, kernel.c_str(), "and.cu", 6, headers, names));
     auto status = nvrtcCompileProgram(program, options.size(), options.data());
     size_t size;
     if (status != NVRTC_SUCCESS) {
@@ -110,6 +114,7 @@ struct Program {
     std::vector<Id> initial_roots{};
     Id cube_crosses{21};
     bool imported_apply{};
+    bool count_large{};
 
     bool packed() const { return !initial_roots.empty(); }
     Id input_count() const { return packed() ? initial_roots.size()-2 : !binary.empty()?binary.size()-2:inputs.size(); }
@@ -165,6 +170,9 @@ struct Engine {
     CUdeviceptr state{}, inputs{}, commands{}, truth{}, report{}, layers{}, retention{}, gc_records{}, step_records{};
     CUfunction collect{}, set_cap{};
     CUfunction layered{};
+    CUfunction recount{};
+    CUdeviceptr count_values{}, count_order{}, count_histogram{}, count_offsets{}, count_answer{};
+    Id count_blocks{};
     std::vector<Id> keep;
     std::vector<std::array<size_t,2>> gc_events;
     bool timed_ops=false;
@@ -220,6 +228,7 @@ struct Engine {
         host.fields = p.fields;
         host.inputs = p.input_count();
         host.steps = p.commands.size();
+        host.exact_result=p.count_large;
         host.node_cap = 1u << (p.fields <= 8 ? 16 : p.fields <= 10 ? 19 : p.fields <= 12 ? 23 : 25);
         if (wide_mode) host.node_cap = 1u << (options.group_width ? (p.scale==12?23:24) : p.scale <= 54 ? 19 : p.scale <= 62 ? 22 : 23);
         host.unique_cap = host.node_cap * 2;
@@ -231,12 +240,16 @@ struct Engine {
         if (p.imported_apply) {
             // The 72-variable inputs use at most 8,131 nodes, 1,467 pairs
             // in a field and 6,372 pending pairs across all fields.
-            host.node_cap=1u<<14;
-            host.unique_cap=1u<<15;
-            host.cache_cap=1u<<16;
-            host.queue_cap=1u<<11;
-            host.pending_cap=1u<<14;
-            host.batch_cap=1u<<12;
+            // The upper crossing-count cases have over 260k pending pairs.
+            // Their node and per-field queues grow more slowly.
+            bool upper=p.scale>144, largest=p.scale>192;
+            Id growth=largest?6:upper?5:p.scale>112?3:p.scale>80?2:p.scale>72?1:0;
+            host.node_cap=1u<<(14+growth);
+            host.unique_cap=host.node_cap*2;
+            host.cache_cap=host.node_cap*(upper?2:4);
+            host.queue_cap=1u<<(upper?(largest?16:15):11+growth);
+            host.pending_cap=1u<<(14+growth);
+            host.batch_cap=host.queue_cap*2;
         }
         if (p.domain==2 && p.fields>14) {
             host.node_cap=1u<<(p.fields<=58?21:25);
@@ -247,14 +260,14 @@ struct Engine {
             host.batch_cap=host.queue_cap*2;
         }
         if (p.domain==2 && p.count_shift*2==p.fields && p.fields>14) {
-            host.node_cap=1u<<19;
-            host.unique_cap=1u<<20;
-            host.cache_cap=1u<<21;
-            host.queue_cap=1u<<13;
+            host.node_cap=1u<<(p.scale>=104?21:p.scale>=80?20:19);
+            host.unique_cap=host.node_cap*2;
+            host.cache_cap=host.node_cap*4;
+            host.queue_cap=1u<<(p.count_large?11:13);
             host.pending_cap=1u<<16;
-            host.batch_cap=1u<<14;
+            host.batch_cap=host.queue_cap*2;
         }
-        if (p.domain==2 && p.scale==128) {
+        if (p.domain==2 && p.scale==128 && !p.count_shift) {
             host.queue_cap=1u<<8;
             host.pending_cap=1u<<10;
             host.batch_cap=1u<<9;
@@ -306,7 +319,9 @@ struct Engine {
                 host_wide.scratch_capacity=48u<<20;
             }
             if (p.imported_apply) {
-                host_wide.edge_capacity=host_wide.scratch_capacity=1u<<(p.scale<=64?18:19);
+                Id exponent=p.scale>112?23:p.scale>80?21:p.scale>72?20:p.scale>64?19:18;
+                Id capacity=p.scale>192?36u<<20:p.scale>144?20u<<20:1u<<exponent;
+                host_wide.edge_capacity=host_wide.scratch_capacity=capacity;
             }
             planned+=size_t(host_wide.edge_capacity)*element_sizes[5]+size_t(host_wide.scratch_capacity)*element_sizes[4];
             if (element_sizes[6]) {
@@ -317,6 +332,9 @@ struct Engine {
                 if (p.initial_edges.size()>host_wide.scratch_capacity) throw std::runtime_error("input edge staging exceeds scratch arena");
             }
         }
+        if (p.count_large)
+            planned+=size_t(host.node_cap)*(sizeof(ModelCount)+sizeof(Id))
+                +(2*host.fields+1)*sizeof(Id)+sizeof(ModelCount);
         if (planned > free_bytes) throw std::runtime_error("device arena exceeds free VRAM");
         state = allocate(wide_mode ? sizeof(WideState) : sizeof(State));
         if (!wide_mode && !p.inputs.empty()) inputs = allocate(p.inputs.size() * sizeof(Input));
@@ -339,6 +357,18 @@ struct Engine {
         host.pending = address_of<void>(allocate(size_t(host.pending_cap) * element_sizes[1]));
         host.keys = address_of<void>(allocate(size_t(host.queue_cap) * element_sizes[2]));
         host.batch = address_of<Word>(allocate(host.batch_cap * sizeof(Word)));
+        if (p.count_large) {
+            recount=function("count_result");
+            int active,multiprocessors;
+            checked(cuDeviceGetAttribute(&multiprocessors,CU_DEVICE_ATTRIBUTE_MULTIPROCESSOR_COUNT,device));
+            checked(cuOccupancyMaxActiveBlocksPerMultiprocessor(&active,recount,options.threads,0));
+            count_blocks=std::min(32,active*multiprocessors);
+            count_values=allocate(size_t(host.node_cap)*sizeof(ModelCount));
+            count_order=allocate(size_t(host.node_cap)*sizeof(Id));
+            count_histogram=allocate(host.fields*sizeof(Id));
+            count_offsets=allocate((host.fields+1)*sizeof(Id));
+            count_answer=allocate(sizeof(ModelCount));
+        }
         timed_ops=!options.no_op_events && !options.chain_size && (!options.step_log.empty() ||
             std::any_of(p.commands.begin(),p.commands.end(),[](auto op){return op.operation!=And;}));
         if (!options.step_log.empty()) {
@@ -438,6 +468,7 @@ struct Engine {
 
     struct Run {
         Report report;
+        ModelCount exact{};
         Id wide_edges{}, wide_peak_edges{}, distinct_labels{}, value_bytes{};
         std::array<double,5> op_times{};
         double gc_ms{};
@@ -557,6 +588,10 @@ struct Engine {
         auto dispatch = options.time_dispatch ? ms(dispatch_start) : 0;
         mark();
         launch(finish, 1, 1, state_only);
+        if (recount) {
+            void* args[]{&state,&count_values,&count_order,&count_histogram,&count_offsets,&count_answer};
+            checked(cuLaunchCooperativeKernel(recount,count_blocks,1,1,options.threads,1,1,0,nullptr,args));
+        }
         mark();
         Run result{};
         result.dispatch = dispatch;
@@ -570,6 +605,8 @@ struct Engine {
             result.distinct_labels=wide_report.labels;
             result.value_bytes=wide_report.value_bytes;
         } else checked(cuMemcpyDtoH(&result.report, report, sizeof(Report)));
+        if (recount && !result.report.error)
+            checked(cuMemcpyDtoH(&result.exact,count_answer,sizeof(result.exact)));
         result.wall = ms(started);
         result.build = device_ms(0, 1);
         result.apply = device_ms(1, clock-2);
@@ -704,7 +741,7 @@ int main(int argc, char** argv) try {
     bool partition = false;
     Id crosses = 21;
     Operation apply_op = Or;
-    Word apply_expected = 7447876800896896ull;
+    std::string apply_expected = "7447876800896896";
     options.blocks = std::stoul(argv[3]);
     options.cutoff = std::stoul(argv[4]);
     for (int i = 5; i < argc; ++i) {
@@ -736,7 +773,9 @@ int main(int argc, char** argv) try {
         }
         else if (name == "--expected-count") {
             if (!apply_run) throw std::runtime_error("expected count option requires Apply");
-            apply_expected=std::stoull(argv[i]);
+            apply_expected=argv[i];
+            if (apply_expected.empty() || apply_expected.find_first_not_of("0123456789")!=std::string::npos)
+                throw std::runtime_error("invalid expected model count");
         }
         else if (name == "--crosses") {
             crosses = std::stoul(argv[i]);
@@ -792,6 +831,8 @@ int main(int argc, char** argv) try {
         apply_run?imported_apply(options.files,n,apply_op):stress?long_session():fixture?mixed_fixture(n):rel?relation(options.files,workload=="next",options.fused):
         options.group_width?grouped_queens(options.group_width):queens(n);
     if (rel) n=p.fields/2;
+    if (p.count_large && (!options.all_grid || !options.verify.empty()))
+        throw std::runtime_error("expanded counts require cooperative execution and use the exact reference count for validation");
     if ((!options.operand_log.empty() && (!p.packed() || p.domain!=256 || options.repeat!=1 ||
          options.capture_step>=p.commands.size() || options.capture_field>=p.fields)) ||
         (options.label_metrics && !p.packed()))
@@ -816,13 +857,25 @@ int main(int argc, char** argv) try {
     } else {
         constexpr Word answers[]{92,352,724,2680,14200,73712,365596};
         constexpr Word cube_answers[]{529,957,5293,13926,56321,136288};
-        Word expected=life_run?0:apply_run?apply_expected:stress?1024:ttt?
+        Word expected=life_run||apply_run||rel?0:stress?1024:ttt?
             (crosses==22?9734400:cube_answers[(n-54)/2]):
-            rel?choose(n,n/2):answers[n-8];
-        for (const auto& r : runs)
-            if (!r.report.error && (r.report.completed != p.commands.size() ||
-                                    (!partition && r.report.solutions != expected)))
-                throw std::runtime_error("incorrect final result at N=" + std::to_string(n));
+            answers[n-8];
+        std::string expected_text=apply_run?apply_expected:std::to_string(expected);
+        if (rel) {
+            ModelCount combinations{{1}};
+            for (Id k=1;k<=n/2;++k) {
+                combinations=combinations.times(n+1-k);
+                divide_count(combinations,k);
+            }
+            expected_text=count_decimal(combinations);
+        }
+        for (const auto& r : runs) {
+            if (r.report.error) continue;
+            auto actual=p.count_large?count_decimal(r.exact):std::to_string(r.report.solutions);
+            if (r.report.completed!=p.commands.size() || (!partition && actual!=expected_text))
+                throw std::runtime_error("incorrect final result at N="+std::to_string(n)+
+                                         ": observed "+actual+", expected "+expected_text);
+        }
         if (partition && !runs.back().report.error && partition_total != expected)
             throw std::runtime_error("incorrect combined partition result at N=" + std::to_string(n));
         if (!runs.back().report.error && !options.verify.empty()) {
@@ -845,7 +898,8 @@ int main(int argc, char** argv) try {
         const auto& run = runs[i];
         const auto& r = run.report;
         std::cout << n << ',' << p.domain << ',' << options.blocks << ',' << options.cutoff << ',' << options.threads << ','
-                  << i+1 << ',' << r.solutions << ',' << r.error << ',' << r.completed << ',' << r.fail_step << ','
+                  << i+1 << ',' << (p.count_large&&!r.error?count_decimal(run.exact):std::to_string(r.solutions))
+                  << ',' << r.error << ',' << r.completed << ',' << r.fail_step << ','
                   << r.fail_field << ',' << r.nodes << ',' << r.cached_pairs << ',' << r.peak_queue << ','
                   << r.peak_pending << ',' << setup << ',' << run.wall << ',' << run.submit << ',' << run.build << ','
                   << run.apply << ',' << run.count << ',' << cleanup << ',' << checked_ms << ',' << measured_bytes << ','
@@ -857,7 +911,8 @@ int main(int argc, char** argv) try {
             p.initial_nodes.size()*sizeof(WideNode)+p.initial_edges.size()*engine.element_sizes[4];
         else uploads+=sizeof(State)+p.inputs.size()*sizeof(Input)+p.binary.size()*sizeof(BinaryNode);
         uploads+=engine.keep.size()*sizeof(Id);
-        std::cout << uploads << ',' << (p.packed()?sizeof(WideReport):sizeof(Report));
+        std::cout << uploads << ',' << (p.packed()?sizeof(WideReport):sizeof(Report))
+            +(p.count_large&&!r.error?sizeof(ModelCount):0);
         if (p.packed()) std::cout << ',' << run.wide_edges << ',' << run.wide_peak_edges;
         if (special) {
             for (double time:run.op_times) std::cout << ',' << time;

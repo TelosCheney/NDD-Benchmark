@@ -6,7 +6,7 @@ NDD-Parallel uses 6 workers. Runtime is cold process wall time. Each plotted poi
 
 A gap means that no successful sample was available. The CSV preserves the result and status of each attempt. Each task has four figures using the shared publication style.
 
-[Comparison CSV](comparison.csv) · [CPU cache diagnosis](diagnostics/life-cpu-cache/README.md) · [Extended workloads](diagnostics/extended-scales/README.md)
+[Comparison CSV](comparison.csv) · [CPU cache diagnosis](diagnostics/life-cpu-cache/README.md) · [Extended workloads](diagnostics/extended-scales/README.md) · [Upper-scale campaign](diagnostics/upper-scales/README.md)
 
 [N-Queens](#n-queens) · [Tic-Tac-Toe](#tic-tac-toe) · [Game of Life](#game-of-life) · [Hamiltonian Cycle](#hamiltonian-cycle) · [Knight's Tour](#knights-tour) · [CNF Compilation](#cnf-compilation) · [Picotrav](#picotrav) · [QBF](#qbf) · [Apply](#apply) · [RelProd](#relprod) · [McNet](#mcnet)
 
@@ -19,10 +19,10 @@ A gap means that no successful sample was available. The CSV preserves the resul
 | Knight's Tour | Grid dimensions | 8×3, 9×3, 10×3 | 3.28 s–137 s |
 | CNF Compilation | Variables | 640, 960, 1280, 1600 | 7.4 s–23.7 s |
 | Picotrav | Adder width (bits) | 1536, 2560, 3072, 4096 | 3.32 s–26.7 s |
-| QBF | Variable pairs | 1536, 2048, 3072, 4096 | 1.04 s–7.8 s |
-| Apply | Variables | AND 60, 64, 68, 72 / OR 60, 64, 68, 72 | AND 0.142 s–0.245 s / OR 0.153 s–0.264 s |
-| RelProd | State width (bits) | Next 50, 56, 60, 62 / Prev 50, 56, 60, 62 | Next 0.088 s–0.11 s / Prev 0.0874 s–0.109 s |
-| McNet | Independent switches | 40, 52, 56, 60 | 1.36 s–6.54 s |
+| QBF | Variable pairs | 1536, 2048, 3072, 4096, 5120, 6144 | 1.04 s–18.5 s |
+| Apply | Variables | AND 60, 64, 68, 72, 80, 112, 144, 192, 224 / OR 60, 64, 68, 72, 80, 112, 144, 192, 224 | AND 0.142 s–12.1 s / OR 0.153 s–13 s |
+| RelProd | State width (bits) | Next 50, 56, 60, 62, 80, 104, 128 / Prev 50, 56, 60, 62, 80, 104, 128 | Next 0.088 s–0.41 s / Prev 0.0874 s–0.389 s |
+| McNet | Independent switches | 40, 52, 56, 60, 72, 80 | 1.36 s–26.2 s |
 
 ## N-Queens
 

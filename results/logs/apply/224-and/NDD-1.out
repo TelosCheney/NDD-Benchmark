@@ -1,0 +1,90 @@
+{
+  "debug_mode": false,
+  "statistics": false,
+
+  "bdd package": {
+    "name": "Java",
+    "type": "BDD/NDD",
+    "init time (ms)": 122.328,
+    "memory (MiB)": 4096,
+    "variables": 224
+  },
+
+  "benchmark": {
+    "name": "apply",
+    "inputs": [
+      {
+        "path": "/home/cheney/NDD-Benchmark/data/local/scale-v2/apply/224-alternating.bdd",
+        "size": 182895,
+        "levels": 224,
+        "width": 1444,
+        "terminal_edges": {
+          "false": 5774,
+          "true": 2
+        },
+        "parent_counts": {
+          "0": 1,
+          "1": 5774,
+          "2": 177119,
+          "3": 0,
+          "4": 0,
+          "5+": 1
+        }
+      },
+      {
+        "path": "/home/cheney/NDD-Benchmark/data/local/scale-v2/apply/224-pairs.bdd",
+        "size": 182783,
+        "levels": 224,
+        "width": 1444,
+        "terminal_edges": {
+          "false": 5772,
+          "true": 2
+        },
+        "parent_counts": {
+          "0": 1,
+          "1": 5772,
+          "2": 177009,
+          "3": 0,
+          "4": 0,
+          "5+": 1
+        }
+      }
+    ],
+
+    "rebuild": [
+      {
+        "path": "/home/cheney/NDD-Benchmark/data/local/scale-v2/apply/224-alternating.bdd",
+        "size (nodes)": 22856,
+        "satcount": 334364451222762601866951021763937688017352066862236070576128,
+        "time (ms)": 842.007
+      },
+      {
+        "path": "/home/cheney/NDD-Benchmark/data/local/scale-v2/apply/224-pairs.bdd",
+        "size (nodes)": 22856,
+        "satcount": 334364451222762646468441418825183971088788612158959082536960,
+        "time (ms)": 677.792
+      }
+    ],
+    "apply": {
+      "operand": "and",
+      "operations": 1,
+      "size (nodes)": 437426,
+      "satcount": 37665213044056524696091658018202623360297740459626180116480,
+      "time (ms)": 9064
+    },
+    "total time (ms)": 10583.8
+  },
+
+  "resource usage": {
+    "stime (ms)": 311,
+    "utime (ms)": 11864,
+    "CPU (%)": 102,
+    "maximum resident set size (MiB)": 1206,
+    "minor page faults": 224492,
+    "major page faults": 0,
+    "block input operations": 0,
+    "block output operations": 8,
+    "voluntary context switches": 520,
+    "involuntary context switches": 98
+  }
+}

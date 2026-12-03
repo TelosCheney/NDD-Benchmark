@@ -1,0 +1,68 @@
+{
+  "debug_mode": false,
+  "statistics": false,
+
+  "bdd package": {
+    "name": "Java",
+    "type": "BDD/NDD",
+    "init time (ms)": 33.3055,
+    "memory (MiB)": 2048,
+    "variables": 144
+  },
+
+  "benchmark": {
+    "name": "apply",
+    "inputs": [
+      {
+        "path": "/home/cheney/NDD-Benchmark/data/local/scale-v2/apply/144-alternating.bdd",
+        "size": 50826,
+        "levels": 144,
+        "width": 625,
+        "terminal_edges": {
+          "false": 2448,
+          "true": 2
+        },
+        "parent_counts": {
+          "0": 1,
+          "1": 2448,
+          "2": 48376,
+          "3": 0,
+          "4": 0,
+          "5+": 1
+        }
+      },
+      {
+        "path": "/home/cheney/NDD-Benchmark/data/local/scale-v2/apply/144-pairs.bdd",
+        "size": 50802,
+        "levels": 144,
+        "width": 625,
+        "terminal_edges": {
+          "false": 2448,
+          "true": 2
+        },
+        "parent_counts": {
+          "0": 1,
+          "1": 2448,
+          "2": 48352,
+          "3": 0,
+          "4": 0,
+          "5+": 1
+        }
+      }
+    ],
+
+    "rebuild": [
+      {
+        "path": "/home/cheney/NDD-Benchmark/data/local/scale-v2/apply/144-alternating.bdd",
+        "size (nodes)": 6387,
+        "satcount": 63206660495682603954922155670511812608,
+        "time (ms)": 328.957
+      },
+      {
+        "path": "/home/cheney/NDD-Benchmark/data/local/scale-v2/apply/144-pairs.bdd",
+        "size (nodes)": 6387,
+        "satcount": 63206660495682603954922155670511812608,
+        "time (ms)": 199.67
+      }
+    ],
+    "apply": {

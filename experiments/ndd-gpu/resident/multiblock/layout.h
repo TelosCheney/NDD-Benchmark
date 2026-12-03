@@ -3,7 +3,7 @@
 using Id = unsigned;
 using Word = unsigned long long;
 using Mask = unsigned short;
-constexpr Id MaxFields = 128;
+constexpr Id MaxFields = 256;
 constexpr Id Ref = 1u << 31, Missing = ~0u;
 
 enum InputKind : Id { Row, Pair, Truth };
@@ -49,7 +49,8 @@ struct BinaryNode {
     Exact count;
     Id targets[2];
     Mask masks[2];
-    unsigned char field, degree;
+    unsigned short field;
+    unsigned char degree;
 };
 
 struct Report {
@@ -66,7 +67,7 @@ struct Layer {
 struct StepRecord { Id nodes, edges, scratch_edges; };
 struct State {
     Id fields, inputs, steps, node_cap, unique_cap, cache_cap, queue_cap, pending_cap, batch_cap;
-    Id cutoff, diagnostic, count_shift;
+    Id cutoff, diagnostic, count_shift, exact_result;
     Id nodes, cached_pairs, error, fail_step, fail_field, completed, root_ref;
     Id used[MaxFields], offsets[MaxFields], peak_queue, peak_pending;
     const Input* input;

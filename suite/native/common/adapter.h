@@ -11,6 +11,29 @@
 #include "./input.h"
 #include "./json.h"
 
+namespace benchmark_detail {
+  template<class Adapter, class... Args>
+  auto model_count(int, Adapter& adapter, const Args&... args)
+    -> decltype(adapter.satcount_decimal(args...))
+  {
+    return adapter.satcount_decimal(args...);
+  }
+
+  template<class Adapter, class... Args>
+  auto model_count(long, Adapter& adapter, const Args&... args)
+  {
+    return adapter.satcount(args...);
+  }
+}
+
+// The caller streams a JSON number. Java adapters can supply all its decimal
+// digits even when the library's floating-point count exceeds uint64_t.
+template<class Adapter, class... Args>
+auto model_count(Adapter& adapter, const Args&... args)
+{
+  return benchmark_detail::model_count(0, adapter, args...);
+}
+
 ////////////////////////////////////////////////////////////////////////////////
 
 ////////////////////////////////////////////////////////////////////////////////

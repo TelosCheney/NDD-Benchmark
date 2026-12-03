@@ -466,14 +466,6 @@ static void verify_cube(Engine& e, const Program& p)
     if (errors) throw std::runtime_error("cube prefix membership differs from the direct cell/line oracle");
 }
 
-static Word choose(Id n, Id k)
-{
-    unsigned __int128 value=1;
-    for (Id i=1;i<=k;++i) value=value*(n-k+i)/i;
-    if (value>~Word(0)) throw std::runtime_error("answer does not fit");
-    return value;
-}
-
 static void verify_mixed(Engine& e,const Program& p,bool life_run)
 {
     if (p.domain==256) {

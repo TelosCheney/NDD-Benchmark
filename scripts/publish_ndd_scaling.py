@@ -102,7 +102,9 @@ def main():
               'each attempt. Each task has four figures using the shared publication style.', '',
               '[Comparison CSV](comparison.csv) · [CPU cache diagnosis](diagnostics/life-cpu-cache/README.md)'
               + (' · [Extended workloads](diagnostics/extended-scales/README.md)'
-                 if (out/'diagnostics/extended-scales/README.md').is_file() else ''), '',
+                 if (out/'diagnostics/extended-scales/README.md').is_file() else '')
+              + (' · [Upper-scale campaign](diagnostics/upper-scales/README.md)'
+                 if (out/'diagnostics/upper-scales/README.md').is_file() else ''), '',
               links, '', '| Workload | Axis | Instances | NDD at first and last instance |',
               '| --- | --- | --- | --- |']
     explorer, comparison, sections = {}, [], []

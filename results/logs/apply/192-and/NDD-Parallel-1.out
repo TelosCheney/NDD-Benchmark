@@ -1,0 +1,90 @@
+{
+  "debug_mode": false,
+  "statistics": false,
+
+  "bdd package": {
+    "name": "Java",
+    "type": "BDD/NDD",
+    "init time (ms)": 55.2274,
+    "memory (MiB)": 4096,
+    "variables": 192
+  },
+
+  "benchmark": {
+    "name": "apply",
+    "inputs": [
+      {
+        "path": "/home/cheney/NDD-Benchmark/data/local/scale-v2/apply/192-alternating.bdd",
+        "size": 117602,
+        "levels": 192,
+        "width": 1089,
+        "terminal_edges": {
+          "false": 4288,
+          "true": 2
+        },
+        "parent_counts": {
+          "0": 1,
+          "1": 4288,
+          "2": 113312,
+          "3": 0,
+          "4": 0,
+          "5+": 1
+        }
+      },
+      {
+        "path": "/home/cheney/NDD-Benchmark/data/local/scale-v2/apply/192-pairs.bdd",
+        "size": 117570,
+        "levels": 192,
+        "width": 1089,
+        "terminal_edges": {
+          "false": 4288,
+          "true": 2
+        },
+        "parent_counts": {
+          "0": 1,
+          "1": 4288,
+          "2": 113280,
+          "3": 0,
+          "4": 0,
+          "5+": 1
+        }
+      }
+    ],
+
+    "rebuild": [
+      {
+        "path": "/home/cheney/NDD-Benchmark/data/local/scale-v2/apply/192-alternating.bdd",
+        "size (nodes)": 14745,
+        "satcount": 882193820771900332036522228476710879609673117335552,
+        "time (ms)": 3391.58
+      },
+      {
+        "path": "/home/cheney/NDD-Benchmark/data/local/scale-v2/apply/192-pairs.bdd",
+        "size (nodes)": 14745,
+        "satcount": 882193820771900332036522228476710879609673117335552,
+        "time (ms)": 4074.77
+      }
+    ],
+    "apply": {
+      "operand": "and",
+      "operations": 1,
+      "size (nodes)": 243897,
+      "satcount": 106989413234509439299821282079274608702835598032896,
+      "time (ms)": 9682.19
+    },
+    "total time (ms)": 17148.5
+  },
+
+  "resource usage": {
+    "stime (ms)": 5364,
+    "utime (ms)": 43627,
+    "CPU (%)": 280,
+    "maximum resident set size (MiB)": 425,
+    "minor page faults": 64633,
+    "major page faults": 0,
+    "block input operations": 0,
+    "block output operations": 8,
+    "voluntary context switches": 338942,
+    "involuntary context switches": 160
+  }
+}

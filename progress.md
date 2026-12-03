@@ -369,3 +369,12 @@ GPU 配置按前期数据为每个工作负载选择。N-Queens 使用紧凑二�
 - Hamiltonian Cycle 13×4 首跑在边数组扩容时触及 4 GiB Java 堆，8 GiB 复跑得 24,794 解。QBF 4,096 对变量的两种 CPU 入口在 QCIR 参数长列表匹配时触发正则栈溢出，改用按括号截取列表后复跑整个系列，全部通过。 [首次失败记录](results/diagnostics/extended-scales/initial-failures.csv)
 - Apply 72 位 OR 依据实际工作集调整驻留缓冲，将显存预留从 3,542.0 MiB 降到 41.4 MiB，冷墙钟中位数从 0.284 s 降到 0.186 s。RelProd 对照不同协作块数后，60、62 位使用单块长链，50、56 位保留 32 块短链。该工作负载的冷进程 CPU 时间更短。 [GPU 实现、调参与最大档结果](results/diagnostics/extended-scales/README.md)
 - 在独立构建树重新构建八项 CPU 入口，16 次冒烟测试通过。原有三个工作负载各复测一个 CUDA 点，并复查 QBF 的真、假示例及 GPU 的不可满足 CNF 和不等价 BLIF 输入。 [运行配置](results/run.json)
+
+### 串行最大档低于 10 秒的工作负载扩档（2026-12-03）
+
+按上一版串行冷墙钟和各操作系列的最大规模筛选出 QBF、Apply、RelProd、McNet。QBF 扩到 6,144 对变量，Apply 扩到 224 个变量并保留 AND、OR，RelProd 扩到 128 位状态并保留 Next、Prev，McNet 扩到 80 个独立开关。各档沿用同一输入生成系列，旧档沿用上一版测量。 [扩档口径](results/diagnostics/upper-scales/README.md)
+
+- QBF 串行 4 GiB 堆在新增档耗尽，调整为 12 GiB 后通过。六 worker 版把固定上限同步提高至 16,384 个单比特字段，JNI 和 Java 适配器使用同一配置值。
+- Apply 144 串行原配置达到 150 秒时限。扩大算子缓存后，AND 和 OR 的串行先导都在 2 秒内完成。224 位 OR 初始的六 worker 配置超时 90 秒，扩大算子缓存后通过。GPU 192 位 OR 首测达到 pending-pair 容量，按测得的队列和边峰值调整缓冲后通过 192、224 两档。
+- 新增大模型计数覆盖原 64 位输出上限。CPU 保留原数值计数并完整输出十进制，Apply 和 RelProd 用约定误差核对。GPU Apply 和 RelProd 在已构造图上执行 256 位精确计数，McNet 也使用宽整数计算可达与死锁计数。 [首次失败与参数](results/diagnostics/upper-scales/initial-failures.csv)
+- 新增 20 个实例、156 条通过校验的冷进程记录，发布矩阵现为 78 个实例、514 条记录。最大档串行墙钟分别为 QBF 18.514 s、Apply 224 位 OR 13.031 s、RelProd 128 位 Next 0.410 s、McNet 26.153 s。RelProd 最大档仍是串行冷进程最快。18 条原有档位回归均通过。 [最大档结果](results/diagnostics/upper-scales/README.md) · [全部图表](results/README.md)

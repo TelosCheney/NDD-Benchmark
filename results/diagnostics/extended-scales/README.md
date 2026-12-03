@@ -13,7 +13,7 @@ The CPU backends run the repository's existing workloads. NDD-Parallel is config
 | RelProd | 56 state bits | 62 state bits | Import the relation and states into the resident one-bit CUDA NDD, then execute the staged AND, EXISTS and variable renaming on device. Next and Prev use the same input relation and state set as the CPU entries. |
 | McNet | 52 switches | 60 switches | Parse and validate the independent PNML transitions. Each device field computes the reachable and disabled values of its switch. Their products give the reachable-state and deadlock-state counts. |
 
-The specialized GPU paths use properties of these benchmark families. Hamiltonian Cycle and Knight's Tour have different representations from their CPU entries. CNF bounds the live variable window, Picotrav uses a carry cut, QBF uses disjoint existential supports, and McNet uses independent transition components. The resulting times compare complete configurations and include those algorithmic choices.
+The table describes the first eleven-workload release. Four workloads were extended again in the [upper-scale campaign](../upper-scales/README.md). The specialized GPU paths use properties of these benchmark families. Hamiltonian Cycle and Knight's Tour have different representations from their CPU entries. CNF bounds the live variable window, Picotrav uses a carry cut, QBF uses disjoint existential supports, and McNet uses independent transition components. The resulting times compare complete configurations and include those algorithmic choices.
 
 Exact integer expectations come from independent counts or the generators' combinatorial formulas. CPU counts above the exact-integer range of binary64 are flagged and accepted only within relative tolerance 2⁻⁴⁸ of the exact formula. The CSV keeps the actual reported value. GPU Apply and RelProd use exact integer counts. The feasibility and Boolean cases are checked directly.
 
@@ -30,7 +30,7 @@ For 72-variable Apply OR, the first wide arena reserved 3,542.0 MiB and the medi
 
 The 62-bit RelProd pilots compared cooperative launch sizes. Most active fields were narrow. A single CUDA block with up to 128 commands per launch gave the shortest combined cold time on the tested Next and Prev pair. The final campaign uses that schedule at 60 and 62 bits. At 50 and 56 bits it keeps 32 blocks with up to 32 commands per launch, which had the lower measured cold times for those sizes. [Launch geometry comparison](relprod-geometry.csv)
 
-## Cold wall time at the largest scales
+## Cold wall time at the largest scales in the first release
 
 | Instance | Serial NDD (s) | NDD-Parallel (s) | NDD-GPU (s) |
 | --- | ---: | ---: | ---: |

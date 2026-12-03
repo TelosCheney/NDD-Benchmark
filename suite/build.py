@@ -2,6 +2,7 @@
 import hashlib
 import os
 from pathlib import Path
+import re
 import shutil
 import subprocess
 from tempfile import TemporaryDirectory
@@ -162,8 +163,17 @@ def build_java(target, *, memoized_origin=False, jobs=6):
         sources.append(QUEENS / "src" / backend / "NDDSolution.java")
     elif target == "NDD-Parallel":
         src = LIBRARIES / "ndd-parallel/src/main/java/org/ants/jndd/parallel"
-        sources.extend(src / f"{name}.java" for name in ("NDDNode", "ParallelNDD", "ParallelNDDConfig"))
         runtime_environment.update(build_parallel_ndd(jobs))
+        header = BUILD / "ndd-parallel/benchmark-include/pndd.h"
+        field_limit = re.search(r"^#define PNDD_MAX_FIELDS (\d+)$", header.read_text(), re.M)[1]
+        parallel_source = output / "source/ParallelNDD.java"
+        parallel_source.parent.mkdir(exist_ok=True)
+        text, replacements = re.subn(r"(?<=MAX_FIELDS = )\d+", field_limit,
+                                     (src / "ParallelNDD.java").read_text(), count=1)
+        if replacements != 1:
+            raise RuntimeError("Cannot reconcile the Java and native parallel field limits")
+        put(parallel_source, text)
+        sources.extend((src / "NDDNode.java", parallel_source, src / "ParallelNDDConfig.java"))
     elif target == "JDD":
         sources.extend((LIBRARIES / "jdd/src/jdd").rglob("*.java"))
     elif target in {"JavaBDD", "JavaBDD-C"}:

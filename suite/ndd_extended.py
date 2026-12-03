@@ -11,10 +11,10 @@ SIZES = {
     'knights-tour': ((8, 3), (9, 3), (10, 3)),
     'cnf': (640, 960, 1280, 1600),
     'picotrav': (1536, 2560, 3072, 4096),
-    'qbf': (1536, 2048, 3072, 4096),
-    'apply': (60, 64, 68, 72),
-    'relprod': (50, 56, 60, 62),
-    'mcnet': (40, 52, 56, 60),
+    'qbf': (1536, 2048, 3072, 4096, 5120, 6144),
+    'apply': (60, 64, 68, 72, 80, 112, 144, 192, 224),
+    'relprod': (50, 56, 60, 62, 80, 104, 128),
+    'mcnet': (40, 52, 56, 60, 72, 80),
 }
 GRID_COUNTS = {
     'hamiltonian-cycle': (596, 1517, 3846, 9770, 24794),
@@ -48,6 +48,13 @@ def extended_cpu(task, case, target, prepared, command, env):
     command[2] = MEMORY.get(task, 2048)
     if target == 'NDD' and task == 'hamiltonian-cycle' and case.scale >= 52:
         command[2] = 8192
+    if target == 'NDD' and task == 'qbf' and case.scale > 4096:
+        command[2] = 12288
+    if task == 'apply' and case.scale > 72:
+        command[2] = 4096
+        cache_log2 = 24 if target == 'NDD-Parallel' and case.scale >= 224 else 22 if case.scale >= 192 else 21
+        env['NDD_BENCH_SERIAL_CACHE_ENTRIES' if target == 'NDD' else
+            'NDD_BENCH_PARALLEL_CACHE_ENTRIES'] = str(2**cache_log2)
     env.update(NDD_BENCH_FIELD_WIDTH=str(case.field_width),
                NDD_BENCH_PARALLEL_GC_INTERVAL=str(PARALLEL_INTERVALS.get(task, 128)))
     # Avoid cache thrashing as the large constraint sets revisit subproblems.

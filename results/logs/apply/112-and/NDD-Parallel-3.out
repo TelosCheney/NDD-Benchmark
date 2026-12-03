@@ -1,0 +1,90 @@
+{
+  "debug_mode": false,
+  "statistics": false,
+
+  "bdd package": {
+    "name": "Java",
+    "type": "BDD/NDD",
+    "init time (ms)": 38.2468,
+    "memory (MiB)": 4096,
+    "variables": 112
+  },
+
+  "benchmark": {
+    "name": "apply",
+    "inputs": [
+      {
+        "path": "/home/cheney/NDD-Benchmark/data/local/scale-v2/apply/112-alternating.bdd",
+        "size": 23580,
+        "levels": 112,
+        "width": 361,
+        "terminal_edges": {
+          "false": 1480,
+          "true": 2
+        },
+        "parent_counts": {
+          "0": 1,
+          "1": 1480,
+          "2": 22098,
+          "3": 0,
+          "4": 0,
+          "5+": 1
+        }
+      },
+      {
+        "path": "/home/cheney/NDD-Benchmark/data/local/scale-v2/apply/112-pairs.bdd",
+        "size": 23562,
+        "levels": 112,
+        "width": 361,
+        "terminal_edges": {
+          "false": 1480,
+          "true": 2
+        },
+        "parent_counts": {
+          "0": 1,
+          "1": 1480,
+          "2": 22080,
+          "3": 0,
+          "4": 0,
+          "5+": 1
+        }
+      }
+    ],
+
+    "rebuild": [
+      {
+        "path": "/home/cheney/NDD-Benchmark/data/local/scale-v2/apply/112-alternating.bdd",
+        "size (nodes)": 2935,
+        "satcount": 45083175241425382203551907840,
+        "time (ms)": 510.702
+      },
+      {
+        "path": "/home/cheney/NDD-Benchmark/data/local/scale-v2/apply/112-pairs.bdd",
+        "size (nodes)": 2935,
+        "satcount": 45083175241425390999644930048,
+        "time (ms)": 480.869
+      }
+    ],
+    "apply": {
+      "operand": "and",
+      "operations": 1,
+      "size (nodes)": 28425,
+      "satcount": 7187282372141170397762551808,
+      "time (ms)": 120.416
+    },
+    "total time (ms)": 1111.99
+  },
+
+  "resource usage": {
+    "stime (ms)": 935,
+    "utime (ms)": 1726,
+    "CPU (%)": 231,
+    "maximum resident set size (MiB)": 142,
+    "minor page faults": 8622,
+    "major page faults": 0,
+    "block input operations": 0,
+    "block output operations": 8,
+    "voluntary context switches": 49882,
+    "involuntary context switches": 5
+  }
+}

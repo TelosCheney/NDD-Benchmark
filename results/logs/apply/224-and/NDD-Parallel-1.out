@@ -1,0 +1,90 @@
+{
+  "debug_mode": false,
+  "statistics": false,
+
+  "bdd package": {
+    "name": "Java",
+    "type": "BDD/NDD",
+    "init time (ms)": 138.682,
+    "memory (MiB)": 4096,
+    "variables": 224
+  },
+
+  "benchmark": {
+    "name": "apply",
+    "inputs": [
+      {
+        "path": "/home/cheney/NDD-Benchmark/data/local/scale-v2/apply/224-alternating.bdd",
+        "size": 182895,
+        "levels": 224,
+        "width": 1444,
+        "terminal_edges": {
+          "false": 5774,
+          "true": 2
+        },
+        "parent_counts": {
+          "0": 1,
+          "1": 5774,
+          "2": 177119,
+          "3": 0,
+          "4": 0,
+          "5+": 1
+        }
+      },
+      {
+        "path": "/home/cheney/NDD-Benchmark/data/local/scale-v2/apply/224-pairs.bdd",
+        "size": 182783,
+        "levels": 224,
+        "width": 1444,
+        "terminal_edges": {
+          "false": 5772,
+          "true": 2
+        },
+        "parent_counts": {
+          "0": 1,
+          "1": 5772,
+          "2": 177009,
+          "3": 0,
+          "4": 0,
+          "5+": 1
+        }
+      }
+    ],
+
+    "rebuild": [
+      {
+        "path": "/home/cheney/NDD-Benchmark/data/local/scale-v2/apply/224-alternating.bdd",
+        "size (nodes)": 22856,
+        "satcount": 334364451222762646468441418825183971088788612158959082536960,
+        "time (ms)": 15545.7
+      },
+      {
+        "path": "/home/cheney/NDD-Benchmark/data/local/scale-v2/apply/224-pairs.bdd",
+        "size (nodes)": 22856,
+        "satcount": 334364451222762646468441418825183971088788612158959082536960,
+        "time (ms)": 16061.1
+      }
+    ],
+    "apply": {
+      "operand": "and",
+      "operations": 1,
+      "size (nodes)": 437426,
+      "satcount": 37665213044056591598327253610072047967452558404710698057728,
+      "time (ms)": 3345.43
+    },
+    "total time (ms)": 34952.3
+  },
+
+  "resource usage": {
+    "stime (ms)": 8891,
+    "utime (ms)": 66170,
+    "CPU (%)": 210,
+    "maximum resident set size (MiB)": 1007,
+    "minor page faults": 115244,
+    "major page faults": 0,
+    "block input operations": 0,
+    "block output operations": 40,
+    "voluntary context switches": 580442,
+    "involuntary context switches": 212
+  }
+}

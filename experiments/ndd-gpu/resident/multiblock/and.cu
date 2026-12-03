@@ -1,4 +1,5 @@
 #include "layout.h"
+#include "model_count.h"
 #ifdef PROJECTION_GRID
 #include <cuda_device_runtime_api.h>
 #include <cooperative_groups.h>
@@ -497,13 +498,28 @@ __device__ void end_apply(State* s, Id step)
 
 #include "schedule.cuh"
 
+#ifdef PROJECTION_GRID
+__device__ ModelCount count_suffix(State* s, Id id, const ModelCount* counts)
+{
+    auto node=nodes(s)[id];
+    ModelCount count{};
+    for (Id edge=0;edge<node.degree;++edge) {
+        Id child=node.targets[edge];
+        count=count.plus(counts[child].times(__popc(node.masks[edge]))
+                         .shift(Width*(nodes(s)[child].field-node.field-1)));
+    }
+    return count;
+}
+#include "count_result.cuh"
+#endif
+
 extern "C" __global__ void finish(State* s)
 {
     Id last = s->completed ? s->roots[1 + s->inputs + s->completed] : 1;
     const Node& root=nodes(s)[last];
 #if DOMAIN == 2
     Exact count=root.count.shift(root.field).down(s->count_shift);
-    if (count.high && !s->error) fail(s,CountOverflow,root.field);
+    if (count.high && !s->error && !s->exact_result) fail(s,CountOverflow,root.field);
     Word solutions=count.low;
 #else
     Word solutions=root.count<<(Width*root.field);

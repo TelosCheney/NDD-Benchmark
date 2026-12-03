@@ -1,0 +1,14 @@
+{
+  "debug_mode": false,
+  "statistics": false,
+
+  "bdd package": {
+    "name": "Java",
+    "type": "BDD/NDD",
+    "init time (ms)": 326.421,
+    "memory (MiB)": 4096,
+    "variables": 12288
+  },
+
+  "benchmark": {
+    "name": "qbf",

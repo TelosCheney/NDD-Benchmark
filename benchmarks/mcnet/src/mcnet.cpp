@@ -2936,7 +2936,6 @@ run_mcnet(int argc, char** argv)
 
     // ---------------------------------------------------------------------------------------------
     typename Adapter::dd_t reachable_states = sts.all();
-    size_t number_of_states                 = 0;
     if (analysis_flags[analysis::REACHABILITY]) {
       symbolic_steps = 0;
 
@@ -2949,11 +2948,11 @@ run_mcnet(int argc, char** argv)
       const time_duration time = duration_ms(t1, t2);
       total_time += time;
 
-      number_of_states = adapter.satcount(reachable_states, sts.varcount(prime_pre));
+      const auto number_of_states = model_count(adapter, reachable_states, sts.varcount(prime_pre));
 
       std::cout << json::field("size (nodes)") << json::value(adapter.nodecount(reachable_states))
                 << json::comma << json::endl;
-      std::cout << json::field("satcount (states)") << json::value(number_of_states) << json::comma
+      std::cout << json::field("satcount (states)") << number_of_states << json::comma
                 << json::endl;
       std::cout << json::field("symbolic steps") << json::value(symbolic_steps) << json::comma
                 << json::endl;
@@ -2967,7 +2966,6 @@ run_mcnet(int argc, char** argv)
 
     // ---------------------------------------------------------------------------------------------
     typename Adapter::dd_t deadlock_states = adapter.bot();
-    size_t number_of_deadlocks             = 0;
     if (analysis_flags[analysis::DEADLOCK]) {
       symbolic_steps = 0;
 
@@ -2980,11 +2978,11 @@ run_mcnet(int argc, char** argv)
       const time_duration time = duration_ms(t1, t2);
       total_time += time;
 
-      number_of_deadlocks = adapter.satcount(deadlock_states, sts.varcount(prime_pre));
+      const auto number_of_deadlocks = model_count(adapter, deadlock_states, sts.varcount(prime_pre));
 
       std::cout << json::field("size (nodes)") << json::value(adapter.nodecount(deadlock_states))
                 << json::comma << json::endl;
-      std::cout << json::field("satcount (states)") << json::value(number_of_deadlocks)
+      std::cout << json::field("satcount (states)") << number_of_deadlocks
                 << json::comma << json::endl;
       std::cout << json::field("symbolic steps") << json::value(symbolic_steps) << json::comma
                 << json::endl;

@@ -148,7 +148,7 @@ run_relprod(int argc, char** argv)
       libbdd_relation.clear();
       libbdd_relation.shrink_to_fit();
 
-      std::cout << json::field("satcount") << json::value(adapter.satcount(relation)) << json::comma
+      std::cout << json::field("satcount") << model_count(adapter, relation) << json::comma
                 << json::endl;
       std::cout << json::field("time (ms)") << json::value(rebuild_time) << json::endl;
 
@@ -174,7 +174,7 @@ run_relprod(int argc, char** argv)
       libbdd_states.clear();
       libbdd_states.shrink_to_fit();
 
-      std::cout << json::field("satcount") << json::value(adapter.satcount(states, vm.size() / 2))
+      std::cout << json::field("satcount") << model_count(adapter, states, vm.size() / 2)
                 << json::comma << json::endl;
       std::cout << json::field("time (ms)") << json::value(rebuild_time) << json::endl;
 
@@ -196,7 +196,7 @@ run_relprod(int argc, char** argv)
 
       std::cout << json::field("size (nodes)") << json::value(adapter.nodecount(support))
                 << json::comma << json::endl;
-      std::cout << json::field("satcount") << json::value(adapter.satcount(support)) << json::comma
+      std::cout << json::field("satcount") << model_count(adapter, support) << json::comma
                 << json::endl;
       std::cout << json::field("time (ms)") << json::value(build_time) << json::endl;
 
@@ -225,7 +225,7 @@ run_relprod(int argc, char** argv)
               << json::endl;
     std::cout << json::field("size (nodes)") << adapter.nodecount(result) << json::comma
               << json::endl;
-    std::cout << json::field("satcount") << adapter.satcount(result, vm.size() / 2) << json::comma
+    std::cout << json::field("satcount") << model_count(adapter, result, vm.size() / 2) << json::comma
               << json::endl;
     std::cout << json::field("time (ms)") << relprod_time << json::endl;
 

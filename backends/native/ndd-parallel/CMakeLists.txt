@@ -5,6 +5,15 @@ get_filename_component(SUITE_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/../../.." ABSOLUT
 set(NDD_PARALLEL_SOURCE "${SUITE_ROOT}/libraries/ndd-parallel" CACHE PATH "Parallel NDD checkout")
 add_subdirectory("${NDD_PARALLEL_SOURCE}/native" pndd)
 
+# Keep the pinned upstream checkout intact while building the benchmark engine
+# with enough single-bit fields for the 6,144-pair QBF instances.
+file(READ "${NDD_PARALLEL_SOURCE}/native/include/pndd.h" PNDD_BENCHMARK_HEADER)
+string(REGEX REPLACE "#define PNDD_MAX_FIELDS [0-9]+" "#define PNDD_MAX_FIELDS 16384"
+  PNDD_BENCHMARK_HEADER "${PNDD_BENCHMARK_HEADER}")
+file(CONFIGURE OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/benchmark-include/pndd.h"
+  CONTENT "${PNDD_BENCHMARK_HEADER}" @ONLY)
+target_include_directories(pndd BEFORE PUBLIC "${CMAKE_CURRENT_BINARY_DIR}/benchmark-include")
+
 add_executable(ndd_parallel_queens "${SUITE_ROOT}/benchmarks/nqueens/src/ndd-parallel/nqueens.c")
 target_link_libraries(ndd_parallel_queens PRIVATE pndd)
 

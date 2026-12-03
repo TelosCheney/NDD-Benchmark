@@ -1,4 +1,5 @@
 #include "layout.h"
+#include "model_count.h"
 #ifndef LABEL_MODE
 #define LABEL_MODE 0
 #endif
@@ -373,7 +374,8 @@ __device__ void prepare_layer(State* s, Id step, Id f)
                 Id card=0;
                 for (Id w=0; w<MaskWords; ++w) card+=__popcll(edges[i].mask.words[w]);
                 WideNode child=nodes(s)[edges[i].target];
-                n.count+=(child.count*card)<<(Width*(child.field-f-1));
+                Id shift=Width*(child.field-f-1);
+                if (shift<64) n.count+=(child.count*card)<<shift;
             }
             Id hash=key_hash(f,keep,edges);
             out=lookup(s,n,edges,hash);
@@ -451,11 +453,28 @@ __device__ void end_apply(State* s, Id step)
 
 #include "schedule.cuh"
 
+#ifdef PROJECTION_GRID
+__device__ ModelCount count_suffix(State* s, Id id, const ModelCount* counts)
+{
+    auto node=nodes(s)[id];
+    ModelCount count{};
+    for (Id i=0;i<node.degree;++i) {
+        auto edge=read_edge(s,node.offset+i);
+        Id card=0;
+        for (Id word=0;word<MaskWords;++word) card+=__popcll(edge.mask.words[word]);
+        count=count.plus(counts[edge.target].times(card)
+                         .shift(Width*(nodes(s)[edge.target].field-node.field-1)));
+    }
+    return count;
+}
+#include "count_result.cuh"
+#endif
+
 extern "C" __global__ void finish(State* s)
 {
     Id id=s->completed?s->roots[1+s->inputs+s->completed]:1;
     WideNode n=nodes(s)[id];
-    if (id==1 && s->completed && Width*s->fields>=64) fail(s,CountOverflow,s->fields);
+    if (id==1 && s->completed && Width*s->fields>=64 && !s->exact_result) fail(s,CountOverflow,s->fields);
     Word count=Width*n.field>=64?0:n.count<<(Width*n.field);
     *reinterpret_cast<WideReport*>(s->report)={
         {count>>s->count_shift,s->error,s->completed,s->fail_step,s->fail_field,min(s->nodes,s->node_cap),

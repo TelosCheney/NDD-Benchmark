@@ -25,12 +25,12 @@ The `ndd-performance` branch compares serial NDD, six-worker CPU NDD and residen
 | [Knight's Tour](benchmarks/knights-tour/) | 8×3–10×3 | Count open, directed tours. |
 | [CNF Compilation](benchmarks/cnf/) | 640–1,600 variables | Compile the generated XOR recurrence and count the models. |
 | [Picotrav](benchmarks/picotrav/) | 1,536–4,096 adder bits | Check equivalence of two BLIF adder circuits. |
-| [QBF](benchmarks/qbf/) | 1,536–4,096 variable pairs | Solve the quantified recurrence. |
-| [Apply](benchmarks/apply/) | 60–72 variables | Intersect and unite the generated BDD inputs. |
-| [RelProd](benchmarks/relprod/) | 50–62 state bits | Compute the successor and predecessor images. |
-| [McNet](benchmarks/mcnet/) | 40–60 switches | Count reachable states and deadlocks. |
+| [QBF](benchmarks/qbf/) | 1,536–6,144 variable pairs | Solve the quantified recurrence. |
+| [Apply](benchmarks/apply/) | 60–224 variables | Intersect and unite the generated BDD inputs. |
+| [RelProd](benchmarks/relprod/) | 50–128 state bits | Compute the successor and predecessor images. |
+| [McNet](benchmarks/mcnet/) | 40–80 switches | Count reachable states and deadlocks. |
 
-The expanded workloads use the same generated families as main. The GPU uses resident Apply and RelProd and specialized frontier or decomposition methods for the other six tasks. [GPU methods and validation](results/diagnostics/extended-scales/README.md)
+The expanded workloads use the same generated families as main. The GPU uses resident Apply and RelProd and specialized frontier or decomposition methods for the other six tasks. [GPU methods and validation](results/diagnostics/extended-scales/README.md) · [Further scaling](results/diagnostics/upper-scales/README.md)
 
 
 ## Measurement

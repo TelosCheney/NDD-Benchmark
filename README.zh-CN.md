@@ -25,12 +25,12 @@
 | [Knight's Tour](benchmarks/knights-tour/) | 8×3–10×3 | 统计有方向的开放骑士巡游。 |
 | [CNF Compilation](benchmarks/cnf/) | 640–1,600 个变量 | 编译 XOR 递推并统计满足赋值。 |
 | [Picotrav](benchmarks/picotrav/) | 1,536–4,096 位加法器 | 检查两份 BLIF 电路是否等价。 |
-| [QBF](benchmarks/qbf/) | 1,536–4,096 对变量 | 求解带量词的递推公式。 |
-| [Apply](benchmarks/apply/) | 60–72 个变量 | 对生成的 BDD 输入求交与并。 |
-| [RelProd](benchmarks/relprod/) | 50–62 位状态 | 计算后继像和前驱像。 |
-| [McNet](benchmarks/mcnet/) | 40–60 个开关 | 统计可达状态和死锁。 |
+| [QBF](benchmarks/qbf/) | 1,536–6,144 对变量 | 求解带量词的递推公式。 |
+| [Apply](benchmarks/apply/) | 60–224 个变量 | 对生成的 BDD 输入求交与并。 |
+| [RelProd](benchmarks/relprod/) | 50–128 位状态 | 计算后继像和前驱像。 |
+| [McNet](benchmarks/mcnet/) | 40–80 个开关 | 统计可达状态和死锁。 |
 
-扩档沿用 main 的输入生成系列。GPU 在 Apply 和 RelProd 上复用驻留算子，其余六项使用针对输入结构的前沿或分解算法。 [GPU 实现与校验口径](results/diagnostics/extended-scales/README.md)
+扩档沿用 main 的输入生成系列。GPU 在 Apply 和 RelProd 上复用驻留算子，其余六项使用针对输入结构的前沿或分解算法。 [GPU 实现与校验口径](results/diagnostics/extended-scales/README.md) · [较快任务继续扩档](results/diagnostics/upper-scales/README.md)
 
 
 ## 结果和测量口径

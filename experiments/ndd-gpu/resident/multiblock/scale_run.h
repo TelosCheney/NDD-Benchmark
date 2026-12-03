@@ -139,14 +139,14 @@ static std::string count_switches(ScaleDevice& gpu,const std::vector<SwitchInput
 {
     unsigned size=switches.size();
     auto input=gpu.upload(switches), reachable=gpu.allocate(size), disabled=gpu.allocate(size);
-    auto counts=gpu.allocate(2*sizeof(Word));
+    auto counts=gpu.allocate(2*sizeof(ModelCount));
     void* solve[]{&input,&size,&reachable,&disabled};
     gpu.launch(gpu.function("switch_fields"),1,solve);
     void* count[]{&reachable,&disabled,&size,&counts};
     gpu.launch(gpu.function("count_product"),1,count);
-    Word result[2];
+    ModelCount result[2];
     checked(cuMemcpyDtoH(result,counts,sizeof(result)));
-    return std::to_string(result[0])+"/"+std::to_string(result[1]);
+    return count_decimal(result[0])+"/"+count_decimal(result[1]);
 }
 
 static int run_scale(int argc,char** argv)

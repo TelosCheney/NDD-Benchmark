@@ -4,8 +4,10 @@
 #include <cmath>
 #include <cstdlib>
 #include <functional>
+#include <iomanip>
 #include <limits>
 #include <memory>
+#include <sstream>
 #include <stdexcept>
 #include <string>
 #include <string_view>
@@ -243,17 +245,31 @@ public:
         return count;
     }
     size_t allocated_nodes() { return 0; }
-    uint64_t satcount(const dd_t& x) { return satcount(x, vars); }
-    uint64_t satcount(const dd_t& x, size_t count_vars) {
+    double model_count_as_double(const dd_t& x, size_t count_vars) {
         const double raw = runtime.env->CallDoubleMethod(runtime.bridge, runtime.count, x.object());
         runtime.check();
         const double count = std::ldexp(raw, static_cast<int>(count_vars) - vars);
         if (!std::isfinite(count) || count >= 0x1p53) runtime.inexact_count = true;
-        if (!std::isfinite(count) || count >= 0x1p64) return std::numeric_limits<uint64_t>::max();
-        if (count < 0 || std::floor(count) != count) {
+        if (std::isfinite(count) && (count < 0 || std::floor(count) != count)) {
             throw std::logic_error("Non-integer model count");
         }
+        return count;
+    }
+    uint64_t satcount(const dd_t& x) { return satcount(x, vars); }
+    uint64_t satcount(const dd_t& x, size_t count_vars) {
+        const double count = model_count_as_double(x, count_vars);
+        if (!std::isfinite(count) || count >= 0x1p64) return std::numeric_limits<uint64_t>::max();
         return static_cast<uint64_t>(count);
+    }
+    std::string satcount_decimal(const dd_t& x) { return satcount_decimal(x, vars); }
+    std::string satcount_decimal(const dd_t& x, size_t count_vars) {
+        const double count = model_count_as_double(x, count_vars);
+        if (!std::isfinite(count)) throw std::overflow_error("Model count exceeds double range");
+        if (count < 0x1p64) return std::to_string(static_cast<uint64_t>(count));
+        std::ostringstream decimal;
+        decimal.imbue(std::locale::classic());
+        decimal << std::fixed << std::setprecision(0) << count;
+        return decimal.str();
     }
 
     std::vector<std::pair<int, char>> pickcube(dd_t x) {

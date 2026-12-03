@@ -199,7 +199,7 @@ static Program imported_apply(const std::string& origin, Id variables, Operation
 {
     auto graphs=read_graph_pair(origin);
     auto levels=lib_bdd::remap_vars(graphs);
-    if (levels.size()!=variables || !variables || variables>72)
+    if (levels.size()!=variables || !variables || variables>224)
         throw std::runtime_error("unsupported Apply variable width");
     const Id fields=(variables+7)/8;
     CubeInputs builder(fields);
@@ -207,6 +207,7 @@ static Program imported_apply(const std::string& origin, Id variables, Operation
     Program p{fields,256,{},{},{}};
     p.scale=variables;
     p.imported_apply=true;
+    p.count_large=variables>72;
     p.count_shift=8*fields-variables;
     p.initial_nodes=std::move(builder.nodes);
     p.initial_edges=std::move(builder.edges);
@@ -219,7 +220,7 @@ static Program relation(const std::string& origin, bool next, bool fused)
 {
     auto graphs=read_graph_pair(origin);
     auto levels=lib_bdd::remap_vars(graphs);
-    if (levels.empty() || levels.size()%2 || levels.size()>=MaxFields) throw std::runtime_error("invalid relational variables");
+    if (levels.empty() || levels.size()%2 || levels.size()>MaxFields) throw std::runtime_error("invalid relational variables");
     Recorder rec(levels.size());
     Id fields=levels.size();
     auto rel=rec.input(reconstruct_binary(rec.graph,graphs[0],levels));
@@ -238,7 +239,9 @@ static Program relation(const std::string& origin, bool next, bool fused)
     auto selected=fused ? rec.submit(Fused,states,rel,next?0:1)
                        : rec.exists(states&rel,[&](int v){return v%2==(next?0:1);});
     if (next) selected=rename(selected,1);
-    return rec.program(selected,fields/2,fields/2);
+    auto program=rec.program(selected,fields/2,fields/2);
+    program.count_large=fields>=128;
+    return program;
 }
 
 static Program long_session()

@@ -1,4 +1,5 @@
 #include "scale_types.h"
+#include "model_count.h"
 
 using Word = unsigned long long;
 
@@ -173,12 +174,12 @@ extern "C" __global__ void switch_fields(const SwitchInput* input, unsigned size
 }
 
 extern "C" __global__ void count_product(const unsigned char* reachable, const unsigned char* disabled,
-                                          unsigned size, Word* counts)
+                                          unsigned size, ModelCount* counts)
 {
-    Word a=1,b=1;
+    ModelCount a{{1}},b{{1}};
     for (unsigned i=0; i<size; ++i) {
-        a*=__popc(reachable[i]);
-        b*=__popc(disabled[i]);
+        a=a.times(__popc(reachable[i]));
+        b=b.times(__popc(disabled[i]));
     }
     counts[0]=a;
     counts[1]=b;
