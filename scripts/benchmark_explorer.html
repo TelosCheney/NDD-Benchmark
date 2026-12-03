@@ -202,7 +202,9 @@ const get = id => document.getElementById(id);
 const data = JSON.parse(get("benchmark-data").textContent);
 const names = Object.keys(data.backends);
 const ndd = names.filter(name => data.backends[name].focus);
-const presets = { default: [...ndd, "CUDD", "Sylvan", "OxiDD-BDD"], ndd, all: names };
+const overlays = names.filter(name => data.backends[name].metric);
+const presets = { default: [...ndd, ...overlays, ...["CUDD", "Sylvan", "OxiDD-BDD"].filter(name => names.includes(name))],
+  ndd: [...ndd, ...overlays], all: names };
 const units = { time_sec: "s", wall_sec: "s", max_rss_kb: "MiB", nodes_created: "nodes", nodes_alive: "nodes" };
 const shortMetrics = { nodes_created: "Nodes created", nodes_alive: "Resident nodes" };
 const selectors = Object.fromEntries(["workload", "operation", "metric", "point"].map(id => [id, get(id)]));
@@ -228,6 +230,7 @@ function options(select, entries, value) {
 function task() { return data.tasks[selectors.workload.value]; }
 function points() { return task().series[selectors.operation.value]; }
 function metric() { return selectors.metric.value; }
+function availableOnMetric(name) { return !data.backends[name].metric || data.backends[name].metric === metric(); }
 function isNodes() { return units[metric()] === "nodes"; }
 function logAxis() { return document.querySelector('input[name="scale"]:checked').value === "log"; }
 function metricLabel() {
@@ -265,6 +268,7 @@ function updatePlot(animate = false) {
   for (const [name, input] of checks) {
     const label = get("name-" + name);
     label.textContent = labelFor(name);
+    input.parentElement.hidden = !availableOnMetric(name);
     input.checked = visible.has(name);
   }
   for (const button of document.querySelectorAll("[data-preset]")) {
@@ -276,7 +280,7 @@ function updatePlot(animate = false) {
 }
 
 function measurement(entry) {
-  const value = entry[metric()];
+  const value = entry?.[metric()];
   if (value === undefined) return null;
   return isNodes() ? { value: value[0] + value[1], partial: value[2] } : { value, partial: false };
 }
@@ -299,7 +303,7 @@ function renderDetails() {
   get("value-header").textContent = isNodes() ? "Node count" : metricLabel();
   get("extra-header").textContent = nodeMetric ? "NDD node composition" : "Relative to NDD";
   const rows = [];
-  for (const name of names.filter(name => visible.has(name))) {
+  for (const name of names.filter(name => visible.has(name) && availableOnMetric(name))) {
     const entry = entries[name];
     const measurementAtPoint = measurement(entry);
     const row = document.createElement("tr");
@@ -315,7 +319,7 @@ function renderDetails() {
     if (value !== undefined) display.title = String(value);
     const extra = cell(row, "td", "");
     if (value === undefined) {
-      extra.textContent = entry.status || (nodeMetric ? "Counter unavailable" : "Measurement unavailable");
+      extra.textContent = entry?.status || (nodeMetric ? "Counter unavailable" : "Measurement unavailable");
       extra.className = "unavailable";
     } else if (nodeMetric && measurementAtPoint.partial) {
       extra.textContent = "Partial count";
@@ -461,7 +465,7 @@ function layout() {
     .filter(canPlot).map(entry => entry.value);
   const { domain, ticks } = yTicks(visibleValues, log);
   const xValues = samples.map(point => task().geometric ? Math.log2(point.size) : point.size);
-  const xPadding = (xValues.at(-1) - xValues[0]) * .035;
+  const xPadding = (xValues.at(-1) - xValues[0]) * .035 || 1;
   const box = { left: width < 470 ? 54 : 67, right: width - 15, top: 24, bottom: height - 52 };
   const xs = xValues.map(x => box.left + (box.right - box.left) *
     (x - xValues[0] + xPadding) / (xValues.at(-1) - xValues[0] + 2 * xPadding));

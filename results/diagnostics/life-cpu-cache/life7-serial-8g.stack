@@ -1,0 +1,51 @@
+2026-12-03 15:11:30
+Full thread dump OpenJDK 64-Bit Server VM (17.0.11+9-Ubuntu-1 mixed mode, sharing):
+
+Threads class SMR info:
+_java_thread_list=0x0000797a38000c40, length=12, elements={
+0x00005b0870e64b60, 0x00005b0870e9f9e0, 0x00005b0870ea0e10, 0x00005b0870eaae20,
+0x00005b0870eac1c0, 0x00005b0870ead5c0, 0x00005b0870eaef60, 0x00005b0870eb0480,
+0x00005b0870eb18e0, 0x00005b0870f2d840, 0x00005b0870f30b60, 0x0000797a38000f90
+}
+
+"main" #1 prio=5 os_prio=0 cpu=78901.90ms elapsed=83.17s tid=0x00005b0870e64b60 nid=0x29f2 runnable  [0x00007ffef4513000]
+   java.lang.Thread.State: RUNNABLE
+	at org.ants.jndd.diagram.NodeTable$UniqueTable.lookup(NodeTable.java:689)
+	at org.ants.jndd.diagram.NodeTable.mk(NodeTable.java:342)
+	at org.ants.jndd.diagram.NDD.mergeRunsAndMk(NDD.java:849)
+	at org.ants.jndd.diagram.NDD.flushQsortMerge(NDD.java:802)
+	at org.ants.jndd.diagram.NDD.edgeFlush(NDD.java:784)
+	at org.ants.jndd.diagram.NDD.andRec(NDD.java:1035)
+	at org.ants.jndd.diagram.NDD.andRec(NDD.java:1016)
+	at org.ants.jndd.diagram.NDD.andRec(NDD.java:1016)
+	at org.ants.jndd.diagram.NDD.andRec(NDD.java:1030)
+	at org.ants.jndd.diagram.NDD.andRec(NDD.java:1016)
+	at org.ants.jndd.diagram.NDD.andRec(NDD.java:1030)
+	at org.ants.jndd.diagram.NDD.andRec(NDD.java:1016)
+	at org.ants.jndd.diagram.NDD.andRec(NDD.java:1030)
+	at org.ants.jndd.diagram.NDD.andRec(NDD.java:1016)
+	at org.ants.jndd.diagram.NDD.andRec(NDD.java:1030)
+	at org.ants.jndd.diagram.NDD.andRec(NDD.java:1016)
+	at org.ants.jndd.diagram.NDD.andRec(NDD.java:1016)
+	at org.ants.jndd.diagram.NDD.andRec(NDD.java:1030)
+	at org.ants.jndd.diagram.NDD.andRec(NDD.java:1030)
+	at org.ants.jndd.diagram.NDD.andRec(NDD.java:1030)
+	at org.ants.jndd.diagram.NDD.andRec(NDD.java:1030)
+	at org.ants.jndd.diagram.NDD.andRec(NDD.java:1030)
+	at org.ants.jndd.diagram.NDD.andRec(NDD.java:1030)
+	at org.ants.jndd.diagram.NDD.andRec(NDD.java:1030)
+	at org.ants.jndd.diagram.NDD.andRec(NDD.java:1030)
+	at org.ants.jndd.diagram.NDD.andRec(NDD.java:1030)
+	at org.ants.jndd.diagram.NDD.andRec(NDD.java:1030)
+	at org.ants.jndd.diagram.NDD.andRec(NDD.java:1030)
+	at org.ants.jndd.diagram.NDD.andRec(NDD.java:1030)
+	at org.ants.jndd.diagram.NDD.andRec(NDD.java:1030)
+	at org.ants.jndd.diagram.NDD.andRec(NDD.java:1030)
+	at org.ants.jndd.diagram.NDD.andRec(NDD.java:1030)
+	at org.ants.jndd.diagram.NDD.andRec(NDD.java:1030)
+	at org.ants.jndd.diagram.NDD.andRec(NDD.java:1030)
+	at org.ants.jndd.diagram.NDD.andRec(NDD.java:1030)
+	at org.ants.jndd.diagram.NDD.andRec(NDD.java:1030)
+	at org.ants.jndd.diagram.NDD.andRec(NDD.java:1030)
+	at org.ants.jndd.diagram.NDD.and(NDD.java:985)
+	at SoABackend.and(SoABackend.java:20)

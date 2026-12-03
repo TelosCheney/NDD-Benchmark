@@ -12,6 +12,7 @@ public final class ParallelNddBackend implements JavaBackend {
         nativeIte = !"scalar".equals(System.getenv("NDD_BENCH_PARALLEL_ITE"));
         int workers = Integer.parseInt(System.getenv("NDD_BENCH_WORKERS"));
         int gcInterval = Integer.parseInt(System.getenv().getOrDefault("NDD_BENCH_PARALLEL_GC_INTERVAL", "128"));
+        int cacheEntries = Integer.parseInt(System.getenv().getOrDefault("NDD_BENCH_PARALLEL_CACHE_ENTRIES", "262144"));
         ParallelNDD.Backend labels = ParallelNDD.Backend.valueOf(
                 System.getenv().getOrDefault("NDD_BENCH_PARALLEL_LABELS", "BDD"));
         ParallelNDD.Field[] fields = new ParallelNDD.Field[(variables + width - 1) / width];
@@ -19,7 +20,7 @@ public final class ParallelNddBackend implements JavaBackend {
             fields[i] = new ParallelNDD.Field(Math.min(width, variables - i * width), labels);
         }
         ParallelNDDConfig config = new ParallelNDDConfig(workers, (long) memoryMiB << 20,
-                262144, 4, 2, 4, gcInterval, true, false, true, true);
+                cacheEntries, 4, 2, 4, gcInterval, true, false, true, true);
         engine = new ParallelNDD(config, fields);
     }
 

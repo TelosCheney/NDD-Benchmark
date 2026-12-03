@@ -1,53 +1,67 @@
-# NDD scaling results
+# Benchmark figures
 
-[Offline explorer](explorer.html) · [Raw measurements](metrics.csv) · [Comparison CSV](comparison.csv) · [Run manifest](run.json)
+[Interactive explorer](explorer.html) · [Raw measurements](metrics.csv) · [Run configuration](run.json) · [English README](../README.md) · [中文说明](../README.zh-CN.md)
 
-Figures use medians of successful cold processes. Device memory is explicitly reserved GPU memory. Host RSS is a separate measurement. Failures appear in the CSV and explorer.
+NDD-Parallel uses 6 workers. Runtime is cold process wall time. Each plotted point is the median of successful runs. Peak RSS includes initialization and result validation. The dashed GPU line on both memory figures shows the device reservation in MiB.
+
+The node figures show cumulative creation and end-of-run residency. Dark bars show label BDDs and light bars show outer NDD nodes. GPU labels are inline. The GPU N-Queens 14 creation count sums its 14 partitions and its residency is measured after the last partition.
+
+[Comparison CSV](comparison.csv) · [CPU cache diagnosis](diagnostics/life-cpu-cache/README.md)
+
+[N-Queens](#nqueens) · [Tic-Tac-Toe](#tic-tac-toe) · [Game of Life](#game-of-life)
+
+| Workload | Axis | Instances | NDD at first and last instance |
+| --- | --- | --- | --- |
+| N-Queens | Board size (N) | 8, 9, 10, 11, 12, 13, 14 | 0.1 s–145 s |
+| Tic-Tac-Toe | Unfixed cells / crosses | 54, 56, 58, 60, 62, 64, 64 / 22 X | 0.216 s–103 s |
+| Game of Life | Grid dimensions | 4×4, 5×4, 6×4, 7×4 | 1.61 s–18.7 s |
 
 ## N-Queens
 
-[Measurements](nqueens/metrics.csv)
+[Raw measurements](nqueens/metrics.csv)
 
-![Cold process wall time (s)](nqueens/figures/wall-time.png)
+![N-Queens Runtime](nqueens/figures/nqueens_time_sec.png)
 
-![Cold process wall time (s)](nqueens/figures/wall-time-log.png)
+![N-Queens Runtime (log scale)](nqueens/figures/nqueens_time_sec_log.png)
 
-![Peak host RSS (MiB)](nqueens/figures/host-rss.png)
+![N-Queens Peak RSS and GPU VRAM](nqueens/figures/nqueens_max_rss_kb.png)
 
-![Peak host RSS (MiB)](nqueens/figures/host-rss-log.png)
+![N-Queens Peak RSS and GPU VRAM (log scale)](nqueens/figures/nqueens_max_rss_kb_log.png)
 
-![GPU device reservation (MiB)](nqueens/figures/device-memory.png)
+![N-Queens Nodes created](nqueens/figures/nqueens_nodes_created.png)
 
-![Speedup over serial NDD (×)](nqueens/figures/speedup.png)
+![N-Queens Nodes alive](nqueens/figures/nqueens_nodes_alive.png)
+
 
 ## Tic-Tac-Toe
 
-[Measurements](tic-tac-toe/metrics.csv)
+[Raw measurements](tic-tac-toe/metrics.csv)
 
-![Cold process wall time (s)](tic-tac-toe/figures/wall-time.png)
+![Tic-Tac-Toe Runtime](tic-tac-toe/figures/tic-tac-toe_time_sec.png)
 
-![Cold process wall time (s)](tic-tac-toe/figures/wall-time-log.png)
+![Tic-Tac-Toe Runtime (log scale)](tic-tac-toe/figures/tic-tac-toe_time_sec_log.png)
 
-![Peak host RSS (MiB)](tic-tac-toe/figures/host-rss.png)
+![Tic-Tac-Toe Peak RSS and GPU VRAM](tic-tac-toe/figures/tic-tac-toe_max_rss_kb.png)
 
-![Peak host RSS (MiB)](tic-tac-toe/figures/host-rss-log.png)
+![Tic-Tac-Toe Peak RSS and GPU VRAM (log scale)](tic-tac-toe/figures/tic-tac-toe_max_rss_kb_log.png)
 
-![GPU device reservation (MiB)](tic-tac-toe/figures/device-memory.png)
+![Tic-Tac-Toe Nodes created](tic-tac-toe/figures/tic-tac-toe_nodes_created.png)
 
-![Speedup over serial NDD (×)](tic-tac-toe/figures/speedup.png)
+![Tic-Tac-Toe Nodes alive](tic-tac-toe/figures/tic-tac-toe_nodes_alive.png)
+
 
 ## Game of Life
 
-[Measurements](game-of-life/metrics.csv)
+[Raw measurements](game-of-life/metrics.csv)
 
-![Cold process wall time (s)](game-of-life/figures/wall-time.png)
+![Game of Life Runtime](game-of-life/figures/game-of-life_time_sec.png)
 
-![Cold process wall time (s)](game-of-life/figures/wall-time-log.png)
+![Game of Life Runtime (log scale)](game-of-life/figures/game-of-life_time_sec_log.png)
 
-![Peak host RSS (MiB)](game-of-life/figures/host-rss.png)
+![Game of Life Peak RSS and GPU VRAM](game-of-life/figures/game-of-life_max_rss_kb.png)
 
-![Peak host RSS (MiB)](game-of-life/figures/host-rss-log.png)
+![Game of Life Peak RSS and GPU VRAM (log scale)](game-of-life/figures/game-of-life_max_rss_kb_log.png)
 
-![GPU device reservation (MiB)](game-of-life/figures/device-memory.png)
+![Game of Life Nodes created](game-of-life/figures/game-of-life_nodes_created.png)
 
-![Speedup over serial NDD (×)](game-of-life/figures/speedup.png)
+![Game of Life Nodes alive](game-of-life/figures/game-of-life_nodes_alive.png)

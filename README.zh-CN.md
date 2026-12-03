@@ -19,21 +19,22 @@
 | 任务 | 规模 | 编码及输入 |
 | --- | --- | --- |
 | [N-Queens](benchmarks/nqueens/) | N=8–14 | 统计互不攻击的皇后摆法。CPU 使用按行独热编码。GPU 使用紧凑二进制列编码，N=14 按第一行分区。 |
-| [Tic-Tac-Toe](benchmarks/tic-tac-toe/) | 54–64 个自由格，步长 2 | 在 4×4×4 棋盘上统计恰有 21 个 X 且没有同色胜线的终局。各实现使用相同固定格和局部性胜线顺序，GPU 用四位字段，CPU 用八位字段。 |
+| [Tic-Tac-Toe](benchmarks/tic-tac-toe/) | 21 个 X、54–64 个自由格（步长 2），另加全开放的 22 个 X | 在 4×4×4 棋盘上统计恰有指定数量的 X 且没有同色胜线的终局。各实现使用相同固定格和局部性胜线顺序，GPU 用四位字段，CPU 用八位字段。 |
 | [Game of Life](benchmarks/game-of-life/) | 4×4–7×4 | 统计没有前驱的后态。各实现采用一位字段、原变量及量化顺序，无对称性限制。 |
 
 ## 结果和测量口径
 
-每条记录对应一次独立冷进程。墙钟包含进程启动、构图或导入、求解、计数和清理。GPU 按任务选用前期实测表现较好的配置。N-Queens 和井字棋的 CPU、GPU 编码不同，结果反映各自实际配置的整场表现。主机峰值 RSS 与 GPU 显式显存预留分别作图。超时、容量失败和解数不符都写入原始 CSV。 [逐档对比](results/comparison.csv)
+每条记录对应一次独立冷进程。墙钟包含进程启动、构图或导入、求解、计数和清理。GPU 按任务选用前期实测表现较好的配置。N-Queens 和井字棋的 CPU、GPU 编码不同，结果反映各自实际配置的整场表现。两张峰值 RSS 图均用同一 MiB 纵轴叠加 GPU 显存预留虚线。 [逐档对比](results/comparison.csv)
 
 | 实例 | 串行 NDD | 六 worker CPU | GPU | 解数 |
 | --- | ---: | ---: | ---: | ---: |
 | N-Queens 14 | 145.203 s | 44.322 s | 2.703 s | 365,596 |
-| Tic-Tac-Toe 64 | 11.091 s | 6.413 s | 0.552 s | 136,288 |
-| Game of Life 6×4 | 10.264 s | 11.915 s | 0.433 s | 0 |
-| Game of Life 7×4 | 300 s 超时 | 300 s 超时 | 0.629 s | 0（GPU） |
+| Tic-Tac-Toe 64 格，21 个 X | 11.091 s | 6.413 s | 0.552 s | 136,288 |
+| Tic-Tac-Toe 64 格，22 个 X | 102.539 s | 36.600 s | 1.823 s | 9,734,400 |
+| Game of Life 6×4 | 8.119 s | 10.099 s | 0.393 s | 0 |
+| Game of Life 7×4 | 18.654 s | 18.483 s | 0.617 s | 0 |
 
-首轮每个配置测一次，共 51 条记录，49 条通过解数校验。Life 7×4 的 GPU 配置扩大了临时队列，与 4×4–6×4 使用相同协作调度。两种 CPU 实现均达到 300 s 限时。 [Life 逐档数据](results/game-of-life/metrics.csv)
+Life 各配置测三次独立冷进程。扩大 CPU 算子缓存后，两种实现均在原 2 GiB 预算内完成 7×4。NDD-Parallel 仍启动六个 worker，Life 的单比特 Apply 和 EXISTS 快路径在调用线程执行。N-Queens 和原有井字棋档位沿用首轮实测。新增的 22-X 档扩大了管理器预算，每种后端测一次冷进程。 [Life CPU 排查](results/diagnostics/life-cpu-cache/README.md) · [测量来源](results/run.json)
 
 ## 运行方法
 
@@ -45,7 +46,7 @@ python3 scripts/run_ndd_scaling.py --build --output .build/ndd-scaling/reproduct
 python3 scripts/publish_ndd_scaling.py .build/ndd-scaling/reproduction --output .build/ndd-scaling/gallery
 ```
 
-追加 `--repeats 5` 可重复采样。用 `--benchmark nqueens --instance 8 14` 可单独验证两个规模。已完成构建时，可用 `--prepared .build/ndd-performance` 复用 CPU 构建树和现有 CUDA 镜像。
+追加 `--repeats 5` 可重复采样。用 `--benchmark nqueens --instance 8 14` 可单独验证两个规模，用 `--instance 64-X22` 可复测新增井字棋档。已完成构建时，可用 `--prepared .build/ndd-performance` 复用 CPU 构建树和现有 CUDA 镜像。
 
 ## 仓库结构
 

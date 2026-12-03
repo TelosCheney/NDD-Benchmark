@@ -1,0 +1,8 @@
+implementation,memory_limit_mib,operation_cache_entries,periodic_gc_operations,status,wall_sec,peak_rss_kib,count,stdout
+serial,2048,131072,,timeout,300.001,,,life7-serial-original.out
+parallel,2048,262144,128,timeout,300.004,,,life7-parallel-original.out
+serial,8192,131072,,timeout,125.001,,,life7-serial-8g.out
+parallel,8192,262144,128,timeout,125.182,,,life7-parallel-8g.out
+serial,2048,2097152,,ok,22.487,2072148,0,life7-serial-cache21.out
+parallel,2048,4194304,128,ok,22.419,1469728,0,life7-parallel-cache22.out
+parallel,4096,4194304,1024,ok,24.522,1912228,0,life7-parallel-4g-cache22.out

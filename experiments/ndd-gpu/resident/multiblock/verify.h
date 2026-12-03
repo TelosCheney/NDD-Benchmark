@@ -429,7 +429,7 @@ static void verify_cube(Engine& e, const Program& p)
     checked(cuMemcpyDtoH(models.data(),models_d,models.size()*sizeof(Word)));
     auto lines=winning_lines();
     auto accepts=[&](Id prefix, Word assignment) {
-        if ((assignment&p.pinned_cells)||__builtin_popcountll(assignment)!=21) return false;
+        if ((assignment&p.pinned_cells)||Id(__builtin_popcountll(assignment))!=p.cube_crosses) return false;
         for (Id i=0; i<prefix; ++i) {
             unsigned xs=0;
             for (Id cell:lines[i]) xs+=(assignment>>cell)&1;
@@ -448,7 +448,7 @@ static void verify_cube(Engine& e, const Program& p)
     for (Id trial=0; trial<256; ++trial) {
         std::shuffle(free.begin(),free.end(),random);
         Word assignment=0;
-        for (Id i=0; i<21; ++i) assignment|=1ull<<free[i];
+        for (Id i=0; i<p.cube_crosses; ++i) assignment|=1ull<<free[i];
         samples.push_back(assignment);
     }
     Id length=samples.size();

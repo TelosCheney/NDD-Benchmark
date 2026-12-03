@@ -5,7 +5,7 @@
   "bdd package": {
     "name": "Java",
     "type": "BDD/NDD",
-    "init time (ms)": 25.0088,
+    "init time (ms)": 52.7443,
     "memory (MiB)": 2048,
     "variables": 82
   },
@@ -19,3 +19,30 @@
     "variables[next]": 28,
 
     "reachable": {
+      "time (ms)": 18156.3,
+      "time[apply] (ms)": 3092.04,
+      "time[exists] (ms)": 14661.9
+    },
+    "unreachable": {
+      "time (ms)": 158.103
+    },
+    "satcount": {
+      "result": 0,
+      "time (ms)": 0.056368
+    },
+    "total time (ms)": 18314.4
+  },
+
+  "resource usage": {
+    "stime (ms)": 10862,
+    "utime (ms)": 24192,
+    "CPU (%)": 191,
+    "maximum resident set size (MiB)": 1436,
+    "minor page faults": 458505,
+    "major page faults": 0,
+    "block input operations": 0,
+    "block output operations": 8,
+    "voluntary context switches": 99370,
+    "involuntary context switches": 133
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "debug_mode": false,
+  "statistics": false,
+
+  "bdd package": {
+    "name": "Java",
+    "type": "BDD/NDD",
+    "init time (ms)": 93.1251,
+    "memory (MiB)": 2048,
+    "variables": 72
+  },
+
+  "benchmark": {
+    "name": "game-of-life",
+    "rows": 6,
+    "cols": 4,
+    "symmetry": "None",
+    "variables[prev]": 48,
+    "variables[next]": 24,
+
+    "reachable": {
+      "time (ms)": 8215.24,
+      "time[apply] (ms)": 313.24,
+      "time[exists] (ms)": 7717.42
+    },
+    "unreachable": {
+      "time (ms)": 0.178591
+    },
+    "satcount": {
+      "result": 0,
+      "time (ms)": 0.018985
+    },
+    "total time (ms)": 8215.44
+  },
+
+  "resource usage": {
+    "stime (ms)": 342,
+    "utime (ms)": 7720,
+    "CPU (%)": 98,
+    "maximum resident set size (MiB)": 1475,
+    "minor page faults": 323511,
+    "major page faults": 0,
+    "block input operations": 0,
+    "block output operations": 8,
+    "voluntary context switches": 360,
+    "involuntary context switches": 66
+  }
+}

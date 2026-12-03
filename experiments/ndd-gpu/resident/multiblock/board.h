@@ -77,7 +77,7 @@ static Program packed_program(CubeInputs& graph, Id fields, Id scale)
     return p;
 }
 
-static Program cube(Id scale, const std::string& pins, Id width=8)
+static Program cube(Id scale, const std::string& pins, Id width, Id crosses)
 {
     Id fields=64/width, domain=1u<<width;
     std::array<Id,16> pinned{};
@@ -94,11 +94,11 @@ static Program cube(Id scale, const std::string& pins, Id width=8)
     }
     if (seen!=64-scale) throw std::runtime_error("pinned-cell count differs from the selected scale");
     CubeInputs graph(fields,width);
-    std::array<Id,22> cardinality{};
+    std::vector<Id> cardinality(crosses+1);
     cardinality[0]=1;
     for (Id f=fields; f-- >0;) {
         auto children=cardinality;
-        for (Id count=0; count<=21; ++count) {
+        for (Id count=0; count<=crosses; ++count) {
             std::array<Id,256> target{};
             for (Id v=0; v<domain; ++v) {
                 Id weight=__builtin_popcount(v);
@@ -107,7 +107,7 @@ static Program cube(Id scale, const std::string& pins, Id width=8)
             cardinality[count]=graph.node(f,target);
         }
     }
-    graph.roots.push_back(cardinality[21]);
+    graph.roots.push_back(cardinality[crosses]);
     for (const auto& line:winning_lines()) {
         std::array<Id,16> cells{};
         for (Id pos:line) cells[pos/width]|=1u<<(pos%width);
@@ -129,6 +129,7 @@ static Program cube(Id scale, const std::string& pins, Id width=8)
     }
     auto p=packed_program(graph,fields,scale);
     p.pinned_cells=pinned_cells;
+    p.cube_crosses=crosses;
     return p;
 }
 

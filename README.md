@@ -19,21 +19,22 @@ The `ndd-performance` branch compares serial NDD, six-worker CPU NDD and residen
 | Workload | Scales | Encoding and input |
 | --- | --- | --- |
 | [N-Queens](benchmarks/nqueens/) | N=8–14 | Count nonattacking placements. The CPU entries use one-hot rows. CUDA uses compact binary columns and partitions N=14 by the first row. |
-| [Tic-Tac-Toe](benchmarks/tic-tac-toe/) | 54–64 unpinned cells, step 2 | Count boards with exactly 21 X cells and no monochromatic winning line on a 4×4×4 board. The pinned cells and localized line order are shared. CUDA uses four-bit fields and the CPU entries use eight-bit fields. |
+| [Tic-Tac-Toe](benchmarks/tic-tac-toe/) | 54–64 unpinned cells with 21 X marks, plus 64 cells with 22 X marks | Count boards with the specified number of X marks and no monochromatic winning line on a 4×4×4 board. The pinned cells and localized line order are shared. CUDA uses four-bit fields and the CPU entries use eight-bit fields. |
 | [Game of Life](benchmarks/game-of-life/) | 4×4–7×4 | Count states with no predecessor. All implementations use one-bit fields, the original variable and quantification order, and no symmetry reduction. |
 
 ## Measurement
 
-Every row represents a fresh process. Cold wall time covers input construction, initialization, solving, counting and cleanup. The selected CUDA paths reflect the earlier workload-specific measurements. The matrix measures practical configurations, with different field encodings for the CPU and GPU N-Queens and Tic-Tac-Toe entries. Host RSS and device reservation are reported separately. Answer mismatches, timeouts and capacity failures are retained in the raw CSV. [Comparison table](results/comparison.csv)
+Every row represents a fresh process. Cold wall time covers input construction, initialization, solving, counting and cleanup. The selected CUDA paths reflect the earlier workload-specific measurements. The matrix measures practical configurations, with different field encodings for CPU and GPU N-Queens and Tic-Tac-Toe. Both RSS figures overlay GPU VRAM reservation as a dashed line on the same MiB axis. [Comparison table](results/comparison.csv)
 
 | Instance | Serial NDD | Six-worker CPU | GPU | Count |
 | --- | ---: | ---: | ---: | ---: |
 | N-Queens 14 | 145.203 s | 44.322 s | 2.703 s | 365,596 |
-| Tic-Tac-Toe 64 | 11.091 s | 6.413 s | 0.552 s | 136,288 |
-| Game of Life 6×4 | 10.264 s | 11.915 s | 0.433 s | 0 |
-| Game of Life 7×4 | 300 s timeout | 300 s timeout | 0.629 s | 0 (GPU) |
+| Tic-Tac-Toe 64 cells, 21 X | 11.091 s | 6.413 s | 0.552 s | 136,288 |
+| Tic-Tac-Toe 64 cells, 22 X | 102.539 s | 36.600 s | 1.823 s | 9,734,400 |
+| Game of Life 6×4 | 8.119 s | 10.099 s | 0.393 s | 0 |
+| Game of Life 7×4 | 18.654 s | 18.483 s | 0.617 s | 0 |
 
-The initial release contains one observation per configuration. Of the 51 runs, 49 passed the count check. Life 7×4 uses larger CUDA work queues with the same cooperative schedule as the smaller grids. Both CPU configurations reached the 300 s limit on that grid. [Life measurements](results/game-of-life/metrics.csv)
+Life uses three cold processes per configuration. The larger CPU operation caches resolve the original 7×4 timeout at the original 2 GiB budget. NDD-Parallel still starts six workers, and the one-bit Apply and EXISTS fast path runs on the caller. N-Queens and the earlier Tic-Tac-Toe points retain their original observations. The new 22-X Tic-Tac-Toe point uses larger manager budgets and one cold process per backend. [Life CPU diagnosis](results/diagnostics/life-cpu-cache/README.md) · [Run provenance](results/run.json)
 
 ## Reproduce
 
@@ -45,7 +46,7 @@ python3 scripts/run_ndd_scaling.py --build --output .build/ndd-scaling/reproduct
 python3 scripts/publish_ndd_scaling.py .build/ndd-scaling/reproduction --output .build/ndd-scaling/gallery
 ```
 
-Use `--repeats 5` for repeated measurements, or `--benchmark nqueens --instance 8 14` to select a subset. With an existing prepared tree, use `--prepared .build/ndd-performance` and the same CUDA build.
+Use `--repeats 5` for repeated measurements, `--benchmark nqueens --instance 8 14` for two board sizes, or `--instance 64-X22` for the new Tic-Tac-Toe point. With an existing prepared tree, use `--prepared .build/ndd-performance` and the same CUDA build.
 
 ## Repository layout
 

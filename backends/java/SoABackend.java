@@ -8,7 +8,9 @@ public final class SoABackend implements JavaBackend {
 
     public SoABackend(int variables, int width, int memoryMiB) {
         this.width = width;
-        NDD.initNDD(100_000_000, Math.max(100_000, variables * 32), 100_000);
+        int nodeLimit = Integer.parseInt(System.getenv().getOrDefault("NDD_BENCH_SERIAL_NODES", "100000000"));
+        int cacheEntries = Integer.parseInt(System.getenv().getOrDefault("NDD_BENCH_SERIAL_CACHE_ENTRIES", "131072"));
+        NDD.initNDD(nodeLimit, cacheEntries, Math.max(100_000, variables * 32), 100_000);
         for (int i = 0; i < variables; i += width) NDD.declareField(Math.min(width, variables - i));
         NDD.generateFields();
     }

@@ -5,7 +5,7 @@
   "bdd package": {
     "name": "Java",
     "type": "BDD/NDD",
-    "init time (ms)": 22.387,
+    "init time (ms)": 53.6696,
     "memory (MiB)": 2048,
     "variables": 62
   },
@@ -19,30 +19,30 @@
     "variables[next]": 20,
 
     "reachable": {
-      "time (ms)": 4794.04,
-      "time[apply] (ms)": 310.719,
-      "time[exists] (ms)": 2870.25
+      "time (ms)": 4261.66,
+      "time[apply] (ms)": 1235.23,
+      "time[exists] (ms)": 2840.25
     },
     "unreachable": {
-      "time (ms)": 0.017545
+      "time (ms)": 0.024779
     },
     "satcount": {
       "result": 0,
-      "time (ms)": 0.042441
+      "time (ms)": 0.045495
     },
-    "total time (ms)": 4794.1
+    "total time (ms)": 4261.73
   },
 
   "resource usage": {
-    "stime (ms)": 3726,
-    "utime (ms)": 5990,
-    "CPU (%)": 202,
-    "maximum resident set size (MiB)": 438,
-    "minor page faults": 228435,
+    "stime (ms)": 2429,
+    "utime (ms)": 5804,
+    "CPU (%)": 192,
+    "maximum resident set size (MiB)": 557,
+    "minor page faults": 228367,
     "major page faults": 0,
     "block input operations": 0,
     "block output operations": 8,
-    "voluntary context switches": 24936,
-    "involuntary context switches": 15
+    "voluntary context switches": 25574,
+    "involuntary context switches": 28
   }
 }

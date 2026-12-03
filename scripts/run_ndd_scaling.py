@@ -13,16 +13,17 @@ import subprocess
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from suite.ndd_scaling import BUILD, CASES, DEFAULT_JAVA, TARGETS, cpu_config, gpu_config, run
+from suite.ndd_scaling import BUILD, CASES, DEFAULT_JAVA, NODE_COUNTERS, TARGETS, cpu_config, gpu_config, node_counters, run
 
+CPU_BUILD = ROOT / '.build/ndd-performance'
 FIELDS = ('benchmark instance implementation repeat workers field_width encoding status detail result expected '
-          'wall_sec time_sec max_rss_kb device_bytes nodes_created setup_ms build_ms apply_ms exist_ms '
-          'count_ms command environment stdout stderr').split()
+          'wall_sec time_sec max_rss_kb device_bytes setup_ms build_ms apply_ms exist_ms '
+          'count_ms command environment stdout stderr').split() + list(NODE_COUNTERS)
 
 
 def prepare(home):
     from suite import build
-    build.BUILD = ROOT / '.build/ndd-performance'
+    build.BUILD = CPU_BUILD
     os.environ['JAVA_HOME'] = str(home)
     os.environ['PATH'] = str(home/'bin') + os.pathsep + os.environ['PATH']
     if not shutil.which('ninja'):
@@ -42,7 +43,7 @@ def main():
     default_home = Path(javac).resolve().parents[1] if javac else DEFAULT_JAVA
     p.add_argument('--java-home', type=Path, default=Path(os.environ.get('JAVA_HOME', default_home)))
     p.add_argument('--build', action='store_true')
-    p.add_argument('--prepared', type=Path, help='Use separate CPU build tree')
+    p.add_argument('--prepared', type=Path, default=CPU_BUILD, help='Use this CPU build tree')
     p.add_argument('--benchmark', nargs='+', choices=CASES, default=list(CASES))
     p.add_argument('--targets', nargs='+', choices=TARGETS, default=TARGETS)
     p.add_argument('--instance', nargs='+')
@@ -51,9 +52,11 @@ def main():
     args = p.parse_args()
     if min(args.repeats,args.timeout)<1:
         p.error('repeats and timeout must be positive')
+    args.java_home = args.java_home.resolve()
+    args.prepared = args.prepared.resolve()
     if args.build:
         prepare(args.java_home)
-        args.prepared = ROOT/'.build/ndd-performance'
+        args.prepared = CPU_BUILD
     out = args.output.resolve()
     out.mkdir(parents=True,exist_ok=True)
     selected = [(task, name, expected) for task in args.benchmark for name, expected in CASES[task].items()
@@ -65,20 +68,23 @@ def main():
     with (out/'metrics.csv').open('w',newline='') as file:
         writer = csv.DictWriter(file, FIELDS, lineterminator='\n')
         writer.writeheader()
+        file.flush()
         for task, instance, expected in selected:
             for repeat in range(1,args.repeats+1):
                 for target in args.targets if repeat%2 else reversed(args.targets):
                     cmd, env, parse, width, encoding = (gpu_config(task,instance) if target=='NDD-GPU' else
                         cpu_config(task,instance,target,args.java_home,args.prepared))
-                    for v in run(cmd,target,int(instance.split('x')[0]),repeat,log_base/task/instance,
+                    for v in run(cmd,target,instance,repeat,log_base/task/instance,
                                  args.timeout,environment=env,parse=parse,expected=expected):
                         wall=v['process_wall_ms']/1000
+                        counts = (node_counters(task, target, (ROOT/v['stdout']).read_text(), (ROOT/v['stderr']).read_text())
+                                  if v['status'] == 'ok' else {})
                         writer.writerow(dict(benchmark=task,instance=instance,implementation=target,repeat=repeat,
                             workers={'NDD':1,'NDD-Parallel':6}.get(target,''),field_width=width,encoding=encoding,
                             status=v['status'],detail=(f"exit={v['returncode']}, gpu_error={v.get('error','')}" if v['status']!='ok' else ''),
                             result=v.get('solutions',''),expected=expected,wall_sec=wall,time_sec=wall,
-                            max_rss_kb=v.get('rss_kib',''),device_bytes=v.get('device_bytes',''),nodes_created=v.get('nodes',''),
-                            environment=json.dumps(env),**{k:v.get(k,'') for k in
+                            max_rss_kb=v.get('rss_kib',''),device_bytes=v.get('device_bytes',''),
+                            environment=json.dumps(env),**counts,**{k:v.get(k,'') for k in
                             ('command','stdout','stderr','setup_ms','build_ms','apply_ms','exist_ms','count_ms')}))
                         file.flush()
                         completed += 1

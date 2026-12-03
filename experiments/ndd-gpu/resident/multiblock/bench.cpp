@@ -106,6 +106,7 @@ struct Program {
     std::vector<WideNode> initial_nodes{};
     std::vector<WideEdge> initial_edges{};
     std::vector<Id> initial_roots{};
+    Id cube_crosses{21};
 
     bool packed() const { return !initial_roots.empty(); }
     Id input_count() const { return packed() ? initial_roots.size()-2 : !binary.empty()?binary.size()-2:inputs.size(); }
@@ -245,6 +246,15 @@ struct Engine {
             host.pending_cap=1u<<10;
             host.batch_cap=1u<<9;
         }
+        if (p.cube_crosses > 21) {
+            // The unpinned 22-cross cube creates about 46M nodes and 84M cached pairs.
+            host.node_cap=1u<<26;
+            host.unique_cap=1u<<27;
+            host.cache_cap=1u<<28;
+            host.queue_cap=1u<<21;
+            host.pending_cap=1u<<23;
+            host.batch_cap=1u<<22;
+        }
         if (options.node_limit) {
             host.node_cap=options.node_limit;
             host.unique_cap=host.node_cap*2;
@@ -277,6 +287,10 @@ struct Engine {
             if (options.group_width) {
                 host_wide.edge_capacity=1u<<(p.domain==16?27:26);
                 host_wide.scratch_capacity=1u<<(p.domain==16?24:25);
+            }
+            if (p.cube_crosses > 21) {
+                host_wide.edge_capacity=320u<<20;
+                host_wide.scratch_capacity=48u<<20;
             }
             planned+=size_t(host_wide.edge_capacity)*element_sizes[5]+size_t(host_wide.scratch_capacity)*element_sizes[4];
             if (element_sizes[6]) {
@@ -657,7 +671,7 @@ int main(int argc, char** argv) try {
     }
     if (argc < 5) throw std::runtime_error("usage: bench CUBIN N|truth|ttt54|ttt62|ttt64 BLOCKS CUTOFF [--verify all|sample] "
                                             "[--diag PATH] [--repeat N] [--threads N] [--bounded] "
-                                            "[--partition-first-row]");
+                                            "[--partition-first-row] [--crosses 22]");
     std::string workload=argv[2];
     bool truth=workload=="truth", ttt=workload.rfind("ttt",0)==0, life_run=workload.rfind("life",0)==0;
     bool apply_run=workload=="apply64", rel=workload=="next"||workload=="prev", stress=workload=="session";
@@ -669,6 +683,7 @@ int main(int argc, char** argv) try {
         throw std::runtime_error("unsupported board size");
     Options options;
     bool partition = false;
+    Id crosses = 21;
     options.blocks = std::stoul(argv[3]);
     options.cutoff = std::stoul(argv[4]);
     for (int i = 5; i < argc; ++i) {
@@ -693,6 +708,11 @@ int main(int argc, char** argv) try {
             if (!options.chain_size) throw std::runtime_error("positive chain size required");
         }
         else if (name == "--pins") options.pins = argv[i];
+        else if (name == "--crosses") {
+            crosses = std::stoul(argv[i]);
+            if (!ttt || n != 64 || crosses != 22)
+                throw std::runtime_error("22 crosses require the unpinned cube");
+        }
         else if (name == "--group-width") {
             options.group_width=std::stoul(argv[i]);
             if (options.group_width!=4 && options.group_width!=8) throw std::runtime_error("expected field width 4 or 8");
@@ -738,7 +758,7 @@ int main(int argc, char** argv) try {
         (options.node_limit && (options.node_limit<2 || options.node_limit>(1u<<27) ||
                                 (options.node_limit&(options.node_limit-1)))))
         throw std::runtime_error("invalid run options");
-    auto p=truth?truth_program():ttt?cube(n,options.pins,options.group_width?options.group_width:8):life_run?life(n):
+    auto p=truth?truth_program():ttt?cube(n,options.pins,options.group_width?options.group_width:8,crosses):life_run?life(n):
         apply_run?imported_or(options.files):stress?long_session():fixture?mixed_fixture(n):rel?relation(options.files,workload=="next",options.fused):
         options.group_width?grouped_queens(options.group_width):queens(n);
     if (rel) n=p.fields/2;
@@ -766,7 +786,8 @@ int main(int argc, char** argv) try {
     } else {
         constexpr Word answers[]{92,352,724,2680,14200,73712,365596};
         constexpr Word cube_answers[]{529,957,5293,13926,56321,136288};
-        Word expected=life_run?0:apply_run?7447876800896896ull:stress?1024:ttt?cube_answers[(n-54)/2]:
+        Word expected=life_run?0:apply_run?7447876800896896ull:stress?1024:ttt?
+            (crosses==22?9734400:cube_answers[(n-54)/2]):
             rel?choose(n,n/2):answers[n-8];
         for (const auto& r : runs)
             if (!r.report.error && (r.report.completed != p.commands.size() ||

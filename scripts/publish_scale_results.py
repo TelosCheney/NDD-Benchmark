@@ -42,6 +42,7 @@ NODE_METRICS = {"nodes_created": "Cumulative nodes created", "nodes_alive": "Man
 NODE_FIELDS = ("nodes_created", "nodes_alive", "ndd_nodes_created", "ndd_nodes_alive",
                "bdd_nodes_created", "bdd_nodes_alive")
 NDD_COLORS = {"NDD": "#005b91", "NDD-Parallel": "#a33661", "NDD-Origin": "#9a5808"}
+NDD_COMPOSITION_NAMES = {"NDD": "NDD", "NDD-Parallel": "Parallel", "NDD-Origin": "Origin", "NDD-GPU": "GPU"}
 REFERENCE_COLOR = "#626d7a"
 MARKERS = dict(zip(MAIN_TARGETS, ("o", "D", "s", "^", "v", ">", "<", "P", "h", "+", "x", "*", "p")))
 REFERENCE_DASHES = ((4, 2), (1, 2), (5, 2, 1, 2), (2, 2))
@@ -60,6 +61,9 @@ def style(backend):
 
 
 def instance_label(task, size, name):
+    if task == "tic-tac-toe" and "-X" in name:
+        cells, crosses = name.split("-X")
+        return f"{cells} / {crosses} X"
     return name.replace("x", "×") if task in GRID_TASKS else str(size)
 
 
@@ -128,7 +132,7 @@ def draw_node_trends(ax, composition, locations, points, metric, geometric_x, us
     ax.set_ylabel("Nodes" + (" (log scale)" if use_log else ""))
 
     position = [math.log2(x) for x in locations] if geometric_x else locations
-    half = 0.32 * min(right - left for left, right in zip(position, position[1:]))
+    half = 0.32 * min((right - left for left, right in zip(position, position[1:])), default=1)
     padding = max(1.14 * half, 0.055 * (position[-1] - position[0]))
     low, high = position[0] - padding, position[-1] + padding
     if geometric_x:
@@ -150,7 +154,7 @@ def draw_node_trends(ax, composition, locations, points, metric, geometric_x, us
                 composition.barh(y, right - left, height=0.65, left=left, color=OUTER_FILL)
                 composition.barh(y, split - left, height=0.65, left=left, color=BDD_FILL)
     composition.set_ylim(len(NDD_COLORS) - 0.5, -0.5)
-    composition.set_yticks(range(len(NDD_COLORS)), ["NDD", "Parallel", "Origin"], fontsize=8)
+    composition.set_yticks(range(len(NDD_COLORS)), [NDD_COMPOSITION_NAMES[name] for name in NDD_COLORS], fontsize=8)
     for label, color in zip(composition.get_yticklabels(), NDD_COLORS.values()):
         label.set_color(color)
     composition.tick_params(axis="y", length=0, pad=6)
@@ -187,7 +191,7 @@ def qualify(rows):
     return plotted, incomplete
 
 
-def draw(task, series, column, title, log, path, *, memoized_origin=False):
+def draw(task, series, column, title, log, path, *, memoized_origin=False, rss_overlay=None):
     xlabel, _, geometric_x = AXES[task]
     is_rss = column == "max_rss_kb"
     is_nodes = column in NODE_METRICS
@@ -213,6 +217,10 @@ def draw(task, series, column, title, log, path, *, memoized_origin=False):
             if memoized_origin and backend == "NDD-Origin":
                 handle.set_label("NDD-Origin (memoized)")
             handles[backend in NDD_COLORS].append(handle)
+    if is_rss and rss_overlay is not None:
+        backend, metric, appearance = rss_overlay
+        if any(not math.isnan(sample_value(group[backend], metric)) for group in groups):
+            handles[False].append(Line2D([0], [0], **appearance))
     for focus, y, cols, font in ((True, 0.913, 3, 9.3), (False, 0.858, 5, 8.3)):
         if handles[focus]:
             fig.legend(handles=handles[focus], ncols=cols, loc="upper center", bbox_to_anchor=(0.5, y),
@@ -258,6 +266,10 @@ def draw(task, series, column, title, log, path, *, memoized_origin=False):
                 values = [sample_value(group[backend], column) / (1024 if is_rss else 1)
                           for _, _, group in points]
                 ax.plot(locations, values, **style(backend))
+            if is_rss and rss_overlay is not None:
+                backend, metric, appearance = rss_overlay
+                ax.plot(locations, [sample_value(group[backend], metric) / 1024 for _, _, group in points],
+                        **appearance)
             unit = "s"
             if log:
                 ax.set_yscale("log")
@@ -279,7 +291,8 @@ def draw(task, series, column, title, log, path, *, memoized_origin=False):
                     ax.yaxis.set_major_formatter(FuncFormatter(lambda value, _, scale=factor: f"{value * scale:g}"))
             if index == 0 or independent_y:
                 metric = "Wall time" if column == "wall_sec" else "Runtime"
-                ax.set_ylabel("Peak RSS (MiB)" if is_rss else f"{metric} ({unit})")
+                rss_label = "Memory (MiB)" if rss_overlay is not None else "Peak RSS (MiB)"
+                ax.set_ylabel(rss_label if is_rss else f"{metric} ({unit})")
             label_axis = ax
         label_axis.set_xticks(locations, labels)
         label_axis.set_xlabel(xlabel, labelpad=7)
@@ -328,13 +341,14 @@ def explorer_task(task, plotted, charts, memoized_origin):
                 metrics=metrics, series=series, memoizedOrigin=memoized_origin)
 
 
-def write_explorer(output, tasks):
+def write_explorer(output, tasks, extra_backends=None):
     backends = {}
     for backend in MAIN_TARGETS:
         appearance = style(backend)
         backends[backend] = dict(color=appearance["color"], marker=appearance["marker"],
                                  alpha=appearance["alpha"], focus=backend in NDD_COLORS,
                                  dash=[] if backend in NDD_COLORS else appearance["linestyle"][1])
+    backends.update(extra_backends or {})
     payload = dict(tasks=tasks, backends=backends, bddFill=BDD_FILL, outerFill=OUTER_FILL)
     encoded = json.dumps(payload, ensure_ascii=False, allow_nan=False, separators=(",", ":"))
     template = Path(__file__).with_name("benchmark_explorer.html").read_text(encoding="utf-8")

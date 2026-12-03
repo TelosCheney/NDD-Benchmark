@@ -1,34 +1,162 @@
 {
-  "repeats": 1,
-  "timeout_sec": 300,
+  "rows": 78,
   "cpu_workers": 6,
-  "rows": 51,
-  "java_home": "/home/cheney/.cache/ndd-bench-tools/sysroot/usr/lib/jvm/java-17-openjdk-amd64",
-  "gpu_blocks": 32,
-  "gpu_threads": 128,
-  "gpu": "NVIDIA GeForce RTX 4070, 610.88, 12282 MiB",
-  "cpu": "Intel(R) Core(TM) i7-14700KF",
-  "git_base": "40d6caac315d8b04702b3f450d775fa540abfeff",
-  "cuda_build": [
-    "--gpu-architecture=sm_89 12.4 -DDOMAIN=2 -DPROJECTION_GRID=1",
-    "--gpu-architecture=sm_89 12.4 -DDOMAIN=8 -DPROJECTION_GRID=1",
-    "--gpu-architecture=sm_89 12.4 -DDOMAIN=16 -DPROJECTION_GRID=1",
-    "--gpu-architecture=sm_89 12.4 -DDOMAIN=16 packed -DPROJECTION_GRID=1",
-    "--gpu-architecture=sm_89 12.4 -DDOMAIN=16 collide -DPROJECTION_GRID=1",
-    "--gpu-architecture=sm_89 12.4 -DDOMAIN=256 -DPROJECTION_GRID=1",
-    "--gpu-architecture=sm_89 12.4 -DDOMAIN=256 shared -DPROJECTION_GRID=1",
-    "--gpu-architecture=sm_89 12.4 -DDOMAIN=256 sparse -DPROJECTION_GRID=1"
-  ],
-  "gpu_sha256": {
-    "domain2.cubin": "715d21b141c08a8f5b7634ef9122dc56769cf22bdc660dbc8dbbbdcdb27e198d",
-    "domain8.cubin": "97ee25af4a91558cf5c7d4d8d925ed5acf7328a0e3fea864ab8162a5823d7a40",
-    "domain16.cubin": "435f0e814089103ff807cdf7475978f1756ca6191379c282f4d755a3311df11a",
-    "packed16.cubin": "5c4b04256bf459bea2da6b7454f436204a0aca360fc1362b784900a1825767a3"
+  "life_cpu_cache_entries": {
+    "NDD_per_operation": 2097152,
+    "NDD-Parallel_shared": 4194304
   },
-  "gpu_host_sha256": {
-    "life_7x4": "d1dd695f4d00caffefbd86f820d35a5792664046311bd921d5cf8313597cec2b",
-    "other_instances": "13ca8c38e710c58e8bf184298aace3ee87ad887105c476ff2aa02b03010dcaf7"
+  "updated_cpu_sha256": {
+    "java/NDD-main/SoABackend.class": "9b2a9dba02ba8056d97b395ce9795e35688e25127ab61855a656b0a27e109d91",
+    "java/NDD-Parallel/ParallelNddBackend.class": "0e06a46107191d6ffdb6547135604175ec1717010473936be312e3380358c663",
+    "native-benchmarks-java/src/java_game-of-life": "20bb899568d6112ad03b0c17f47ea15dbcce8541bcd92343df73da77131c0ebb",
+    "native-benchmarks-java/src/java_tic-tac-toe": "4c859705bba04ae865b7ce9a5993f850897399f1e38832f49cb7cb8a2a9daec3",
+    "ndd-parallel/pndd/libpnddjni.so": "d336bd8d7e79a4f7600ff46875b453f8c59a144fa59066353dea5076bf9d2c23"
   },
-  "life_7x4_queue_log2": 20,
-  "life_7x4_pending_log2": 23
+  "ttt_gpu_validation": {
+    "options": [
+      "--verify",
+      "sample"
+    ],
+    "count": 9734400,
+    "steps": 77,
+    "stdout": "logs/tic-tac-toe/64-X22/NDD-GPU-verify.out"
+  },
+  "batches": [
+    {
+      "selection": "N-Queens 8–14 and Tic-Tac-Toe 54–64 with 21 X",
+      "published_rows": 39,
+      "recorded_run": {
+        "repeats": 1,
+        "timeout_sec": 300,
+        "cpu_workers": 6,
+        "rows": 51,
+        "java_home": "/home/cheney/.cache/ndd-bench-tools/sysroot/usr/lib/jvm/java-17-openjdk-amd64",
+        "gpu_blocks": 32,
+        "gpu_threads": 128,
+        "gpu": "NVIDIA GeForce RTX 4070, 610.88, 12282 MiB",
+        "cpu": "Intel(R) Core(TM) i7-14700KF",
+        "git_base": "40d6caac315d8b04702b3f450d775fa540abfeff",
+        "cuda_build": [
+          "--gpu-architecture=sm_89 12.4 -DDOMAIN=2 -DPROJECTION_GRID=1",
+          "--gpu-architecture=sm_89 12.4 -DDOMAIN=8 -DPROJECTION_GRID=1",
+          "--gpu-architecture=sm_89 12.4 -DDOMAIN=16 -DPROJECTION_GRID=1",
+          "--gpu-architecture=sm_89 12.4 -DDOMAIN=16 packed -DPROJECTION_GRID=1",
+          "--gpu-architecture=sm_89 12.4 -DDOMAIN=16 collide -DPROJECTION_GRID=1",
+          "--gpu-architecture=sm_89 12.4 -DDOMAIN=256 -DPROJECTION_GRID=1",
+          "--gpu-architecture=sm_89 12.4 -DDOMAIN=256 shared -DPROJECTION_GRID=1",
+          "--gpu-architecture=sm_89 12.4 -DDOMAIN=256 sparse -DPROJECTION_GRID=1"
+        ],
+        "gpu_sha256": {
+          "domain2.cubin": "715d21b141c08a8f5b7634ef9122dc56769cf22bdc660dbc8dbbbdcdb27e198d",
+          "domain8.cubin": "97ee25af4a91558cf5c7d4d8d925ed5acf7328a0e3fea864ab8162a5823d7a40",
+          "domain16.cubin": "435f0e814089103ff807cdf7475978f1756ca6191379c282f4d755a3311df11a",
+          "packed16.cubin": "5c4b04256bf459bea2da6b7454f436204a0aca360fc1362b784900a1825767a3"
+        },
+        "gpu_host_sha256": {
+          "life_7x4": "d1dd695f4d00caffefbd86f820d35a5792664046311bd921d5cf8313597cec2b",
+          "other_instances": "13ca8c38e710c58e8bf184298aace3ee87ad887105c476ff2aa02b03010dcaf7"
+        },
+        "life_7x4_queue_log2": 20,
+        "life_7x4_pending_log2": 23
+      }
+    },
+    {
+      "selection": "Game of Life 4x4–7x4, three cold processes per backend and size",
+      "published_rows": 36,
+      "recorded_run": {
+        "repeats": 3,
+        "timeout_sec": 300,
+        "cpu_workers": 6,
+        "rows": 36,
+        "java_home": "/home/cheney/.cache/ndd-bench-tools/sysroot/usr/lib/jvm/java-17-openjdk-amd64",
+        "gpu_blocks": 32,
+        "gpu_threads": 128,
+        "git_base": "e0e7aec5d294315ff73e1fd25442dcd43053272e",
+        "gpu": "NVIDIA GeForce RTX 4070, 610.88, 12282 MiB",
+        "cpu": "Intel(R) Core(TM) i7-14700KF",
+        "cuda_build": [
+          "--gpu-architecture=sm_89 12.4 -DDOMAIN=2 -DPROJECTION_GRID=1",
+          "--gpu-architecture=sm_89 12.4 -DDOMAIN=8 -DPROJECTION_GRID=1",
+          "--gpu-architecture=sm_89 12.4 -DDOMAIN=16 -DPROJECTION_GRID=1",
+          "--gpu-architecture=sm_89 12.4 -DDOMAIN=16 packed -DPROJECTION_GRID=1",
+          "--gpu-architecture=sm_89 12.4 -DDOMAIN=16 collide -DPROJECTION_GRID=1",
+          "--gpu-architecture=sm_89 12.4 -DDOMAIN=256 -DPROJECTION_GRID=1",
+          "--gpu-architecture=sm_89 12.4 -DDOMAIN=256 shared -DPROJECTION_GRID=1",
+          "--gpu-architecture=sm_89 12.4 -DDOMAIN=256 sparse -DPROJECTION_GRID=1"
+        ],
+        "gpu_sha256": {
+          "bench": "497382616d95046833f8fb472fb661467781f67446a8d6397f567097922f0e18",
+          "domain2.cubin": "715d21b141c08a8f5b7634ef9122dc56769cf22bdc660dbc8dbbbdcdb27e198d",
+          "domain8.cubin": "97ee25af4a91558cf5c7d4d8d925ed5acf7328a0e3fea864ab8162a5823d7a40",
+          "domain16.cubin": "435f0e814089103ff807cdf7475978f1756ca6191379c282f4d755a3311df11a",
+          "packed16.cubin": "5c4b04256bf459bea2da6b7454f436204a0aca360fc1362b784900a1825767a3"
+        }
+      }
+    },
+    {
+      "selection": "Tic-Tac-Toe 64-X22, NDD",
+      "published_rows": 1,
+      "recorded_run": {
+        "repeats": 1,
+        "timeout_sec": 350,
+        "cpu_workers": 6,
+        "rows": 1,
+        "java_home": "/home/cheney/.cache/ndd-bench-tools/sysroot/usr/lib/jvm/java-17-openjdk-amd64",
+        "gpu_blocks": 32,
+        "gpu_threads": 128,
+        "git_base": "e0e7aec5d294315ff73e1fd25442dcd43053272e",
+        "gpu": "NVIDIA GeForce RTX 4070, 610.88, 12282 MiB",
+        "cpu": "Intel(R) Core(TM) i7-14700KF"
+      }
+    },
+    {
+      "selection": "Tic-Tac-Toe 64-X22, NDD-Parallel",
+      "published_rows": 1,
+      "recorded_run": {
+        "repeats": 1,
+        "timeout_sec": 350,
+        "cpu_workers": 6,
+        "rows": 2,
+        "java_home": "/home/cheney/.cache/ndd-bench-tools/sysroot/usr/lib/jvm/java-17-openjdk-amd64",
+        "gpu_blocks": 32,
+        "gpu_threads": 128,
+        "git_base": "e0e7aec5d294315ff73e1fd25442dcd43053272e",
+        "gpu": "NVIDIA GeForce RTX 4070, 610.88, 12282 MiB",
+        "cpu": "Intel(R) Core(TM) i7-14700KF"
+      }
+    },
+    {
+      "selection": "Tic-Tac-Toe 64-X22, NDD-GPU",
+      "published_rows": 1,
+      "recorded_run": {
+        "repeats": 1,
+        "timeout_sec": 300,
+        "cpu_workers": 6,
+        "rows": 1,
+        "java_home": "/home/cheney/.cache/ndd-bench-tools/sysroot/usr/lib/jvm/java-17-openjdk-amd64",
+        "gpu_blocks": 32,
+        "gpu_threads": 128,
+        "git_base": "e0e7aec5d294315ff73e1fd25442dcd43053272e",
+        "gpu": "NVIDIA GeForce RTX 4070, 610.88, 12282 MiB",
+        "cpu": "Intel(R) Core(TM) i7-14700KF",
+        "cuda_build": [
+          "--gpu-architecture=sm_89 12.4 -DDOMAIN=2 -DPROJECTION_GRID=1",
+          "--gpu-architecture=sm_89 12.4 -DDOMAIN=8 -DPROJECTION_GRID=1",
+          "--gpu-architecture=sm_89 12.4 -DDOMAIN=16 -DPROJECTION_GRID=1",
+          "--gpu-architecture=sm_89 12.4 -DDOMAIN=16 packed -DPROJECTION_GRID=1",
+          "--gpu-architecture=sm_89 12.4 -DDOMAIN=16 collide -DPROJECTION_GRID=1",
+          "--gpu-architecture=sm_89 12.4 -DDOMAIN=256 -DPROJECTION_GRID=1",
+          "--gpu-architecture=sm_89 12.4 -DDOMAIN=256 shared -DPROJECTION_GRID=1",
+          "--gpu-architecture=sm_89 12.4 -DDOMAIN=256 sparse -DPROJECTION_GRID=1"
+        ],
+        "gpu_sha256": {
+          "bench": "497382616d95046833f8fb472fb661467781f67446a8d6397f567097922f0e18",
+          "domain2.cubin": "715d21b141c08a8f5b7634ef9122dc56769cf22bdc660dbc8dbbbdcdb27e198d",
+          "domain8.cubin": "97ee25af4a91558cf5c7d4d8d925ed5acf7328a0e3fea864ab8162a5823d7a40",
+          "domain16.cubin": "435f0e814089103ff807cdf7475978f1756ca6191379c282f4d755a3311df11a",
+          "packed16.cubin": "5c4b04256bf459bea2da6b7454f436204a0aca360fc1362b784900a1825767a3"
+        }
+      }
+    }
+  ]
 }

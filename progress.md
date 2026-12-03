@@ -351,6 +351,12 @@ python3 "$src/field_experiment.py" "$out" --stage profile
 
 GPU 配置按前期数据为每个工作负载选择。N-Queens 使用紧凑二进制列及协作调度，N=14 分为 14 个首行分区。井字棋使用四位内联标签和固定的八位局部性胜线次序。Life 使用一位字段及紧凑协作调度。7×4 先导耗尽原临时队列，正式配置扩大队列后以 0.629 s 求得 0。两种 CPU 实现均达到 300 s 限时。
 
-本分支采用每任务一份测量 CSV 与静态图目录，统一离线浏览器包含墙钟、峰值主机 RSS、显存预留和相对串行加速比。早期跨图库发布文件可从 `main` 查阅。 [分支说明](README.zh-CN.md) · [图表](results/README.md) · [逐次 CSV](results/metrics.csv) · [配置与摘要](results/run.json)
+首轮采用每任务一份测量 CSV 与静态图目录，离线浏览器包含墙钟、峰值主机 RSS、显存预留和相对串行加速比。早期跨图库发布文件可从 `main` 查阅。 [分支说明](README.zh-CN.md)
 
 独立构建树复测 N-Queens 8、Tic-Tac-Toe 54 和 Life 4×4，三种后端共九项均得到预期解数。冒烟构建复用了已下载的 Lace、Sylvan 和 Java 依赖。本机缺少 Ninja 时使用 Make。
+
+### Life CPU 缓存、井字棋扩档与图表验收（2026-12-03）
+
+- Life 7×4 原配置两种 CPU 实现均超时 300 s，仅将预算由 2 GiB 提至 8 GiB 的两项对照均超时 125 s。串行线程转储定位到递归 AND 与节点唯一表查找。保留 2 GiB 预算与原回收设置，串行算子缓存从 2¹⁷ 增至 2²¹ 项，原生共享算子缓存从 2¹⁸ 增至 2²² 项，试跑分别为 22.487 s 和 22.419 s。配置应用于全部 Life 尺寸，每项复测三次。6×4 的串行、CPU 并行、GPU 中位数分别为 8.119、10.099、0.393 s，7×4 为 18.654、18.483、0.617 s，均得到 0。串行和六 worker 配置分别增长 2.30× 和 1.83×。Life 的单比特 Apply 与 EXISTS 走原生调用线程快路径。 [缓存对照和 JVM 栈](results/diagnostics/life-cpu-cache/README.md) · [Life 实测](results/game-of-life/metrics.csv)
+- 井字棋新增 64 个自由格、恰有 22 个 X 的一档，沿用原棋盘与胜线次序。串行 102.539 s，六 worker 36.600 s，GPU 1.823 s，均得到 9,734,400。串行使用 16 GiB JVM 上限和 1,000 万节点的初始回收阈值。GPU 沿用四位内联标签并按实测峰值扩大节点、缓存及临时空间，最终预留 7.64 GiB。GPU 通过 77 步及固定样本校验。 [井字棋实测](results/tic-tac-toe/metrics.csv) · [验证输出](results/logs/tic-tac-toe/64-X22/NDD-GPU-verify.out)
+- 静态图与离线浏览器复用 `main` 发布渲染器。各任务绘制线性和对数运行时间、线性和对数峰值 RSS、累计创建节点、驻留节点。两张 RSS 图均以虚线叠加 GPU 显存预留。用 `main` 的井字棋输入比较共享渲染器，六张输出逐像素一致。发布矩阵共 78 条冷进程记录，全部通过解数校验。N-Queens 和原有 21-X 档沿用首轮记录。 [图表](results/README.md) · [逐次 CSV](results/metrics.csv) · [运行配置](results/run.json)
