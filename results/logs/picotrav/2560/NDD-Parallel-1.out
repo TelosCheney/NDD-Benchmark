@@ -1,0 +1,64 @@
+{
+  "debug_mode": false,
+  "statistics": false,
+
+  "bdd package": {
+    "name": "Java",
+    "type": "BDD/NDD",
+    "init time (ms)": 26.5621,
+    "memory (MiB)": 8192,
+    "variables": 5121
+  },
+
+  "benchmark": {
+    "name": "Picotrav",
+    "variable order": "input",
+
+    "apply+not": [
+      {
+        "path": "/home/cheney/NDD-Benchmark/data/local/scale-v2/picotrav/2560-gates.blif",
+        "input gates": 5121,
+        "output gates": 2561,
+        "total gates": 30722,
+
+        "final_diagrams": {
+          "size[max] (nodes)": 1921,
+          "size[sum] (nodes)": 2465920,
+          "allocated (nodes)": 0
+        },
+        "time (ms)": 11231.8
+      },
+      {
+        "path": "/home/cheney/NDD-Benchmark/data/local/scale-v2/picotrav/2560-majority.blif",
+        "input gates": 5121,
+        "output gates": 2561,
+        "total gates": 30722,
+
+        "final_diagrams": {
+          "size[max] (nodes)": 1921,
+          "size[sum] (nodes)": 2465920,
+          "allocated (nodes)": 0
+        },
+        "time (ms)": 17722.9
+      }
+    ],
+    "equal": {
+      "result": true,
+      "time (ms)": 0.519962
+    },
+    "total time (ms)": 28955.2
+  },
+
+  "resource usage": {
+    "stime (ms)": 7360,
+    "utime (ms)": 31002,
+    "CPU (%)": 132,
+    "maximum resident set size (MiB)": 502,
+    "minor page faults": 130631,
+    "major page faults": 0,
+    "block input operations": 0,
+    "block output operations": 8,
+    "voluntary context switches": 340281,
+    "involuntary context switches": 140
+  }
+}

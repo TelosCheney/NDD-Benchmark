@@ -1,5 +1,6 @@
 """Inputs and backend commands for the NDD-only comparison."""
 import csv
+import json
 import os
 from pathlib import Path
 import sys
@@ -9,6 +10,7 @@ sys.path.insert(0, str(ROOT / "experiments/ndd-gpu/resident/multiblock"))
 from experiment import BUILD, GPU_KEYS, NATIVE, run
 from mixed_experiment import DEFAULT_JAVA, PER_OP, cpu
 from scripts.run_benchmarks import document, normalized
+from suite.ndd_extended import SIZES, case_ids, extended_case, extended_cpu
 from suite.scale import TICTACTOE_FIXED_O
 
 CASES = {
@@ -16,31 +18,14 @@ CASES = {
     'tic-tac-toe': {'54': 529, '56': 957, '58': 5293, '60': 13926, '62': 56321, '64': 136288,
                    '64-X22': 9734400},
     'game-of-life': dict.fromkeys(['4x4', '5x4', '6x4', '7x4'], 0),
+    **dict(case_ids()),
 }
 TARGETS = ('NDD', 'NDD-Parallel', 'NDD-GPU')
-NODE_COUNTERS = ('nodes_created', 'nodes_alive', 'ndd_nodes_created', 'bdd_nodes_created',
-                 'ndd_nodes_alive', 'bdd_nodes_alive')
 
 
 def cube_size(instance):
     cells, _, crosses = instance.partition('-X')
     return int(cells), int(crosses or 21)
-
-
-def node_counters(task, target, out, err):
-    if target == 'NDD-GPU':
-        # Each selected GPU run retains all allocated nodes in its own arena.
-        # N=14 resets the arena between partitions within the process.
-        index = GPU_KEYS.index('nodes')
-        sizes = [int(row[index]) for row in csv.reader(out.splitlines())]
-        created, alive = sum(sizes), sizes[-1]
-        return dict(zip(NODE_COUNTERS, (created, alive, created, 0, alive, 0)))
-    if task == 'nqueens':
-        line = next(x for x in out.splitlines() if x.startswith('NQUEENS_METRICS '))
-        counts = dict(word.split('=', 1) for word in line.split()[1:])
-    else:
-        counts = normalized(document(out), task, err)
-    return {key: counts[key] for key in NODE_COUNTERS if key in counts}
 
 
 def cpu_config(task, instance, target, home, prepared):
@@ -72,7 +57,33 @@ def cpu_config(task, instance, target, home, prepared):
 
         return command, {}, parse, int(instance), 'one-hot rows'
 
-    if task == 'game-of-life':
+    if task in SIZES:
+        case = extended_case(task, instance)
+        cmd, env, _ = cpu(task, 'serial' if serial else 'BDD', home, *case.args)
+        width, encoding = case.field_width, f'{case.field_width}-bit fields'
+        if task == 'hamiltonian-cycle':
+            encoding += ', time order'
+        elif task == 'knights-tour':
+            encoding += ', step order'
+        if not prepared:
+            prepared = ROOT / '.build/ndd-performance'
+        extended_cpu(task, case, target, prepared, cmd, env)
+
+        def parse(out, err):
+            data = document(out)
+            if data is None:
+                raise ValueError('missing benchmark output')
+            values = normalized(data, task, '')
+            stages = {}
+            for key, col in [('init_sec','setup_ms'), ('rebuild_sec','build_ms'),
+                             ('quantify_sec','exist_ms'), ('count_sec','count_ms')]:
+                if key in values:
+                    stages[col] = values[key] * 1000
+            if task in {'apply', 'relprod'}:
+                stages['apply_ms'] = values['time_sec'] * 1000
+            return [dict(solutions=values['result'], result_precision=values.get('result_precision', ''), **stages)]
+
+    elif task == 'game-of-life':
         side = instance.split('x')[0]
         cmd, env, parse = cpu(task, 'serial' if serial else 'BDD', home, '-n', side, '-n', 4, '-s', 'none')
         cache_env = 'NDD_BENCH_SERIAL_CACHE_ENTRIES' if serial else 'NDD_BENCH_PARALLEL_CACHE_ENTRIES'
@@ -103,7 +114,8 @@ def cpu_config(task, instance, target, home, prepared):
                          build_ms=b['initial']['time (ms)'], apply_ms=b['apply']['time (ms)'],
                          count_ms=b['satcount']['time (ms)'])]
 
-    cmd[0] = executables / f'java_{task}'
+    if task not in SIZES:
+        cmd[0] = executables / f'java_{task}'
     if prepared:
         classpath = [java / ('NDD-main' if serial else 'NDD-Parallel')]
         if serial:
@@ -114,8 +126,39 @@ def cpu_config(task, instance, target, home, prepared):
 
 def gpu_config(task, instance):
     options = ['--all-grid', '--no-op-events']
+    blocks = 32
     extra = []
-    if task == 'nqueens':
+    if task in SIZES and task not in {'apply','relprod'}:
+        case = extended_case(task, instance)
+        width, encoding = {
+            'hamiltonian-cycle': (2, 'grid-edge frontier'),
+            'knights-tour': ((case.scale-1).bit_length(), 'merged visited-set and endpoint frontier'),
+            'cnf': (1, 'DIMACS sliding frontier'),
+            'picotrav': (3, 'BLIF bit-slice label equivalence'),
+            'qbf': (3, 'QCIR independent existential projection'),
+            'mcnet': (1, 'independent reachability and deadlock fields'),
+        }[task]
+        argv = [BUILD/'bench', 'scale', BUILD/'scale.cubin', task, instance, *case.inputs]
+        return argv, {}, lambda out, err: [json.loads(out)], width, encoding
+    if task in {'apply','relprod'}:
+        case = extended_case(task, instance)
+        options += ['--files', ','.join(map(str,case.inputs))]
+        if task == 'apply':
+            width, image, workload = 8, 'domain256', f'apply{case.scale}'
+            options += ['--apply-op', case.series.lower(), '--expected-count', case.expected]
+            extra = ['allocated_edges', 'peak_scratch_edges'] + PER_OP
+            encoding = 'packed BDD import, eight-bit fields'
+        else:
+            width, image, workload = 1, 'domain2', case.series.lower()
+            if case.scale > 56:
+                blocks, chain = 1, 128
+            else:
+                chain = 32
+            options += ['--chain-size', chain]
+            extra = PER_OP
+            encoding = 'cooperative AND, EXISTS and rename'
+        cutoff = 128
+    elif task == 'nqueens':
         n = int(instance)
         width = 3 if n == 8 else 4
         image, workload, cutoff = f'domain{1<<width}', instance, 0
@@ -153,4 +196,4 @@ def gpu_config(task, instance):
             summary[key] = sum(float(r[key]) for r in records)
         return [summary]
 
-    return [BUILD/'bench', BUILD/f'{image}.cubin', workload, 32, cutoff, *options], {}, parse, width, encoding
+    return [BUILD/'bench', BUILD/f'{image}.cubin', workload, blocks, cutoff, *options], {}, parse, width, encoding

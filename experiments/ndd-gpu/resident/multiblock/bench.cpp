@@ -64,13 +64,15 @@ static void compile(const std::string& source, const char* output, unsigned doma
         options.push_back("-DPROJECTION_GRID=1");
     }
     bool packed=domain==256 || mode=="packed";
-    auto header = read_file(source + "/layout.h"), kernel = read_file(source + (packed ? "/and_wide.cu" : "/and.cu"));
+    auto header = read_file(source + "/layout.h");
+    auto kernel = read_file(source + (mode=="scale" ? "/scale.cu" : packed ? "/and_wide.cu" : "/and.cu"));
     auto schedule = read_file(source + "/schedule.cuh");
     auto labels = read_file(source + "/label_pool.cuh");
-    const char* headers[]{header.c_str(), schedule.c_str(), labels.c_str()};
-    const char* names[]{"layout.h", "schedule.cuh", "label_pool.cuh"};
+    const auto scale_types=read_file(source+"/scale_types.h");
+    const char* headers[]{header.c_str(), schedule.c_str(), labels.c_str(), scale_types.c_str()};
+    const char* names[]{"layout.h", "schedule.cuh", "label_pool.cuh", "scale_types.h"};
     nvrtcProgram program;
-    checked(nvrtcCreateProgram(&program, kernel.c_str(), "and.cu", 3, headers, names));
+    checked(nvrtcCreateProgram(&program, kernel.c_str(), "and.cu", 4, headers, names));
     auto status = nvrtcCompileProgram(program, options.size(), options.data());
     size_t size;
     if (status != NVRTC_SUCCESS) {
@@ -107,6 +109,7 @@ struct Program {
     std::vector<WideEdge> initial_edges{};
     std::vector<Id> initial_roots{};
     Id cube_crosses{21};
+    bool imported_apply{};
 
     bool packed() const { return !initial_roots.empty(); }
     Id input_count() const { return packed() ? initial_roots.size()-2 : !binary.empty()?binary.size()-2:inputs.size(); }
@@ -225,6 +228,16 @@ struct Engine {
         if (wide_mode) host.queue_cap = 1u << (options.group_width ? (p.scale==12?20:21) : p.scale <= 54 ? 16 : 19);
         host.pending_cap = options.bounded ? 1 : 4 * host.queue_cap;
         host.batch_cap = 2 * host.queue_cap;
+        if (p.imported_apply) {
+            // The 72-variable inputs use at most 8,131 nodes, 1,467 pairs
+            // in a field and 6,372 pending pairs across all fields.
+            host.node_cap=1u<<14;
+            host.unique_cap=1u<<15;
+            host.cache_cap=1u<<16;
+            host.queue_cap=1u<<11;
+            host.pending_cap=1u<<14;
+            host.batch_cap=1u<<12;
+        }
         if (p.domain==2 && p.fields>14) {
             host.node_cap=1u<<(p.fields<=58?21:25);
             host.unique_cap=host.node_cap*2;
@@ -291,6 +304,9 @@ struct Engine {
             if (p.cube_crosses > 21) {
                 host_wide.edge_capacity=320u<<20;
                 host_wide.scratch_capacity=48u<<20;
+            }
+            if (p.imported_apply) {
+                host_wide.edge_capacity=host_wide.scratch_capacity=1u<<(p.scale<=64?18:19);
             }
             planned+=size_t(host_wide.edge_capacity)*element_sizes[5]+size_t(host_wide.scratch_capacity)*element_sizes[4];
             if (element_sizes[6]) {
@@ -650,13 +666,16 @@ struct Engine {
 
 #include "verify.h"
 
+#include "scale_run.h"
+
 int main(int argc, char** argv) try {
+    if (argc>=2 && std::string(argv[1])=="scale") return run_scale(argc,argv);
     auto start = Clock::now();
     if (argc >= 2 && std::string(argv[1]) == "compile") {
-        if (argc != 5 && argc != 6) throw std::runtime_error("compile SOURCE OUTPUT DOMAIN [collide|packed|shared|sparse]");
+        if (argc != 5 && argc != 6) throw std::runtime_error("compile SOURCE OUTPUT DOMAIN [collide|packed|shared|sparse|scale]");
         std::string mode=argc==6?argv[5]:"";
         Id domain=std::stoul(argv[4]);
-        if (!mode.empty() && mode!="collide" && (mode!="packed" || domain!=16) &&
+        if (!mode.empty() && mode!="collide" && (mode!="scale" || domain!=2) && (mode!="packed" || domain!=16) &&
             (domain!=256 || (mode!="shared" && mode!="sparse")))
             throw std::runtime_error("invalid CUDA layout");
         compile(argv[2], argv[3], domain, mode);
@@ -674,16 +693,18 @@ int main(int argc, char** argv) try {
                                             "[--partition-first-row] [--crosses 22]");
     std::string workload=argv[2];
     bool truth=workload=="truth", ttt=workload.rfind("ttt",0)==0, life_run=workload.rfind("life",0)==0;
-    bool apply_run=workload=="apply64", rel=workload=="next"||workload=="prev", stress=workload=="session";
+    bool apply_run=workload.rfind("apply",0)==0, rel=workload=="next"||workload=="prev", stress=workload=="session";
     bool fixture=workload.rfind("mixed",0)==0;
     bool special=life_run||apply_run||rel||stress||fixture;
-    Id n=truth?3:apply_run?64:stress?128:rel?0:fixture?std::stoul(workload.substr(5)):std::stoul(life_run?workload.substr(4):ttt?workload.substr(3):workload);
+    Id n=truth?3:apply_run?std::stoul(workload.substr(5)):stress?128:rel?0:fixture?std::stoul(workload.substr(5)):std::stoul(life_run?workload.substr(4):ttt?workload.substr(3):workload);
     if ((!truth && !ttt && !special && (n<8 || n>14)) || (ttt && (n<54 || n>64 || n%2)) ||
         (life_run && (n<4 || n>7)) || (fixture && n!=2 && n!=16 && n!=256))
         throw std::runtime_error("unsupported board size");
     Options options;
     bool partition = false;
     Id crosses = 21;
+    Operation apply_op = Or;
+    Word apply_expected = 7447876800896896ull;
     options.blocks = std::stoul(argv[3]);
     options.cutoff = std::stoul(argv[4]);
     for (int i = 5; i < argc; ++i) {
@@ -708,6 +729,15 @@ int main(int argc, char** argv) try {
             if (!options.chain_size) throw std::runtime_error("positive chain size required");
         }
         else if (name == "--pins") options.pins = argv[i];
+        else if (name == "--apply-op") {
+            std::string op=argv[i];
+            if (!apply_run || (op!="and" && op!="or")) throw std::runtime_error("invalid Apply operator");
+            apply_op=op=="and"?And:Or;
+        }
+        else if (name == "--expected-count") {
+            if (!apply_run) throw std::runtime_error("expected count option requires Apply");
+            apply_expected=std::stoull(argv[i]);
+        }
         else if (name == "--crosses") {
             crosses = std::stoul(argv[i]);
             if (!ttt || n != 64 || crosses != 22)
@@ -759,7 +789,7 @@ int main(int argc, char** argv) try {
                                 (options.node_limit&(options.node_limit-1)))))
         throw std::runtime_error("invalid run options");
     auto p=truth?truth_program():ttt?cube(n,options.pins,options.group_width?options.group_width:8,crosses):life_run?life(n):
-        apply_run?imported_or(options.files):stress?long_session():fixture?mixed_fixture(n):rel?relation(options.files,workload=="next",options.fused):
+        apply_run?imported_apply(options.files,n,apply_op):stress?long_session():fixture?mixed_fixture(n):rel?relation(options.files,workload=="next",options.fused):
         options.group_width?grouped_queens(options.group_width):queens(n);
     if (rel) n=p.fields/2;
     if ((!options.operand_log.empty() && (!p.packed() || p.domain!=256 || options.repeat!=1 ||
@@ -786,7 +816,7 @@ int main(int argc, char** argv) try {
     } else {
         constexpr Word answers[]{92,352,724,2680,14200,73712,365596};
         constexpr Word cube_answers[]{529,957,5293,13926,56321,136288};
-        Word expected=life_run?0:apply_run?7447876800896896ull:stress?1024:ttt?
+        Word expected=life_run?0:apply_run?apply_expected:stress?1024:ttt?
             (crosses==22?9734400:cube_answers[(n-54)/2]):
             rel?choose(n,n/2):answers[n-8];
         for (const auto& r : runs)

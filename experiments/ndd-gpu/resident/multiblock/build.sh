@@ -19,9 +19,9 @@ build_host() {
     local binary=$1 lib=$2
     shift 2
     "${CXX:-c++}" -O3 -std=c++17 -Wall -Wextra "$@" "$src/bench.cpp" \
-        -I"$cuda_inc" -I"$rtc_inc" -Isuite/native -Ilibraries/ndd-parallel/native/include \
+        -I"$cuda_inc" -I"$rtc_inc" -Isuite/native -Ilibraries/ndd-parallel/native/include -Ilibraries/pugixml/src \
         -L/usr/lib/wsl/lib ${CUDA_PATH:+-L"$CUDA_PATH/lib64"} -lcuda "${rtc_link[@]}" \
-        -L"$lib" "-Wl,-rpath,$lib" -lpnddjni suite/native/common/{chrono,input,json}.cpp -o "$out/$binary"
+        -L"$lib" "-Wl,-rpath,$lib" -lpnddjni suite/native/common/{chrono,input,json}.cpp libraries/pugixml/src/pugixml.cpp -o "$out/$binary"
 }
 "${CXX:-c++}" -O3 -std=c++17 -Wall -Wextra "$src/label_probe.cpp" -I"$cuda_inc" -I"$rtc_inc" \
     -L/usr/lib/wsl/lib ${CUDA_PATH:+-L"$CUDA_PATH/lib64"} -lcuda "${rtc_link[@]}" -o "$out/label_probe"
@@ -45,3 +45,4 @@ fi
 "$out/bench" compile "$src" "$out/domain256.cubin" 256 | tee -a "$out/build-versions.txt"
 "$out/bench" compile "$src" "$out/domain256-shared.cubin" 256 shared | tee -a "$out/build-versions.txt"
 "$out/bench" compile "$src" "$out/domain256-sparse.cubin" 256 sparse | tee -a "$out/build-versions.txt"
+"$out/bench" compile "$src" "$out/scale.cubin" 2 scale | tee -a "$out/build-versions.txt"

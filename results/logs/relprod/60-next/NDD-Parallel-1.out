@@ -1,0 +1,83 @@
+{
+  "debug_mode": false,
+  "statistics": false,
+
+  "bdd package": {
+    "name": "Java",
+    "type": "BDD/NDD",
+    "init time (ms)": 23.2299,
+    "memory (MiB)": 2048,
+    "variables": 120
+  },
+
+  "benchmark": {
+    "name": "relprod",
+    "relation": {
+      "path": "/home/cheney/NDD-Benchmark/data/local/scale-v2/relprod/60-increment.bdd",
+      "size": 299,
+      "levels": 120,
+      "width": 3,
+      "terminal_edges": {
+        "false": 178,
+        "true": 2
+      },
+      "parent_counts": {
+        "0": 1,
+        "1": 178,
+        "2": 119,
+        "3": 0,
+        "4": 0,
+        "5+": 1
+      },
+      "satcount": 1152921504606846976,
+      "time (ms)": 32.2506
+    },
+    "states": {
+      "path": "/home/cheney/NDD-Benchmark/data/local/scale-v2/relprod/60-states.bdd",
+      "size": 962,
+      "levels": 60,
+      "width": 31,
+      "terminal_edges": {
+        "false": 60,
+        "true": 2
+      },
+      "parent_counts": {
+        "0": 1,
+        "1": 60,
+        "2": 900,
+        "3": 0,
+        "4": 0,
+        "5+": 1
+      },
+      "satcount": 118264581564861424,
+      "time (ms)": 25.3574
+    },
+    "support": {
+      "size (nodes)": 121,
+      "satcount": 1,
+      "time (ms)": 3.00313
+    },
+
+    "relprod": {
+      "operand": "next",
+      "size (nodes)": 961,
+      "satcount": 118264581564861424,
+      "time (ms)": 29.1552
+    },
+
+    "total time (ms)": 89.7663
+  },
+
+  "resource usage": {
+    "stime (ms)": 38,
+    "utime (ms)": 223,
+    "CPU (%)": 277,
+    "maximum resident set size (MiB)": 64,
+    "minor page faults": 2934,
+    "major page faults": 0,
+    "block input operations": 0,
+    "block output operations": 8,
+    "voluntary context switches": 812,
+    "involuntary context switches": 1
+  }
+}

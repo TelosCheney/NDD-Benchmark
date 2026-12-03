@@ -546,6 +546,16 @@ private:
     return vars;
   }
 
+  static std::string
+  __argument_text(const std::string& line, size_t first)
+  {
+    const auto last = line.find(')', first);
+    if (last == std::string::npos) {
+      throw std::runtime_error("Missing closing parenthesis on line '" + line + "'");
+    }
+    return line.substr(first, last - first);
+  }
+
   void
   __parse_qcir(std::istream& is)
   {
@@ -562,16 +572,16 @@ private:
     const std::string kw_exists = "[Ee][Xx][Ii][Ss][Tt][Ss]";
     const std::string kw_forall = "[Ff][Oo][Rr][Aa][Ll][Ll]";
 
-    const std::string var       = "-?\\w+";
-    const std::string gvar_list = "[\\-\\w,;\\s]+";
+    const std::string var = "-?\\w+";
 
     // Buffers for Prenex and Output Gate
     std::vector<std::pair<const quant_gate::type_t, std::vector<std::string>>> prenex_buffer;
     std::string output_gate;
 
     { // Parse Prenex and Output
-      const std::regex quant_regex("(" + kw_forall + "|" + kw_exists + ")" + ss + lparen + "("
-                                   + gvar_list + ")" + rparen);
+      // Long lists of names can exhaust the native stack of std::regex's
+      // backtracking implementation. Match the keyword and read the list by delimiter.
+      const std::regex quant_regex("(" + kw_forall + "|" + kw_exists + ")" + ss + lparen);
 
       const std::regex output_regex(kw_output + ss + lparen + ss + "(" + var + ")" + ss + rparen);
 
@@ -583,7 +593,8 @@ private:
           auto i = std::sregex_iterator(line.begin(), line.end(), quant_regex);
           if (i != std::sregex_iterator()) {
             const auto Q    = quant_gate::parse_type((*i)[1].str());
-            const auto args = __parse_lit_list((*i)[2].str(), var);
+            const auto first = static_cast<size_t>(i->position() + i->length());
+            const auto args = __parse_lit_list(__argument_text(line, first), var);
             prenex_buffer.push_back(std::make_pair(Q, args));
 
             continue;
@@ -609,8 +620,6 @@ private:
       const std::regex ite_kw_regex("=" + ss + "(" + kw_ite + ")");
       const std::regex quant_kw_regex("=" + ss + "(" + kw_exists + "|" + kw_forall + ")");
 
-      const std::regex litlist_regex(".*" + lparen + "(" + gvar_list + ")" + rparen);
-
       for (std::string line; std::getline(is, line);) {
         // Skip empty lines
         if (line.size() == 0) continue;
@@ -628,13 +637,8 @@ private:
 
         // Obtain 'lit-list', i.e. input wires/variable names to gate.
         std::vector<std::string> args;
-        {
-          auto i = std::sregex_iterator(line.begin(), line.end(), litlist_regex);
-          if (i != std::sregex_iterator()) {
-            args = __parse_lit_list((*i)[1].str(), var);
-            assert(++i == std::sregex_iterator());
-          }
-          // TODO: check the line is not malformed?
+        if (const auto first = line.find('('); first != std::string::npos) {
+          args = __parse_lit_list(__argument_text(line, first + 1), var);
         }
 
         // Obtain 'stmt' type, i.e. the keyword marking the type of gate. Based

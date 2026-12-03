@@ -360,3 +360,12 @@ GPU 配置按前期数据为每个工作负载选择。N-Queens 使用紧凑二�
 - Life 7×4 原配置两种 CPU 实现均超时 300 s，仅将预算由 2 GiB 提至 8 GiB 的两项对照均超时 125 s。串行线程转储定位到递归 AND 与节点唯一表查找。保留 2 GiB 预算与原回收设置，串行算子缓存从 2¹⁷ 增至 2²¹ 项，原生共享算子缓存从 2¹⁸ 增至 2²² 项，试跑分别为 22.487 s 和 22.419 s。配置应用于全部 Life 尺寸，每项复测三次。6×4 的串行、CPU 并行、GPU 中位数分别为 8.119、10.099、0.393 s，7×4 为 18.654、18.483、0.617 s，均得到 0。串行和六 worker 配置分别增长 2.30× 和 1.83×。Life 的单比特 Apply 与 EXISTS 走原生调用线程快路径。 [缓存对照和 JVM 栈](results/diagnostics/life-cpu-cache/README.md) · [Life 实测](results/game-of-life/metrics.csv)
 - 井字棋新增 64 个自由格、恰有 22 个 X 的一档，沿用原棋盘与胜线次序。串行 102.539 s，六 worker 36.600 s，GPU 1.823 s，均得到 9,734,400。串行使用 16 GiB JVM 上限和 1,000 万节点的初始回收阈值。GPU 沿用四位内联标签并按实测峰值扩大节点、缓存及临时空间，最终预留 7.64 GiB。GPU 通过 77 步及固定样本校验。 [井字棋实测](results/tic-tac-toe/metrics.csv) · [验证输出](results/logs/tic-tac-toe/64-X22/NDD-GPU-verify.out)
 - 静态图与离线浏览器复用 `main` 发布渲染器。各任务绘制线性和对数运行时间、线性和对数峰值 RSS、累计创建节点、驻留节点。两张 RSS 图均以虚线叠加 GPU 显存预留。用 `main` 的井字棋输入比较共享渲染器，六张输出逐像素一致。发布矩阵共 78 条冷进程记录，全部通过解数校验。N-Queens 和原有 21-X 档沿用首轮记录。 [图表](results/README.md) · [逐次 CSV](results/metrics.csv) · [运行配置](results/run.json)
+
+### 扩展到 11 项基准（2026-12-03）
+
+扩展矩阵按原规模系列延伸，选入 Hamiltonian Cycle、Knight's Tour、CNF、Picotrav、QBF、Apply、RelProd 和 McNet。CPU 保留原工作负载入口及 6 worker 配置，选择可核对解数的输入。GPU 在 Apply 上复用驻留式八位标签和输入重建，在 RelProd 上复用分阶段的合取、量化和变量重命名。其余六项按输入结构实现专用设备路径，具体求解语义与可比口径见结果说明。 [扩展矩阵](suite/ndd_extended.py)
+
+- 发布 11 项、58 个实例、358 条冷进程记录，全部通过各自的校验。八项新增基准的最大档均超过 main。新 GPU 档及 CPU QBF、Apply、RelProd 每点测三次，其余新增 CPU 档每点测一次。主要结果去掉节点计数与节点图，每项保留运行时间及峰值 RSS 的线性和对数图。 [图表](results/README.md) · [原始结果](results/metrics.csv)
+- Hamiltonian Cycle 13×4 首跑在边数组扩容时触及 4 GiB Java 堆，8 GiB 复跑得 24,794 解。QBF 4,096 对变量的两种 CPU 入口在 QCIR 参数长列表匹配时触发正则栈溢出，改用按括号截取列表后复跑整个系列，全部通过。 [首次失败记录](results/diagnostics/extended-scales/initial-failures.csv)
+- Apply 72 位 OR 依据实际工作集调整驻留缓冲，将显存预留从 3,542.0 MiB 降到 41.4 MiB，冷墙钟中位数从 0.284 s 降到 0.186 s。RelProd 对照不同协作块数后，60、62 位使用单块长链，50、56 位保留 32 块短链。该工作负载的冷进程 CPU 时间更短。 [GPU 实现、调参与最大档结果](results/diagnostics/extended-scales/README.md)
+- 在独立构建树重新构建八项 CPU 入口，16 次冒烟测试通过。原有三个工作负载各复测一个 CUDA 点，并复查 QBF 的真、假示例及 GPU 的不可满足 CNF 和不等价 BLIF 输入。 [运行配置](results/run.json)

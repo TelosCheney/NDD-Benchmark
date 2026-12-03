@@ -1,0 +1,90 @@
+{
+  "debug_mode": false,
+  "statistics": false,
+
+  "bdd package": {
+    "name": "Java",
+    "type": "BDD/NDD",
+    "init time (ms)": 33.6332,
+    "memory (MiB)": 2048,
+    "variables": 64
+  },
+
+  "benchmark": {
+    "name": "apply",
+    "inputs": [
+      {
+        "path": "/home/cheney/NDD-Benchmark/data/local/scale-v2/apply/64-alternating.bdd",
+        "size": 4676,
+        "levels": 64,
+        "width": 121,
+        "terminal_edges": {
+          "false": 504,
+          "true": 2
+        },
+        "parent_counts": {
+          "0": 1,
+          "1": 504,
+          "2": 4170,
+          "3": 0,
+          "4": 0,
+          "5+": 1
+        }
+      },
+      {
+        "path": "/home/cheney/NDD-Benchmark/data/local/scale-v2/apply/64-pairs.bdd",
+        "size": 4666,
+        "levels": 64,
+        "width": 121,
+        "terminal_edges": {
+          "false": 504,
+          "true": 2
+        },
+        "parent_counts": {
+          "0": 1,
+          "1": 504,
+          "2": 4160,
+          "3": 0,
+          "4": 0,
+          "5+": 1
+        }
+      }
+    ],
+
+    "rebuild": [
+      {
+        "path": "/home/cheney/NDD-Benchmark/data/local/scale-v2/apply/64-alternating.bdd",
+        "size (nodes)": 577,
+        "satcount": 4161829109817600,
+        "time (ms)": 31.5138
+      },
+      {
+        "path": "/home/cheney/NDD-Benchmark/data/local/scale-v2/apply/64-pairs.bdd",
+        "size (nodes)": 577,
+        "satcount": 4161829109817600,
+        "time (ms)": 22.0202
+      }
+    ],
+    "apply": {
+      "operand": "and",
+      "operations": 1,
+      "size (nodes)": 3283,
+      "satcount": 875781418738304,
+      "time (ms)": 34.3946
+    },
+    "total time (ms)": 87.9287
+  },
+
+  "resource usage": {
+    "stime (ms)": 10,
+    "utime (ms)": 216,
+    "CPU (%)": 217,
+    "maximum resident set size (MiB)": 92,
+    "minor page faults": 9538,
+    "major page faults": 0,
+    "block input operations": 0,
+    "block output operations": 8,
+    "voluntary context switches": 107,
+    "involuntary context switches": 0
+  }
+}

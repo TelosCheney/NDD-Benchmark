@@ -195,19 +195,23 @@ static std::vector<lib_bdd::bdd> read_graph_pair(const std::string& origin)
     return {lib_bdd::deserialize(origin.substr(0,split)),lib_bdd::deserialize(origin.substr(split+1))};
 }
 
-static Program imported_or(const std::string& origin)
+static Program imported_apply(const std::string& origin, Id variables, Operation op)
 {
     auto graphs=read_graph_pair(origin);
     auto levels=lib_bdd::remap_vars(graphs);
-    if (levels.size()!=64) throw std::runtime_error("apply64 requires the 64-variable profile");
-    CubeInputs builder;
+    if (levels.size()!=variables || !variables || variables>72)
+        throw std::runtime_error("unsupported Apply variable width");
+    const Id fields=(variables+7)/8;
+    CubeInputs builder(fields);
     for (const auto& bdd:graphs) builder.roots.push_back(reconstruct_wide(builder,bdd,levels));
-    Program p{8,256,{},{},{}};
-    p.scale=54; // Use the small packed arena.
+    Program p{fields,256,{},{},{}};
+    p.scale=variables;
+    p.imported_apply=true;
+    p.count_shift=8*fields-variables;
     p.initial_nodes=std::move(builder.nodes);
     p.initial_edges=std::move(builder.edges);
     p.initial_roots=std::move(builder.roots);
-    p.commands={{2,3,Or}};
+    p.commands={{2,3,op}};
     return p;
 }
 

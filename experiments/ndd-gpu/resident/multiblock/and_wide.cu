@@ -458,7 +458,7 @@ extern "C" __global__ void finish(State* s)
     if (id==1 && s->completed && Width*s->fields>=64) fail(s,CountOverflow,s->fields);
     Word count=Width*n.field>=64?0:n.count<<(Width*n.field);
     *reinterpret_cast<WideReport*>(s->report)={
-        {count,s->error,s->completed,s->fail_step,s->fail_field,min(s->nodes,s->node_cap),
+        {count>>s->count_shift,s->error,s->completed,s->fail_step,s->fail_field,min(s->nodes,s->node_cap),
          s->cached_pairs,s->peak_queue,s->peak_pending},wide(s)->edge_used,wide(s)->scratch_peak,
         wide(s)->label_used,wide(s)->value_used};
 }

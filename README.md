@@ -21,6 +21,17 @@ The `ndd-performance` branch compares serial NDD, six-worker CPU NDD and residen
 | [N-Queens](benchmarks/nqueens/) | N=8–14 | Count nonattacking placements. The CPU entries use one-hot rows. CUDA uses compact binary columns and partitions N=14 by the first row. |
 | [Tic-Tac-Toe](benchmarks/tic-tac-toe/) | 54–64 unpinned cells with 21 X marks, plus 64 cells with 22 X marks | Count boards with the specified number of X marks and no monochromatic winning line on a 4×4×4 board. The pinned cells and localized line order are shared. CUDA uses four-bit fields and the CPU entries use eight-bit fields. |
 | [Game of Life](benchmarks/game-of-life/) | 4×4–7×4 | Count states with no predecessor. All implementations use one-bit fields, the original variable and quantification order, and no symmetry reduction. |
+| [Hamiltonian Cycle](benchmarks/hamiltonian-cycle/) | 9×4–13×4 | Count cycles on rectangular grids. |
+| [Knight's Tour](benchmarks/knights-tour/) | 8×3–10×3 | Count open, directed tours. |
+| [CNF Compilation](benchmarks/cnf/) | 640–1,600 variables | Compile the generated XOR recurrence and count the models. |
+| [Picotrav](benchmarks/picotrav/) | 1,536–4,096 adder bits | Check equivalence of two BLIF adder circuits. |
+| [QBF](benchmarks/qbf/) | 1,536–4,096 variable pairs | Solve the quantified recurrence. |
+| [Apply](benchmarks/apply/) | 60–72 variables | Intersect and unite the generated BDD inputs. |
+| [RelProd](benchmarks/relprod/) | 50–62 state bits | Compute the successor and predecessor images. |
+| [McNet](benchmarks/mcnet/) | 40–60 switches | Count reachable states and deadlocks. |
+
+The expanded workloads use the same generated families as main. The GPU uses resident Apply and RelProd and specialized frontier or decomposition methods for the other six tasks. [GPU methods and validation](results/diagnostics/extended-scales/README.md)
+
 
 ## Measurement
 
@@ -38,7 +49,7 @@ Life uses three cold processes per configuration. The larger CPU operation cache
 
 ## Reproduce
 
-Use Linux or WSL with a CUDA-capable NVIDIA driver, a CUDA toolkit with NVRTC and device headers, JDK 17, CMake with Ninja or Make, a C++ compiler, GNU time and Python with Matplotlib. Initialize the pinned submodules. Set `JAVA_HOME` and `CUDA_PATH` to the installed JDK and toolkit. On split CUDA installations, the GPU build accepts `NDD_CUDA_INCLUDE`, `NDD_CUDA_DEVICE_INCLUDE`, `NDD_NVRTC_INCLUDE` and `NDD_GPU_NVRTC`.
+Use Linux or WSL with a CUDA-capable NVIDIA driver, a CUDA toolkit with NVRTC and device headers, JDK 17, CMake with Ninja or Make, a C++ compiler, Bison, Flex, Boost headers, GNU time and Python with Matplotlib. Initialize the pinned submodules. Set `JAVA_HOME` and `CUDA_PATH` to the installed JDK and toolkit. On split CUDA installations, the GPU build accepts `NDD_CUDA_INCLUDE`, `NDD_CUDA_DEVICE_INCLUDE`, `NDD_NVRTC_INCLUDE` and `NDD_GPU_NVRTC`.
 
 ```sh
 git submodule update --init --recursive

@@ -1,0 +1,45 @@
+{
+  "debug_mode": false,
+  "statistics": false,
+
+  "bdd package": {
+    "name": "Java",
+    "type": "BDD/NDD",
+    "init time (ms)": 168.664,
+    "memory (MiB)": 4096,
+    "variables": 6144
+  },
+
+  "benchmark": {
+    "name": "qbf",
+    "path": "/home/cheney/NDD-Benchmark/data/local/scale-v2/qbf/3072.qcir",
+    "depth": 6,
+    "size": 12292,
+    "variable order": "depth-first (ltr)",
+
+    "max idx": 12293,
+    "setup time (ms)": 1.93991,
+    "max_cache": 3074,
+
+    "satisfiable": true,
+    "witness": {
+    },
+
+    "matrix time (ms)": 57.2531,
+    "prenex time (ms)": 3840.8,
+    "total time (ms)": 3898.05
+  },
+
+  "resource usage": {
+    "stime (ms)": 503,
+    "utime (ms)": 3633,
+    "CPU (%)": 106,
+    "maximum resident set size (MiB)": 2712,
+    "minor page faults": 624020,
+    "major page faults": 0,
+    "block input operations": 0,
+    "block output operations": 8,
+    "voluntary context switches": 220,
+    "involuntary context switches": 22
+  }
+}

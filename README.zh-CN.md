@@ -21,6 +21,17 @@
 | [N-Queens](benchmarks/nqueens/) | N=8–14 | 统计互不攻击的皇后摆法。CPU 使用按行独热编码。GPU 使用紧凑二进制列编码，N=14 按第一行分区。 |
 | [Tic-Tac-Toe](benchmarks/tic-tac-toe/) | 21 个 X、54–64 个自由格（步长 2），另加全开放的 22 个 X | 在 4×4×4 棋盘上统计恰有指定数量的 X 且没有同色胜线的终局。各实现使用相同固定格和局部性胜线顺序，GPU 用四位字段，CPU 用八位字段。 |
 | [Game of Life](benchmarks/game-of-life/) | 4×4–7×4 | 统计没有前驱的后态。各实现采用一位字段、原变量及量化顺序，无对称性限制。 |
+| [Hamiltonian Cycle](benchmarks/hamiltonian-cycle/) | 9×4–13×4 | 统计矩形网格的哈密顿回路。 |
+| [Knight's Tour](benchmarks/knights-tour/) | 8×3–10×3 | 统计有方向的开放骑士巡游。 |
+| [CNF Compilation](benchmarks/cnf/) | 640–1,600 个变量 | 编译 XOR 递推并统计满足赋值。 |
+| [Picotrav](benchmarks/picotrav/) | 1,536–4,096 位加法器 | 检查两份 BLIF 电路是否等价。 |
+| [QBF](benchmarks/qbf/) | 1,536–4,096 对变量 | 求解带量词的递推公式。 |
+| [Apply](benchmarks/apply/) | 60–72 个变量 | 对生成的 BDD 输入求交与并。 |
+| [RelProd](benchmarks/relprod/) | 50–62 位状态 | 计算后继像和前驱像。 |
+| [McNet](benchmarks/mcnet/) | 40–60 个开关 | 统计可达状态和死锁。 |
+
+扩档沿用 main 的输入生成系列。GPU 在 Apply 和 RelProd 上复用驻留算子，其余六项使用针对输入结构的前沿或分解算法。 [GPU 实现与校验口径](results/diagnostics/extended-scales/README.md)
+
 
 ## 结果和测量口径
 
@@ -38,7 +49,7 @@ Life 各配置测三次独立冷进程。扩大 CPU 算子缓存后，两种实�
 
 ## 运行方法
 
-使用 Linux 或 WSL。初始化子模块，准备 NVIDIA 驱动、含 NVRTC 和设备头文件的 CUDA 工具链、JDK 17、CMake、Ninja 或 Make、C++ 编译器、GNU time 和 Matplotlib。将 `JAVA_HOME`、`CUDA_PATH` 指向实际安装位置。分开安装 CUDA 组件时，可显式设置 `NDD_CUDA_INCLUDE`、`NDD_CUDA_DEVICE_INCLUDE`、`NDD_NVRTC_INCLUDE` 和 `NDD_GPU_NVRTC`。
+使用 Linux 或 WSL。初始化子模块，准备 NVIDIA 驱动、含 NVRTC 和设备头文件的 CUDA 工具链、JDK 17、CMake、Ninja 或 Make、C++ 编译器、Bison、Flex、Boost 头文件、GNU time 和 Matplotlib。将 `JAVA_HOME`、`CUDA_PATH` 指向实际安装位置。分开安装 CUDA 组件时，可显式设置 `NDD_CUDA_INCLUDE`、`NDD_CUDA_DEVICE_INCLUDE`、`NDD_NVRTC_INCLUDE` 和 `NDD_GPU_NVRTC`。
 
 ```sh
 git submodule update --init --recursive

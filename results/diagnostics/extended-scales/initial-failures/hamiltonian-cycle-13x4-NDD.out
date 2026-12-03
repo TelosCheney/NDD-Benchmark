@@ -1,0 +1,14 @@
+{
+  "debug_mode": false,
+  "statistics": false,
+
+  "bdd package": {
+    "name": "Java",
+    "type": "BDD/NDD",
+    "init time (ms)": 138.454,
+    "memory (MiB)": 4096,
+    "variables": 2704
+  },
+
+  "benchmark": {
+    "name": "hamiltonian",

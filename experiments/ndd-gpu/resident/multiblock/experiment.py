@@ -84,7 +84,7 @@ def parse_cpu(name, out, err):
                     ("count_ms","count_s"), ("cleanup_ms","cleanup_s")]})
 
 
-def run(command, name, n, repeat, log, timeout, *, environment=None, parse=None, expected=None):
+def run(command, name, n, repeat, log, timeout, *, environment=None, parse=None, expected=None, validate=None):
     argv = list(map(str, command))
     log.mkdir(parents=True, exist_ok=True)
     stem = f"{name}-{repeat}"
@@ -141,12 +141,17 @@ def run(command, name, n, repeat, log, timeout, *, environment=None, parse=None,
         if not proc.returncode:
             raise RuntimeError(f"unexpected output for {name}, see {stdout}") from None
     if not rows:
-        yield {**base, "status": "memory" if "VRAM" in err or "out of memory" in err.lower() else "error"}
+        detail = next((line.strip() for line in err.splitlines() if line.strip()), "")
+        message = err.lower()
+        status = "capacity" if "capacity exhausted" in message else "error"
+        if any(marker in message for marker in ("vram", "out of memory", "outofmemoryerror", "native memory budget")):
+            status = "memory"
+        yield {**base, "status": status, "detail": detail}
     for row in rows:
         error = int(row.get("error", 0))
         status = "count_overflow" if error == 7 else "capacity" if error else "error" if proc.returncode else "ok"
         answer = EXPECTED[n] if expected is None else expected
-        if status == "ok" and int(row["solutions"]) != answer:
+        if status == "ok" and not (validate(row, answer) if validate else int(row["solutions"]) == answer):
             status = "wrong_count"
         if "execution_wall_ms" in row:
             row["session_wall_ms"] = sum(float(row[k]) for k in ("setup_ms","execution_wall_ms","cleanup_ms"))
