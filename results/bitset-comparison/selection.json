@@ -1,0 +1,18 @@
+{
+  "strategy": "incremental",
+  "strategy_scores": {
+    "sequential": 168.08994947511533,
+    "balanced": 167.51880010565722,
+    "incremental": 1.179978962061411
+  },
+  "workers": {
+    "queens": 6,
+    "life": 6,
+    "apply": 6
+  },
+  "apply_sizes": [
+    80,
+    144,
+    224
+  ]
+}

@@ -30,3 +30,7 @@
 	path = libraries/warpdd
 	url = https://github.com/TelosCheney/WarpDD.git
 	branch = ndd
+[submodule "libraries/warpdd-bdd"]
+	path = libraries/warpdd-bdd
+	url = https://github.com/TelosCheney/WarpDD.git
+	branch = main

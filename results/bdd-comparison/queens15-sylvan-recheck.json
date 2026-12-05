@@ -1,0 +1,6 @@
+{
+  "deque_entries_per_worker": 4194304,
+  "binary": "/home/cheney/NDD-Benchmark/.build/bdd-comparison/sylvan-deque/native-benchmarks-sylvan/src/sylvan_bdd_trace",
+  "sha256": "0b7343b8add5e5071c1cf3d32e3a6ea94c467de94dc93d778b1d992ddbe159de",
+  "adapter_sha256": "eb18bd9c4de6fd6babdd2d71298e78c019539b272fb9c9a98b4172d8fc8c8302"
+}

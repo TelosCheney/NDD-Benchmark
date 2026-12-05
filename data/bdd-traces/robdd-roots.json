@@ -1,0 +1,195 @@
+{
+  "schema_version": 1,
+  "instance": "robdd-roots",
+  "family": "truth-fixture",
+  "group": "development",
+  "seed": 231,
+  "logical_variables": 4,
+  "variable_order": [3, 7, 42, 101],
+  "state_pairs": [],
+  "inputs": {},
+  "operations": [
+    {
+      "op": "literal",
+      "out": "x",
+      "variable": 3
+    },
+    {
+      "op": "literal",
+      "out": "y",
+      "variable": 42
+    },
+    {
+      "op": "literal",
+      "out": "neg",
+      "variable": 101,
+      "positive": false
+    },
+    {
+      "op": "and",
+      "out": "a",
+      "args": [
+        "x",
+        "neg"
+      ]
+    },
+    {
+      "op": "retain",
+      "out": "keep",
+      "args": [
+        "a"
+      ]
+    },
+    {
+      "op": "release",
+      "args": [
+        "a"
+      ]
+    },
+    {
+      "op": "xor",
+      "out": "b",
+      "args": [
+        "keep",
+        "y"
+      ]
+    },
+    {
+      "op": "observe",
+      "args": [
+        "keep"
+      ],
+      "models": [
+        1,
+        3,
+        5,
+        7
+      ]
+    },
+    {
+      "op": "observe",
+      "args": [
+        "b"
+      ],
+      "models": [
+        1,
+        3,
+        4,
+        6,
+        12,
+        13,
+        14,
+        15
+      ]
+    },
+    {
+      "op": "equivalent",
+      "args": [
+        "x",
+        "y"
+      ],
+      "expected": false
+    },
+    {
+      "op": "not",
+      "out": "not_x",
+      "args": [
+        "x"
+      ]
+    },
+    {
+      "op": "or",
+      "out": "all",
+      "args": [
+        "x",
+        "not_x"
+      ]
+    },
+    {
+      "op": "constant",
+      "out": "true",
+      "value": true
+    },
+    {
+      "op": "equivalent",
+      "args": [
+        "all",
+        "true"
+      ],
+      "expected": true
+    },
+    {
+      "op": "and",
+      "out": "both",
+      "args": [
+        "y",
+        "x"
+      ]
+    },
+    {
+      "op": "and",
+      "out": "both_reversed",
+      "args": [
+        "x",
+        "y"
+      ]
+    },
+    {
+      "op": "equivalent",
+      "args": [
+        "both",
+        "both_reversed"
+      ],
+      "expected": true
+    },
+    {
+      "op": "diff",
+      "out": "left_only",
+      "args": [
+        "x",
+        "y"
+      ]
+    },
+    {
+      "op": "diff",
+      "out": "right_only",
+      "args": [
+        "y",
+        "x"
+      ]
+    },
+    {
+      "op": "observe",
+      "args": [
+        "left_only"
+      ],
+      "models": [
+        1,
+        3,
+        9,
+        11
+      ]
+    },
+    {
+      "op": "observe",
+      "args": [
+        "right_only"
+      ],
+      "models": [
+        4,
+        6,
+        12,
+        14
+      ]
+    },
+    {
+      "op": "equivalent",
+      "args": [
+        "left_only",
+        "right_only"
+      ],
+      "expected": false
+    }
+  ],
+  "provenance": "hand-specified sparse-order truth table, assignment bit indexes are variable levels"
+}

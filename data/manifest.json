@@ -23,6 +23,7 @@
   "apply": {
     "url": "https://zenodo.org/records/7958052/files/bdd-1M-pruned.zip",
     "filename": "bdd-1M-pruned.zip",
+    "md5": "d3db623eeb282b72314d9885d8b1c9b1",
     "pairs": "https://zenodo.org/records/7958052/files/benchmarks-1M.tsv"
   },
   "relprod": {

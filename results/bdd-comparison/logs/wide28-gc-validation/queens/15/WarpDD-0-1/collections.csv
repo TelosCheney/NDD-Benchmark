@@ -1,0 +1,4 @@
+op_id,reason,live_roots,before_nodes,after_nodes,reclaimed_node_bytes,host_staging_bytes,wall_ms
+14,interval,15,13172161,13172161,0,412081168,275.474
+29,interval,10,13294498,13122161,2068044,414038560,247.573
+44,interval,5,61303050,35212132,313091016,1786155168,1096.35

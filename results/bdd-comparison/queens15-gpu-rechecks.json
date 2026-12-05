@@ -1,0 +1,22 @@
+{
+  "wide-ids-queue": {
+    "bench": "fba0cffae57ccf0dbb3d1926b0746fa558982101a1eb584974666df0a4cb2be6",
+    "robdd.cubin": "2c1189e82ffbfa10cd027c0d4bc70b05edccaf7d21cf51fbfbf146152fb65f1a"
+  },
+  "wide27": {
+    "bench": "99d557512879cd0a2f8c96a7da8e29dca1fc9fe1955f562843369fb2be0396ee",
+    "robdd.cubin": "32f10ee438658e7ce7ac9bb33de754e2bad5f704e2666229eae61c5116376e2d"
+  },
+  "wide28": {
+    "bench": "1218293e22d85f5dc3fba15be2f0d17326b6a9616e713f32d170ad9b30cc98bd",
+    "robdd.cubin": "e9ac472b35fffa2328a8751009ccbd36f1a86586e437cf2b1c0dd959b16a8ae0"
+  },
+  "wide28-gc": {
+    "bench": "0b25926686e05b3f0717d0748496d57e54cffd6e5b435fee5bcfee23dc620077",
+    "robdd.cubin": "e9ac472b35fffa2328a8751009ccbd36f1a86586e437cf2b1c0dd959b16a8ae0"
+  },
+  "wide28-gc-queue": {
+    "bench": "0b25926686e05b3f0717d0748496d57e54cffd6e5b435fee5bcfee23dc620077",
+    "robdd.cubin": "e9ac472b35fffa2328a8751009ccbd36f1a86586e437cf2b1c0dd959b16a8ae0"
+  }
+}

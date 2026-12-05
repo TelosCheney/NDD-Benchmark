@@ -1,0 +1,63 @@
+{
+  "schema_version": 1,
+  "instance": "apply-60",
+  "family": "crossing-cardinality",
+  "group": "development",
+  "seed": 231,
+  "logical_variables": 60,
+  "variable_order": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59],
+  "state_pairs": [],
+  "inputs": {
+    "a": {
+      "path": "../local/scale-v2/apply/60-alternating.bdd",
+      "sha256": "049b10de460a5ccfc08fdb6a9d434d56a3753caa9d9718932f0389c6ba6c4b0a",
+      "source": "local scale-v2 crossing-cardinality generator"
+    },
+    "b": {
+      "path": "../local/scale-v2/apply/60-pairs.bdd",
+      "sha256": "9a469c96615999a035471f4c56bd4d991b4414107ef581ed5010ea691f3b48e2",
+      "source": "local scale-v2 crossing-cardinality generator"
+    }
+  },
+  "operations": [
+    {
+      "op": "import",
+      "out": "a",
+      "input": "a"
+    },
+    {
+      "op": "import",
+      "out": "b",
+      "input": "b"
+    },
+    {
+      "op": "and",
+      "out": "both",
+      "args": [
+        "a",
+        "b"
+      ]
+    },
+    {
+      "op": "or",
+      "out": "either",
+      "args": [
+        "a",
+        "b"
+      ]
+    },
+    {
+      "op": "observe",
+      "args": [
+        "both"
+      ],
+      "count": "192742005555099"
+    },
+    {
+      "op": "observe",
+      "args": [
+        "either"
+      ]
+    }
+  ]
+}

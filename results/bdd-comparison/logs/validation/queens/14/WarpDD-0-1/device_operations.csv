@@ -1,0 +1,14 @@
+op_id,operation,wall_ns,device_ms,created,batch_size,snapshot_bytes,intern_calls,apply_calls,quantified_or,abstract_memo_hits
+0,import,213883,,3,1,0,1,0,0,0
+1,import,184009,,47,1,0,1,0,0,0
+2,import,191577,,445,1,0,1,0,0,0
+3,import,282664,,3518,1,0,1,0,0,0
+4,import,967704,,21344,1,0,1,0,0,0
+5,import,3596865,,79065,1,0,1,0,0,0
+6,import,5840482,,170903,1,0,1,0,0,0
+7,import,9938070,,279874,1,0,1,0,0,0
+8,import,14182490,,405676,1,0,1,0,0,0
+9,import,20786969,,539020,1,0,1,0,0,0
+10,import,22435868,,685275,1,0,1,0,0,0
+11,import,28272943,,836531,1,0,1,0,0,0
+12,import,38659030,,989027,1,0,1,0,0,0

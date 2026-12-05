@@ -1,0 +1,48 @@
+{
+  "debug_mode": false,
+  "statistics": false,
+
+  "bdd package": {
+    "name": "CUDD",
+    "type": "BCDD",
+    "init time (ms)": 35.0295,
+    "memory (MiB)": 10240,
+    "variables": 52
+  },
+
+  "benchmark": {
+    "name": "game-of-life",
+    "rows": 4,
+    "cols": 4,
+    "symmetry": "None",
+    "variables[prev]": 36,
+    "variables[next]": 16,
+
+    "reachable": {
+      "time (ms)": 105.005,
+      "time[apply] (ms)": 17.1148,
+      "time[exists] (ms)": 51.0793
+    },
+    "unreachable": {
+      "time (ms)": 0.001452
+    },
+    "satcount": {
+      "result": 0,
+      "time (ms)": 0.091812
+    },
+    "total time (ms)": 105.099
+  },
+
+  "resource usage": {
+    "stime (ms)": 4,
+    "utime (ms)": 100,
+    "CPU (%)": 99,
+    "maximum resident set size (MiB)": 168,
+    "minor page faults": 7956,
+    "major page faults": 0,
+    "block input operations": 0,
+    "block output operations": 0,
+    "voluntary context switches": 0,
+    "involuntary context switches": 0
+  }
+}

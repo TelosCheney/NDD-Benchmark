@@ -1,0 +1,3 @@
+op_id,reason,live_roots,before_nodes,after_nodes,reclaimed_node_bytes,host_staging_bytes,wall_ms
+39,capacity_retry,7,21438544,17103530,52020168,745669888,380.11
+42,capacity_retry,6,30691919,23761940,83159748,893723888,506.982

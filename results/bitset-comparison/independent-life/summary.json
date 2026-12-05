@@ -1,0 +1,59 @@
+[
+  {
+    "size": "4x4",
+    "status": "ok",
+    "count": 0,
+    "wall_sec": 0.14651,
+    "peak_rss_kib": 172480,
+    "timeout_sec": 120,
+    "command": [
+      "/home/cheney/NDD-Benchmark/.build/native-benchmarks-cudd/src/cudd_game-of-life_bcdd",
+      "-M",
+      "10240",
+      "-n",
+      "4",
+      "-n",
+      "4",
+      "-s",
+      "none"
+    ]
+  },
+  {
+    "size": "5x5",
+    "status": "ok",
+    "count": 0,
+    "wall_sec": 9.040742,
+    "peak_rss_kib": 744440,
+    "timeout_sec": 120,
+    "command": [
+      "/home/cheney/NDD-Benchmark/.build/native-benchmarks-cudd/src/cudd_game-of-life_bcdd",
+      "-M",
+      "10240",
+      "-n",
+      "5",
+      "-n",
+      "5",
+      "-s",
+      "none"
+    ]
+  },
+  {
+    "size": "6x6",
+    "status": "timeout",
+    "count": null,
+    "wall_sec": 120.001132,
+    "peak_rss_kib": "",
+    "timeout_sec": 120,
+    "command": [
+      "/home/cheney/NDD-Benchmark/.build/native-benchmarks-cudd/src/cudd_game-of-life_bcdd",
+      "-M",
+      "10240",
+      "-n",
+      "6",
+      "-n",
+      "6",
+      "-s",
+      "none"
+    ]
+  }
+]

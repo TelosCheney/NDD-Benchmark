@@ -1,0 +1,311 @@
+{
+  "schema_version": 1,
+  "instance": "quantified-rename",
+  "family": "truth-fixture",
+  "group": "development",
+  "seed": 231,
+  "logical_variables": 5,
+  "variable_order": [
+    90,
+    11,
+    601,
+    23,
+    2
+  ],
+  "state_pairs": [],
+  "inputs": {},
+  "operations": [
+    {
+      "op": "literal",
+      "out": "a",
+      "variable": 90
+    },
+    {
+      "op": "literal",
+      "out": "b",
+      "variable": 11
+    },
+    {
+      "op": "literal",
+      "out": "c",
+      "variable": 601
+    },
+    {
+      "op": "literal",
+      "out": "d",
+      "variable": 23
+    },
+    {
+      "op": "literal",
+      "out": "e",
+      "variable": 2
+    },
+    {
+      "op": "xor",
+      "out": "axb",
+      "args": [
+        "a",
+        "b"
+      ]
+    },
+    {
+      "op": "and",
+      "out": "abc",
+      "args": [
+        "axb",
+        "c"
+      ]
+    },
+    {
+      "op": "not",
+      "out": "f",
+      "args": [
+        "abc"
+      ]
+    },
+    {
+      "op": "exists",
+      "out": "empty",
+      "args": [
+        "f"
+      ],
+      "variables": []
+    },
+    {
+      "op": "equivalent",
+      "args": [
+        "f",
+        "empty"
+      ],
+      "expected": true
+    },
+    {
+      "op": "exists",
+      "out": "q",
+      "args": [
+        "f"
+      ],
+      "variables": [
+        90,
+        601
+      ]
+    },
+    {
+      "op": "observe",
+      "args": [
+        "q"
+      ],
+      "models": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31
+      ]
+    },
+    {
+      "op": "and_abstract",
+      "out": "qa",
+      "args": [
+        "f",
+        "d"
+      ],
+      "variables": [
+        601,
+        2
+      ]
+    },
+    {
+      "op": "observe",
+      "args": [
+        "qa"
+      ],
+      "models": [
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31
+      ]
+    },
+    {
+      "op": "rename",
+      "out": "swap",
+      "args": [
+        "abc"
+      ],
+      "mapping": [
+        [
+          90,
+          601
+        ],
+        [
+          601,
+          90
+        ]
+      ]
+    },
+    {
+      "op": "observe",
+      "args": [
+        "swap"
+      ],
+      "models": [
+        3,
+        5,
+        11,
+        13,
+        19,
+        21,
+        27,
+        29
+      ]
+    },
+    {
+      "op": "rename",
+      "out": "collapse",
+      "args": [
+        "abc"
+      ],
+      "mapping": [
+        [
+          90,
+          11
+        ],
+        [
+          601,
+          23
+        ]
+      ]
+    },
+    {
+      "op": "observe",
+      "args": [
+        "collapse"
+      ],
+      "models": []
+    },
+    {
+      "op": "exists",
+      "out": "all",
+      "args": [
+        "abc"
+      ],
+      "variables": [
+        90,
+        11,
+        601,
+        23,
+        2
+      ]
+    },
+    {
+      "op": "observe",
+      "args": [
+        "all"
+      ],
+      "models": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31
+      ]
+    },
+    {
+      "op": "not",
+      "out": "na",
+      "args": [
+        "a"
+      ]
+    },
+    {
+      "op": "and_abstract",
+      "out": "false",
+      "args": [
+        "a",
+        "na"
+      ],
+      "variables": [
+        90,
+        11,
+        601,
+        23,
+        2
+      ]
+    },
+    {
+      "op": "observe",
+      "args": [
+        "false"
+      ],
+      "models": []
+    }
+  ],
+  "provenance": "independent Boolean evaluation over all 32 assignments"
+}

@@ -1,0 +1,4 @@
+op_id,operation,wall_ns,device_ms,created,batch_size,snapshot_bytes,intern_calls,apply_calls,quantified_or,abstract_memo_hits
+0,import,13436149,,268705,1,0,1,0,0,0
+1,import,10767633,,268408,1,0,1,0,0,0
+2,or,42747283,41.5242,6374483,1,0,0,1,0,0

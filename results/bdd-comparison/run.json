@@ -1,0 +1,37 @@
+{
+  "git": "c49dfe9906b54565a9349646718c0c8c15583e3d",
+  "libraries": {
+    "cudd": "538810a6d54c79080ea3fae2448163a151bb876a",
+    "sylvan": "8ddb68e3f59ab10c06fbf1bdbfdd1eff38f99533",
+    "warpdd-bdd": "2641237fd4bfcf6f5d7548028f6c3f81e8b295e8"
+  },
+  "binaries": {
+    "/home/cheney/NDD-Benchmark/.build/bdd-comparison/cpu/native-benchmarks-cudd/src/cudd_bdd_trace": "35338faa4fb6f42ed438dd8e45a95deb7f152848ef23306414b170d2a6ee566a",
+    "/home/cheney/NDD-Benchmark/.build/bdd-comparison/cpu/native-benchmarks-sylvan/src/sylvan_bdd_trace": "18d2bf98e1eb93869108d27434665feaa342d5d8904b58901728d6ee08bf238e",
+    "/home/cheney/NDD-Benchmark/.build/bdd-comparison/warpdd/bench": "315326dc6db06092f7867005bff986c040b51b143539d7cdb12d7e2730c7704b",
+    "/home/cheney/NDD-Benchmark/.build/bdd-comparison/warpdd/robdd.cubin": "7dfe39c1a4ed95d8fbb9c8c674a3b25bcb5d878128fcef985725ec3fd9065308"
+  },
+  "sources": {
+    "experiments/bdd-comparison/campaign.py": "fd06627a996d5413bf950c2f7b29cf5df4afa6321aa0514cde11b953671b3dc2",
+    "experiments/bdd-comparison/workloads.py": "3b233294745a20ac016752357d4a60c9c2092d40da4606b3759e34a34400b2cf",
+    "experiments/bitset-comparison/inputs.py": "2caaa9bf5371e0c9fff3b3a0431da1e17ffe81712519a01ab76a5919926e7ffd",
+    "scripts/run_bdd_trace.py": "dc32ce1cf27705d29383731bf3a1dd66f1a3329bd3b86152acc9e64c782fc0e6",
+    "scripts/build_bdd_trace.py": "910e927d737a872dd18b62179a2133f557e9c198b48c55b2260cdf8224c795b9"
+  },
+  "gpu": "NVIDIA GeForce RTX 4070, 610.88, 12282 MiB",
+  "cpu": "Intel(R) Core(TM) i7-14700KF",
+  "memory_mib": 8192,
+  "repeats": 3,
+  "timeout": {
+    "queens": 1000,
+    "apply": 120
+  },
+  "complemented_edges": true,
+  "dynamic_reordering": false,
+  "apply_sizes": [
+    80,
+    144,
+    224,
+    256
+  ]
+}

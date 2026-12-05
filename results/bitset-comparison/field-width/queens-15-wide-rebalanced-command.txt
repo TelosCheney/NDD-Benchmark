@@ -1,0 +1,1 @@
+BITSET_FIELD_WIDTH=8 /usr/bin/time -f '%e %M' timeout 1000s .build/bitset-comparison/field-width/gpu_run_inline .build/bitset-comparison/field-width/domain256.cubin .build/bitset-comparison/field-width/queens-15-incremental-8.txt 63 58720256 27 8388608 33554432 27 24 150994944 41943040 1 0 0

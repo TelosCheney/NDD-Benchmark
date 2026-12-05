@@ -1,0 +1,35 @@
+{
+  "environment": {
+    "git": "c49dfe9906b54565a9349646718c0c8c15583e3d",
+    "submodules": {
+      "ndd": "0e0512aee0e5e1ae11fc2ce27bebfcf77c5b9770",
+      "ndd-parallel": "1370463980afcfa021edad43671d22b0499da4a5",
+      "warpdd": "c9ac8a39f48d544fc64649b185cce0e3d35712da"
+    },
+    "hardware": "NVIDIA GeForce RTX 4070, 610.88, 12282 MiB",
+    "cpu": "Intel(R) Core(TM) i7-14700KF",
+    "java": "openjdk version \"17.0.11\" 2024-04-16\nOpenJDK Runtime Environment (build 17.0.11+9-Ubuntu-1)\nOpenJDK 64-Bit Server VM (build 17.0.11+9-Ubuntu-1, mixed mode, sharing)",
+    "binaries": {
+      "SerialRun$Input.class": "9736f327b8def6f2b5a4ac46738aa6941e9c67afec49f415ccae00181e7a4017",
+      "SerialRun.class": "008974d1c23648e0cba3e76baf2ce0534a89cc959f0adc9632853a92a7a74427",
+      "gpu_run": "2ca23a178e9e49859a4d3b5ec9d8dbd4205869ff6cacf5376a201f87b3dd8d6a",
+      "native_run": "465b4f6c94b7d37665192fbc8f96270aef90bc74128f22fd57ead74fb0bbb6ff",
+      "packed16.cubin": "04dd902380ae9df6e374b930f6963f74f39b960eb0f29a0a00c44f3fb2b6c7a8"
+    },
+    "sources": {
+      "SerialRun.java": "d09334fe1c890308bc03d7ecdf3cb9270b98d1d8e2180a4bc06de0b68432e563",
+      "build.py": "65e7882cbb720cf0f7a60710fd1ca0cb91a9c6aad35664e57b0f0ad6b410d9e4",
+      "gpu_run.cpp": "d7d57d901d072678a6066b5f612ab340d3918b04d095b8f33c56c7113282d8c1",
+      "inputs.py": "2caaa9bf5371e0c9fff3b3a0431da1e17ffe81712519a01ab76a5919926e7ffd",
+      "native_run.c": "b3107d256c09a698d8a6096bc9363b48845b7d4467a66c8849b21a2867b35f8c",
+      "run.py": "1446c5db8bc0dac4b6c1cf2605592cbcff8afa5a2e6422ac414c69870001cb49"
+    },
+    "repeats": 3,
+    "field_width": 4,
+    "timeout_sec": {
+      "queens": 1000,
+      "life": 1000,
+      "apply": 120
+    }
+  }
+}

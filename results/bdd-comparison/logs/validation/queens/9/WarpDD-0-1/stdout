@@ -1,0 +1,9 @@
+metric,value
+initialization_ms,137.989
+reserved_bytes,323749384
+peak_bytes,324026548
+allocated_nodes,53168
+node_capacity,4194304
+unique_capacity,8388608
+cache_capacity,8388608
+queue_capacity,32768

@@ -1,0 +1,21 @@
+{
+  "debug_mode": false,
+  "statistics": false,
+
+  "bdd package": {
+    "name": "CUDD",
+    "type": "BCDD",
+    "init time (ms)": 35.3856,
+    "memory (MiB)": 10240,
+    "variables": 100
+  },
+
+  "benchmark": {
+    "name": "game-of-life",
+    "rows": 6,
+    "cols": 6,
+    "symmetry": "None",
+    "variables[prev]": 64,
+    "variables[next]": 36,
+
+    "reachable": {
